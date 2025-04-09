@@ -1,5 +1,6 @@
 import React from 'react';
 import '../css/footer.css';
+import { FaFacebook, FaLinkedin, FaTwitter, FaWhatsapp, FaYoutube, FaInstagram } from 'react-icons/fa';
 
 const Footer = () => {
   return (
@@ -7,7 +8,7 @@ const Footer = () => {
       <div className="container">
         {/* Image Grid */}
         <div className="box_img">
-          <img src="" alt="Image" />
+          <img src="" alt="Logo" />
           <img src="" alt="Image" />
           <img src="" alt="Image" />
           <img src="" alt="Image" />
@@ -58,8 +59,9 @@ const Footer = () => {
         {/* Box 4: Hyperlink */}
         <div className="box">
           <h3>Hyperlink</h3>
-          <p>Corporate Website</p>
-          <p>eBrochures</p>
+          <a href="#">
+            <p>Corporate Website</p>
+          </a>
         </div>
 
         {/* Box 5: Others */}
@@ -74,18 +76,18 @@ const Footer = () => {
           <a href="#">
             <p>Terms of Use</p>
           </a>
-          <i className="fab fa-facebook"></i>
-          <i className="fab fa-twitter"></i>
-          <i className="fab fa-instagram"></i>
-          <i className="fab fa-youtube"></i>
-          <i className="fab fa-whatsapp"></i>
-          <i className="fab fa-google"></i>
+          <FaFacebook />
+          <FaTwitter />
+          <FaInstagram />
+          <FaYoutube />
+          <FaWhatsapp />
+          <FaLinkedin />
         </div>
       </div>
 
       {/* Footer */}
       <div className="footer">
-        <p>&copy; 2025 Your Company Name. All rights reserved.</p>
+        <p>&copy; {new Date().getFullYear()} Borneo Bliss. All rights reserved.</p>
       </div>
     </div>
   );

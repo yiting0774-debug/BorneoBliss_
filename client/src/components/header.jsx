@@ -1,5 +1,7 @@
 import React from 'react';
 import '../css/header.css';
+import { FaRegMap } from "react-icons/fa";
+import { FaMagnifyingGlass } from "react-icons/fa6";
 
 const Header = () => {
   const links = [
@@ -16,9 +18,18 @@ const Header = () => {
 
   return (
     <div className="header">
-      <a href="#default" className="logo">
-         <img src="/assets/Logo.png" alt=" " height="30" style={{ marginRight: '10px' }} />
-      BorneoBliss
+      <a href="#default" className="logo flex items-center space-x-2 group relative overflow-hidden">
+        <img
+          src="src/assets/Logo.svg"
+          alt=" "
+          height="30"
+          className="mr-2"
+        />
+        <span
+          className="opacity-0 -translate-x-5 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0"
+        >
+          BorneoBliss
+        </span>
       </a>
 
       <div className="header-right">
@@ -28,15 +39,17 @@ const Header = () => {
           </a>
         ))}
 
-        <form onSubmit={handleSearchSubmit}>
+        <div onSubmit={handleSearchSubmit}>
           <div className="header-input-wrapper">
-            <input type="text" name="search" placeholder="Search..." />
-            <i className="fa fa-search search-icon"></i>
+            <input type="text" name="search" placeholder="Search" />
+            <button type="submit">
+              <FaMagnifyingGlass />
+            </button>
           </div>
-        </form>
+        </div>
 
         <a href="#">
-          <i className="far fa-map"></i>
+          <FaRegMap />
         </a>
       </div>
     </div>

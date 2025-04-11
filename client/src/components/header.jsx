@@ -4,7 +4,7 @@ import { FaMagnifyingGlass } from "react-icons/fa6";
 
 const Header = () => {
   const links = [
-    { text: 'About Borneo', href: '#home', className: 'text-black bg-gray-300 rounded' },
+    { text: 'About Borneo', href: '#home', className: 'text-[#009DFF] shadow-sm' },
     { text: 'Experience', href: '#contact' },
     { text: 'Travel Ideas', href: '#ideas' },
     { text: 'Deals & Packages', href: '#deals' },
@@ -28,15 +28,18 @@ const Header = () => {
         </span>
       </a>
 
-      {/* Right section */}
-      <div className="flex items-center flex-wrap">
-        {/* Nav links group */}
-        <div className="flex flex-wrap">
+      <div className="flex items-center gap-[40px] w-[941px] h-[36px] bg-[#D3EEFF]">
+        {/* Nav tabs */}
+        <div className="flex gap-[40px]">
           {links.map((link) => (
             <a
               key={link.text}
               href={link.href}
-              className={`text-black text-sm leading-[18px] text-center rounded hover:bg-gray-300 ${link.className || ''}`}
+              className={`text-[16px] leading-[24px] ${
+                link.active
+                  ? 'text-[#009DFF] text-shadow-custom'
+                  : 'text-black'
+              } ${link.className || ''}`}
             >
               {link.text}
             </a>
@@ -49,18 +52,19 @@ const Header = () => {
             type="text"
             name="search"
             placeholder="Search"
-            className="w-full rounded border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            className="w-full text-[14px] text-black/50 placeholder:text-black/50 bg-[#FFFDF1] pl-2 pr-9 py-2 rounded-md border border-black/20 outline-none"
           />
-          <FaMagnifyingGlass
-            className="absolute right-[10px] top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
-          />
+          <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />
         </form>
-
-        {/* Map icon */}
-        <a href="#" className="text-black hover:text-blue-500 text-lg">
-          <FaRegMap />
-        </a>
       </div>
+
+      {/* Map Icon */}
+      <a 
+        href="#" 
+        className="w-[36px] h-[36px] flex items-center justify-center text-black hover:text-blue-600"
+      >
+        <FaRegMap className="w-5 h-5" />
+      </a>
     </div>
   );
 };

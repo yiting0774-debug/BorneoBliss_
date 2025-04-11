@@ -16,7 +16,8 @@ const Header = () => {
   };
 
   return (
-    <div className="flex justify-between items-center bg-[#d3eeff] px-4 py-2 flex-wrap">
+    <div className="flex justify-between items-center bg-[#d3eeff] flex-wrap">
+      {/* Logo */}
       <a
         href="#default"
         className="flex items-center space-x-2 group relative overflow-hidden text-[25px] font-bold"
@@ -27,33 +28,36 @@ const Header = () => {
         </span>
       </a>
 
-      <div className="flex items-center gap-2 flex-wrap">
-        {links.map((link) => (
-          <a
-            key={link.text}
-            href={link.href}
-            className={`text-black text-sm leading-[18px] text-center px-3 py-2 rounded hover:bg-gray-300 ${link.className || ''}`}
-          >
-            {link.text}
-          </a>
-        ))}
+      {/* Right section */}
+      <div className="flex items-center flex-wrap">
+        {/* Nav links group */}
+        <div className="flex flex-wrap">
+          {links.map((link) => (
+            <a
+              key={link.text}
+              href={link.href}
+              className={`text-black text-sm leading-[18px] text-center rounded hover:bg-gray-300 ${link.className || ''}`}
+            >
+              {link.text}
+            </a>
+          ))}
+        </div>
 
-        <form onSubmit={handleSearchSubmit} className="relative">
+        {/* Search bar */}
+        <form onSubmit={handleSearchSubmit} className="relative w-[200px]">
           <input
             type="text"
             name="search"
             placeholder="Search"
-            className="pl-4 pr-10 py-2 rounded border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            className="w-full rounded border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
           />
-          <button
-            type="submit"
-            className="absolute right-2 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-blue-500"
-          >
-            <FaMagnifyingGlass />
-          </button>
+          <FaMagnifyingGlass
+            className="absolute right-[10px] top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"
+          />
         </form>
 
-        <a href="#" className="text-black hover:text-blue-500">
+        {/* Map icon */}
+        <a href="#" className="text-black hover:text-blue-500 text-lg">
           <FaRegMap />
         </a>
       </div>

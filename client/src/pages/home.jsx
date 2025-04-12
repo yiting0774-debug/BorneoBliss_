@@ -1,21 +1,7 @@
-import React from "react";
-import Header from "../components/header";
-import Footer from "../components/footer";
-import { FaChevronRight } from "react-icons/fa";
-
-export default function Home() {
-    return (
-        <>
-            <Header />
-            <h1>Borneo Bliss</h1>
-            <Footer/>
-        </>
-    );
-} */
-
 import React, { useEffect, useState } from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
+import { FaChevronRight } from "react-icons/fa";
     
 export default function Home() {
   const [message, setMessage] = useState(''); 

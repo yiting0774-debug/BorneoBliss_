@@ -3,10 +3,10 @@ import axios from "axios";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import { FaChevronRight } from "react-icons/fa";
-
+    
 export default function Home() {
   const [message, setMessage] = useState(''); 
-
+    
   useEffect(() => {
     axios.get('http://localhost:5174/')
       .then((res) => {

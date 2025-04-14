@@ -19,7 +19,7 @@ export default function Home() {
 
   return (
     <>
-      <Header variant="register" />
+      <Header variant="default" />
 
       {/* Main Section */}
       <div className="relative w-full">

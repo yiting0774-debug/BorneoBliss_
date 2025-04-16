@@ -3,6 +3,7 @@ import axios from "axios";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import { FaChevronRight } from "react-icons/fa";
+import "swiper/css";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 
@@ -18,7 +19,7 @@ export default function Home() {
   }, []);
 
   return (
-    <>
+    <div className="bg-[#FFFFF7]">
       <Header variant="default" />
 
       {/* Main Section */}
@@ -45,11 +46,11 @@ export default function Home() {
       </div>
 
       {/* Slider */}
-      <div className="relative w-full">
+      <div className="relative w-full h-full">
         <Swiper 
             spaceBetween={30}
             centeredSlides={true}
-            navigation={true}
+            navigation
             modules={[Autoplay, Pagination, Navigation]}
             autoplay={{
                 delay: 2500,
@@ -61,9 +62,11 @@ export default function Home() {
             className="mySwiper"
         >
             <SwiperSlide>hELLO</SwiperSlide>
+            <SwiperSlide>hELLO2</SwiperSlide>
+            <SwiperSlide>hELLO3</SwiperSlide>
         </Swiper>
       </div>
       <Footer />
-    </>
+    </div>
   );
 }

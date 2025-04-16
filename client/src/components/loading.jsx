@@ -1,0 +1,15 @@
+import Load from "../assets/load.gif";
+
+export default function Loading() {
+  return (
+    <div className="z-10 flex flex-col items-center">
+        <div className="flex flex-row items-center" role="status" aria-busy="true">
+            <img src={Load} alt="Animated loading indicator" />
+        </div>
+
+        <p className="text-[18px] md:text-[20px] text-[#856161] mt-2">
+            L O A D I N G . . .
+        </p>
+    </div>
+  );
+}

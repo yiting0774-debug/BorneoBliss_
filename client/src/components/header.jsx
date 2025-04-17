@@ -53,7 +53,7 @@ const Header = ({ variant = 'default' }) => {
               />
               <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />
             </form>
-            <IconLink icon={<FaRegMap size={24} />} />
+            <IconLink icon={<FaRegMap size={36} />} className="" />
           </>
         );
 
@@ -85,14 +85,14 @@ const Header = ({ variant = 'default' }) => {
     }
   };
 
-  const currentLinks = variant === 'tour-details' ? Links : defaultLinks;
+  const currentLinks = variant === 'register' ? Links : defaultLinks;
 
   return (
-    <div className="flex justify-between items-center bg-[#d3eeff] h-[80px] px-5">
+    <div className="flex justify-between items-center bg-[#154E8D] h-[100px] px-5">
       {/* Logo */}
       <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
-        <img src="src/assets/Logo.svg" alt="Logo" className="h-[60px]" />
-        <span>BorneoBliss</span>
+        <img src="src/assets/Logo.png" alt="Logo" className="h-[60px]" />
+        <span className="text-white">BorneoBliss</span>
       </a>
 
       {/* Navbar */}
@@ -107,7 +107,7 @@ const Header = ({ variant = 'default' }) => {
                 className={`text-[16px] leading-[24px] transition-all duration-150 ${
                   isActive
                     ? 'text-[#009DFF] drop-shadow-[0px_4px_4px_rgba(174,107,0,0.62)]'
-                    : 'text-black'
+                    : 'text-white'
                 }`}
               >
                 {link.text}

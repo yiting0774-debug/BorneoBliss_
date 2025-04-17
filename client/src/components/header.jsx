@@ -3,7 +3,7 @@ import { FaRegMap } from "react-icons/fa";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { PiShoppingCartSimple, PiDotsThreeVerticalBold } from "react-icons/pi";
 
-const IconLink = ({ icon, href = "*" }) => (
+const IconLink = ({ icon, href = "/map" }) => (
   <a
     href={href}
     className="w-[36px] h-[36px] flex items-center justify-center text-black hover:text-blue-600"
@@ -13,21 +13,21 @@ const IconLink = ({ icon, href = "*" }) => (
 );
 
 const Header = ({ variant = 'default' }) => {
-  const [activeHash, setActiveHash] = useState('');
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const handleHashChange = () => setActiveHash(window.location.hash);
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange();
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handlePathChange = () => setActive(window.location.pathname);
+    window.addEventListener('popstate', handlePathChange);
+    handlePathChange();
+    return () => window.removeEventListener('popstate', handlePathChange);
   }, []);
 
   const defaultLinks = [
-    { text: 'About Borneo', href: '#borneo' },
-    { text: 'Experience', href: '*' },
-    { text: 'Travel Ideas', href: '*' },
-    { text: 'Deals & Packages', href: '*' },
-    { text: 'Events & Happenings', href: '*' }
+    { text: 'About Borneo', href: '/borneo' },
+    { text: 'Experience', href: '/experience' },
+    { text: 'Travel Ideas', href: '/travel-ideas' },
+    { text: 'Deals & Packages', href: '/deals-packages' },
+    { text: 'Events & Happenings', href: '/events' }
   ];
 
   const Links = [
@@ -53,7 +53,7 @@ const Header = ({ variant = 'default' }) => {
               />
               <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />
             </form>
-            <IconLink icon={<FaRegMap size={24} />} />
+            <IconLink icon={<FaRegMap size={36} />} />
           </>
         );
 
@@ -85,21 +85,21 @@ const Header = ({ variant = 'default' }) => {
     }
   };
 
-  const currentLinks = variant === 'tour-details' ? Links : defaultLinks;
+  const currentLinks = variant === 'register' ? Links : defaultLinks;
 
   return (
-    <div className="flex justify-between items-center bg-[#d3eeff] h-[80px] px-5">
+    <div className="flex justify-between items-center bg-[#154E8D] h-[100px] px-5">
       {/* Logo */}
       <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
-        <img src="src/assets/Logo.svg" alt="Logo" className="h-[60px]" />
-        <span>BorneoBliss</span>
+        <img src="src/assets/Logo.png" alt="Logo" className="h-[60px]" />
+        <span className="text-white">BorneoBliss</span>
       </a>
 
       {/* Navbar */}
       <div className="flex items-center gap-8 ml-auto">
         <div className="flex gap-8">
           {currentLinks.map((link) => {
-            const isActive = activeHash === link.href;
+            const isActive = active === link.href;
             return (
               <a
                 key={link.text}
@@ -107,7 +107,7 @@ const Header = ({ variant = 'default' }) => {
                 className={`text-[16px] leading-[24px] transition-all duration-150 ${
                   isActive
                     ? 'text-[#009DFF] drop-shadow-[0px_4px_4px_rgba(174,107,0,0.62)]'
-                    : 'text-black'
+                    : 'text-white'
                 }`}
               >
                 {link.text}

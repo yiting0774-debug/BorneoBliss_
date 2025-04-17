@@ -3,7 +3,7 @@ import { FaRegMap } from "react-icons/fa";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { PiShoppingCartSimple, PiDotsThreeVerticalBold } from "react-icons/pi";
 
-const IconLink = ({ icon, href = "*" }) => (
+const IconLink = ({ icon, href = "/map" }) => (
   <a
     href={href}
     className="w-[36px] h-[36px] flex items-center justify-center text-black hover:text-blue-600"
@@ -13,21 +13,21 @@ const IconLink = ({ icon, href = "*" }) => (
 );
 
 const Header = ({ variant = 'default' }) => {
-  const [activeHash, setActiveHash] = useState('');
+  const [active, setActive] = useState('');
 
   useEffect(() => {
-    const handleHashChange = () => setActiveHash(window.location.hash);
-    window.addEventListener('hashchange', handleHashChange);
-    handleHashChange();
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    const handlePathChange = () => setActive(window.location.pathname);
+    window.addEventListener('popstate', handlePathChange);
+    handlePathChange();
+    return () => window.removeEventListener('popstate', handlePathChange);
   }, []);
 
   const defaultLinks = [
-    { text: 'About Borneo', href: '#borneo' },
-    { text: 'Experience', href: '*' },
-    { text: 'Travel Ideas', href: '*' },
-    { text: 'Deals & Packages', href: '*' },
-    { text: 'Events & Happenings', href: '*' }
+    { text: 'About Borneo', href: '/borneo' },
+    { text: 'Experience', href: '/experience' },
+    { text: 'Travel Ideas', href: '/travel-ideas' },
+    { text: 'Deals & Packages', href: '/deals-packages' },
+    { text: 'Events & Happenings', href: '/events' }
   ];
 
   const Links = [
@@ -53,7 +53,7 @@ const Header = ({ variant = 'default' }) => {
               />
               <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />
             </form>
-            <IconLink icon={<FaRegMap size={36} />} className="" />
+            <IconLink icon={<FaRegMap size={36} />} />
           </>
         );
 
@@ -99,7 +99,7 @@ const Header = ({ variant = 'default' }) => {
       <div className="flex items-center gap-8 ml-auto">
         <div className="flex gap-8">
           {currentLinks.map((link) => {
-            const isActive = activeHash === link.href;
+            const isActive = active === link.href;
             return (
               <a
                 key={link.text}

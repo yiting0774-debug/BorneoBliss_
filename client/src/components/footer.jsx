@@ -82,8 +82,9 @@ const Footer = () => {
       </div>
 
       {/* Bottom Footer */}
-      <div className="text-center text-xs text-gray-500 py-4">
-        &copy; {new Date().getFullYear()} Borneo Bliss. All rights reserved.
+      <div className="text-center text-md text-gray-500 py-4">
+        &copy; {new Date().getFullYear()}{" "}
+        <a href="/">  Borneo Bliss</a>. All rights reserved.
       </div>
     </div>
   );

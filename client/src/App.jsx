@@ -2,6 +2,11 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Home from "./pages/home";
 import PageNotFound from "./pages/PageNotFound.jsx";
 import DealsPackagesPage from "./pages/DealsPackages.jsx";
+import Login from "./pages/login"
+import Register from "./pages/register";
+import AdminRegister from "./pages/register_admin";
+import PersonalRegister from "./pages/register_personal";
+import BusinessRegister from "./pages/register_business";
 
 export default function App() {
 
@@ -12,6 +17,11 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/deals-packages" element={<DealsPackagesPage/>} />
           <Route path="*" element={<PageNotFound />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/register_admin" element={<AdminRegister />} />
+          <Route path="/register_personal" element={<PersonalRegister />} />
+          <Route path="/register_business" element={<BusinessRegister />} />
         </Routes>
       </BrowserRouter>
     </>

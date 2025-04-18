@@ -1,21 +1,171 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { FaChartColumn } from 'react-icons/fa6';
 
 export default function Login() {
   const [data, setData] = useState([]);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [login, setLogin] = useState(false);
+  const [remember, setRemember] = useState(false);
+  const [term, setTerm] = useState(false);
 
-  useEffect(() => {
-    axios.get('http://localhost:5174/')
-      .then(res => setData(res.data))
+  const handleLogin = async (e) => {
+    e.preventDefault();
+
+    if (username && password) {
+        axios.post('http://localhost:5174/login', {username, password})
+      .then(res => {
+       setData(res.data);
+       setLogin(true);
+    })
       .catch(err => console.error(err));
-  }, []);
+      alert('Please enter both email and password');
+  }
+};
 
   return (
-    <div>
-      <h1>Data:</h1>
-      {data.map(item => (
-        <div key={item.id}>{item.title}</div>
-      ))}
+    
+    <div style={styles.wform}>
+      {!login ? (
+       <div>
+         <img src="logo.png" alt="" style={styles.logo}/>
+        <form style={styles.form} onSubmit= {handleLogin}>
+            <h3 style={{ textAlign: 'center' }}>Welcome Back !</h3>
+            
+            <div style={styles.inputtext}>
+            <label htmlFor="txtUsername">Username</label>
+            <input
+                type="text"
+                placeholder=" "
+                value={username}
+                id="txtUsername"
+                maxLength="20"
+                style={styles.input}
+                onChange={(e) => setUsername(e.target.value)}
+            />
+            </div>
+
+            <div style={styles.inputtext}>
+            <label htmlFor="txtPassword" >Password</label>
+            <input
+                type="password"
+                placeholder=" "
+                value={password}
+                id="txtPassword"
+                maxLength="20"
+                style={styles.input}
+                onChange={(e) => setPassword(e.target.value)}
+                />
+            </div>
+
+            <div style={styles.hori}>
+                <label>
+                    <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={() => setRemember(!remember)}
+                    />
+                    <b>Remember me</b>
+                </label>
+
+                <div style={styles.forgot}>
+                    <a href="#" style={styles.link}><b>Forgot Password?</b></a>
+                </div>
+            </div>
+
+            <div>
+                <label>
+                    <input
+                        type="checkbox"
+                        checked={term}
+                        onChange={() => setTerm(!term)}
+                    />
+                    By logging in, you are agreeing to the <a href="#" style={styles.link}><u>Terms of Service</u></a>
+                </label>
+            </div>
+
+            <button type="submit" style={styles.button}>Login</button>
+        </form>
+        </div>
+      ):(<></>)}
     </div>
-  );
+  );
+}
+
+const styles ={
+    
+    wform: {
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: '100vh', 
+        backgroundColor: '#fff', 
+      },      
+
+    form: {
+        backgroundColor: '#F0F0F0',
+        padding: '20px',
+        borderRadius: '10px',
+        boxShadow: '0 0 10px rgba(0,0,0,0.1)',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '400px',
+      },
+    
+      logo: {
+        width : '50px',
+        height: '50px',
+        borderRadius: '50%',
+        display: 'block',
+        margin: '0 auto 10px auto',
+        justifyContent: 'center',
+      },
+
+    inputtext: {
+        display: 'flex',
+        alignItems: 'center',
+        gap:'30px',
+        justifyContent: 'flex-start',
+    },
+
+    input: {
+        width: '50%',
+        margin: '15px auto 0 auto',
+        padding: '8px',
+        borderRadius:'5px',
+        border: '1px solid black',
+        backgroundColor: '#fff',
+        boxSizing: 'border-box',
+    },
+    
+    checkbox: {
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        margin: '5px 10px',
+    },
+
+    hori: {
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginTop: '20px',
+        marginBottom: '10px',
+    },
+
+    button: {
+        backgroundColor: 'black',
+        color:'#fff',
+        borderRadius: '5px',
+        margin: '40px auto 0 auto',
+        width: '30%',
+        padding: '10px',
+        cursor: 'pointer',
+    },
+
+    link: {
+        color: 'black',
+        textDecoration: 'none',
+    },
 };

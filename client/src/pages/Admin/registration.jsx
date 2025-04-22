@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import CryptoJS from 'crypto-js';
-import { FaChartColumn } from 'react-icons/fa6';
 
 export default function AdminRegister() {
     const [admin_name, setAdminname] = useState('');

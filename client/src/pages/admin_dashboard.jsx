@@ -25,7 +25,6 @@ export default function AdminDashboard() {
         setFeedbackCount(data.feedbackCount);
         setUserCount(data.userCount);
         setBusinessCount(data.businessCount);
-        navigate('/admin_dashboard');
       } else {
         setError('Invalid email or password');
       }

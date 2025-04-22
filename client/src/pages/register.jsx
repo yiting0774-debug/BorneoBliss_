@@ -1,101 +1,58 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { FaChartColumn } from 'react-icons/fa6';
-import { PiX } from 'react-icons/pi';
+import React from 'react';
+import Logo from "../assets/Logo.png";
+import Personal from "../assets/personal.png";
+import Business from "../assets/business.png";
+import { IoClose } from "react-icons/io5";
 
 export default function Register() {
     return (
-        <div style={styles.wrapper}>
-            <div style={styles.wrapperLeft}>
-              <div style={styles.logo}> 
-                <img src='/logo.png' alt=" " style={{width:'50px',marginRight:'10px'}}/>Borneo Bliss
-            </div>
-        </div>
-
-            <h3 style={{textAlign:'center', fontWeight: 'bold'}}>Register</h3>
-            
-            <div style={styles.wrapperRight}>
-              <div style={styles.card}>
-            <h2>Choose Account Type</h2>
-            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
-
-            <div style={styles.already}>
-                    Already registered? <a href="/login">LOGIN</a>
-            </div>
-
-            <div style={styles.accOptions}>
-                <div style={styles.optionbox}>
-                <img src='/logo.png' alt=" " />   
-                    <a href="/register_personal"><button style={styles.button}>Personal Account Registration</button></a>
-                </div>
-                <div style={styles.optionbox}>
-                <img src='/logo.png' alt=" " />                   
-                    <a href="/register_business"><button style={styles.button}>Business Account Registration</button></a>
+        <div className="flex min-h-screen">
+            <div className="flex-1 bg-gray-500 flex">
+                <div className="text-white text-2xl font-bold flex gap-3">
+                    <img src={Logo} alt="borneobliss" className="w-[50px] h-[50px] mr-10" />
+                        Borneo Bliss
                 </div>
             </div>
+
+            <div className="flex-1 bg-[#fffff7] flex items-center justify-center">
+                <div className="p-10 rounded-md shadow-md w-full max-w-xl text-center">
+                    <IoClose size={28} className="" />
+                    <h3 className="text-2xl font-semibold mb-4">Register</h3>
+                    <p className="text-gray-600 mb-4">
+                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+                    </p>
+
+                    <div className="text-center mb-4">
+                        Already registered? <a href="/login" className="text-blue-600 font-semibold hover:underline">LOGIN</a>
+                    </div>
+
+                    {/* Divider */}
+                    <div className="flex items-center w-full my-6">
+                        <div className="flex-grow border-t border-gray-300"></div>
+                        <span className="mx-4 text-gray-500 font-sm">OR</span>
+                        <div className="flex-grow border-t border-gray-300"></div>
+                    </div>
+
+                    <div className="flex flex-wrap gap-4 justify-center">
+                        <div className="flex-1 min-w-[45%] border border-gray-300 rounded-md text-center p-4">
+                            <img src={Personal} alt=" " className="mx-auto mb-2 w-full" />
+                            <a href="/register_personal">
+                                <button className="px-4 py-2 font-semibold">
+                                    Personal Account Registration
+                                </button>
+                            </a>
+                        </div>
+                        <div className="flex-1 min-w-[45%] border border-gray-300 rounded-md text-center p-4">
+                            <img src={Business} alt="business" className="mx-auto mb-2 w-full" />
+                            <a href="/register_business">
+                                <button className="px-4 py-2 font-semibold">
+                                    Business Account Registration
+                                </button>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
     );
 }
-
-const styles= {
-
-    wrapper: {
-        display: 'flex',
-        minHeight: '100vh',
-    },
-
-    wrapperLeft: {
-        flex:1,
-        backgroundColor: 'grey',
-    },
-
-    wrapperRight: {
-        flex: 1,
-        backgroundColor: 'white',
-        display: 'flex',
-        alignItems: 'center',
-    },
-
-    card: {
-        padding: '40px',
-        borderRadius: '5px',
-        boxShadow: '0 0 10px rgba(0, 0, 0, 0.1)',
-        width: '100%',
-        textAlign:'center',
-    },
-
-    already: {
-        textAlign: 'center',
-        margin: '15px 0',
-    },
-
-    accOptions:{
-        display: 'flex',
-        flexDirection: 'row',
-        gap:'15px',
-        marginTop:'20px',
-        flexWrap:'wrap',
-    },
-
-    optionbox: {
-        flex: '1 1 45%',
-        border: '1px solid #ddd',
-        borderRadius:'6px',
-        textAlign:'center',
-        width: '50%',
-    },
-
-    logo: {
-        fontSize: '20px',
-        fontWeight: 'bold',
-    },
-
-    button:{
-        padding:'10px 15px',
-        border:'none',
-        cursor:'pointer',
-    }
-};
-

@@ -10,7 +10,10 @@ const app = express();
 const port = process.env.PORT || 5174; 
 const apiSecret = process.env.API_SECRET || 'default_secret';
 
-app.use(cors());
+app.use(cors({
+  origin:'https://localhost:5173',
+  crededntial:true
+}));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended: true}));
@@ -34,6 +37,7 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
+/*
 //Admin dashboard
 //example temporary
 const adminData = {
@@ -49,14 +53,10 @@ userCount: "",
 businessCount: ""
 };
 
-app.post('/admin_dashboard',(req,res) => {
-  return res.json(adminData);
-})
-
 app.get('/', (req,res) => {
   res.send('Admin Dashboard is running successfully.');
 });
-
+*/
 
 //Register 
 app.get('/register', (req, res) => {
@@ -96,7 +96,6 @@ app.post('/register', async (req,res) => {
 });
 
 
-
 // Admin_registration
 app.get('/register_admin', (req,res) => {
   res.send('Test route is working');
@@ -120,13 +119,6 @@ app.post('/register_admin', async (req,res) => {
 
     const hash= await bcrypt.hash(admin_password,10);
     const sql = 'INSERT INTO admins (name, phone, email,password) VALUES (?,?,?,?)';
-
-    const adminData ={
-      admin_name,
-      admin_phone,
-      admin_email,
-      admin_password: hash,
-    };
     
     db.query(sql, [admin_name,admin_phone, admin_email, hash],(err,result) =>{
       if(err){
@@ -249,6 +241,7 @@ app.post('/login', (req, res) => {
     }
   
   const user = results[0];
+    
   //Compare provided password with the hashed password
   const match = await bcrypt.compare (password, user.password);
 

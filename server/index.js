@@ -103,18 +103,18 @@ app.get('/register_admin', (req,res) => {
 
 app.post('/register_admin', async (req,res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-  
-  if(!admin_name || !admin_phone || !admin_email || !admin_password) {
-    return res.json({message: 'All fields are required'});
+
+  if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.json({ message: 'All fields are required' });
   }
-  
+
   try {
+    // Decrypt password
+    const bytes = CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
+    const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
 
-    const bytes =CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
-    const descryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
-
-    if(!descryptedPassword){
-      return res.json({message: 'Invalid encrypted password'});
+    if (!decryptedPassword) {
+      return res.json({ message: 'Invalid encrypted password' });
     }
 
     const hash= await bcrypt.hash(admin_password,10);
@@ -124,14 +124,13 @@ app.post('/register_admin', async (req,res) => {
       if(err){
         return res.json({ message:'Failed to register admin. '});
       }
-      res.json({ message: 'Admin registered successflly'});
+      res.json({ message: 'Admin registered successfully' });
     });
   } catch (err) {
-      res.json({ message:'server error. '});
-   }
+    console.error(err); // helpful for debugging
+    res.json({ message: 'Server error.' });
+  }
 });
-
-
 
 
 // Personal_regis

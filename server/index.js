@@ -3,31 +3,60 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const mysql = require('mysql2');
 const bcrypt = require('bcrypt');
+const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
 
 const app = express();
 const port = process.env.PORT || 5174; 
 const apiSecret = process.env.API_SECRET || 'default_secret';
 
-app.use(cors());
-app.use(express.json()); 
-app.use('/uploads', express.static('uploads'));
+app.use(cors({
+  origin:'https://localhost:5173',
+  crededntial:true
+}));
+app.use(express.json());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({extended: true}));
 
-//Database connection
+
+// Connect to the database
 const db = mysql.createConnection({
-  host: 'sql205.infinityfree.com',
-  user: 'f0_38755143',
-  password: 'BorneoBliss',
-  database:'if0_38755143_borneobliss'
+  host: '127.0.0.1', 
+  port: 3307,
+  user: 'root', 
+  password: '', 
+  database: 'borneobliss' 
 });
 
+// Connect to the database
 db.connect((err) => {
   if (err) {
     console.error('Error connecting to the database: ' + err.stack);
     return;
   }
-  console.log('Connected to MySQL')
+  console.log('Connected to the database with ID ' + db.threadId);
 });
+
+/*
+//Admin dashboard
+//example temporary
+const adminData = {
+  admin: {
+    name:  "Admin Name",
+    email: "admin@example.com"
+},
+tourCount: "" ,
+bookingCount: "",
+paymentCount: "",
+feedbackCount:"",
+userCount: "",
+businessCount: ""
+};
+
+app.get('/', (req,res) => {
+  res.send('Admin Dashboard is running successfully.');
+});
+*/
 
 //Register 
 app.get('/register', (req, res) => {
@@ -68,30 +97,41 @@ app.post('/register', async (req,res) => {
 
 
 // Admin_registration
-app.get('/register_admin', (req, res) => {
-  res.send('This is the registration page for admin. Use POST to register.');
+app.get('/register_admin', (req,res) => {
+  res.send('Test route is working');
 });
 
-app.post('/register_admin',async(req,res) => {
+app.post('/register_admin', async (req,res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-  
-  if(!admin_name || !admin_phone || !admin_email || !admin_password) {
-    return res.json({message: 'All fields are required'});
+
+  if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.json({ message: 'All fields are required' });
   }
-  
+
   try {
+    // Decrypt password
+    const bytes = CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
+    const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
+
+    if (!decryptedPassword) {
+      return res.json({ message: 'Invalid encrypted password' });
+    }
+
     const hash= await bcrypt.hash(admin_password,10);
     const sql = 'INSERT INTO admins (name, phone, email,password) VALUES (?,?,?,?)';
+    
     db.query(sql, [admin_name,admin_phone, admin_email, hash],(err,result) =>{
       if(err){
         return res.json({ message:'Failed to register admin. '});
       }
-      res.json({ message: 'Admin registered successflly'});
+      res.json({ message: 'Admin registered successfully' });
     });
   } catch (err) {
-      res.json({ message:'server error. '});
-   }
+    console.error(err); // helpful for debugging
+    res.json({ message: 'Server error.' });
+  }
 });
+
 
 // Personal_regis
 app.get('/register_personal', (req, res) => {
@@ -123,7 +163,7 @@ app.post('/register_personal',async (req,res) => {
 
         const sql = 'INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, registration_id) VALUES (?,?,?,?,?,?,?,?)';
         
-        const values = [name, phone, email, country, profile_picture, travel_interest, password, registration_id];
+        const values = [name, phone, email, country, profile_picture, travel_interest, hash, registration_id];
 
         db.query(sql,values, (err2) => {
           if (err2) {
@@ -138,6 +178,9 @@ app.post('/register_personal',async (req,res) => {
     res.json({message:'server error', error: err});
   }
 });
+
+
+
 
 //business Regis
 app.get('/register_business', (req, res) => {
@@ -166,7 +209,7 @@ app.post('/register_business' ,async (req,res) => {
 
         const sql = 'INSERT INTO business (company_name, business_reg_number, phone, email, business_type, description, account_manager, password, registration_id) VALUES (?,?,?,?,?,?,?,?,?)';
         
-        const values = [company_name, business_reg_number, phone, email, business_type, description, account_manager, password, registration_id];
+        const values = [company_name, business_reg_number, phone, email, business_type, description, account_manager, hash, registration_id];
 
         db.query(sql,values, (err2) => {
           if (err2) {
@@ -197,16 +240,150 @@ app.post('/login', (req, res) => {
     }
   
   const user = results[0];
+    
   //Compare provided password with the hashed password
   const match = await bcrypt.compare (password, user.password);
 
   if (match){
-    return res.json({success: true, message: 'Login successful', user: found});
+    return res.json({success: true, message: 'Login successful', user});
   } else {
     res.json({success: false, message: 'Invalid username or password'});
    }
  });
 });
+
+
+
+//Add tour
+app.post('/add_tour', async (req,res) => {
+  const {name, description, price } = req.body;
+  const image= req.file;
+
+  if (!name || !description || !price ){
+    return res.json({success: false, message:'All fields are required. '});
+  }
+
+  console.log('New tour added: ',
+    {name, description, price, image: image.filename, });
+  return res.json({success:true, message: 'Tour uploaded successfully! '});
+});
+
+//Edit tour
+app.post('/edit_tour', async (req,res) => {
+  const {tour_id, name, description, price } = req.body;
+
+  if (!tour_id || !name || !description || !price ){
+    return res.json({success: false, message:'All fields are required. '});
+  }
+
+  try {
+    const query = 'UPDATE tours SET name = ?, description = ?, price = ? WHERE tour_id = ?';
+    const params = [name, description, price, tour_id];
+    const result = await db.query(query,params);
+ 
+  if (result.affectedRows > 0) {
+      return res.json({ success: true, message: 'Tour updated successfully!' });
+    } else {
+      return res.json({ success: false, message: 'Tour not found.' });
+    }
+  } catch (error) {
+    console.error('Error updating tour:', error);
+    return res.json({ success: false, message: 'Database error occurred.' });
+  }
+});
+
+
+//Delete Tour
+app.get('/delete_tour', async (req,res) => {
+  const tourId = req.query.id;
+
+  if (!tourId ){
+    return res.send( 'No tour ID is found');
+  }
+
+  db.query("SELECT image_path FROM tours WHERE tour_id = ?", [tourId], (err, results) => {
+
+    if (err) {
+    return res.send ("Database error:" + err);
+    }
+
+    if (results.length === 0) {
+      return res.send("Tour not found");
+    }
+
+    db.query("DELETE FROM tours WHERE tour_id = ?", [tourId], (deleteErr) => {
+
+        if (deleteErr) {
+          return res.send("Tour and image deleted unsuccessful." + deleteErr);
+        }
+        return res.send("Tour and imaged delete successfully");
+      });
+    });
+  });
+
+
+// Book Tour
+app.post('/book_tour', (req, res) => {
+  const {
+    user_id,
+    tour_id,
+    ticket_count,
+    check_in_date,
+    check_out_date,
+    bulk_order,
+  } = req.body;
+
+  if (!user_id || !tour_id || !ticket_count || !check_in_date || !check_out_date) {
+    return res.json({ error: 'Missing required fields' });
+  }
+
+  const query = `
+    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  db.query(
+    query,
+    [user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order || 0],
+    (err, result) => {
+      if (err) {
+        console.error('Error inserting booking:', err);
+        return res.json({ error: 'Failed to book tour' });
+      }
+
+      return res.json({ message: 'Tour booked successfully', booking_id: result.insertId });
+    }
+  );
+});
+
+//Book Comfirmation
+app.post('/book_comfirmation', (req, res) => {
+  const {
+    tour_id,
+    ticket_count,
+    check_in_date,
+    check_out_date,
+    bulk_order,
+  } = req.body;
+
+  const sql = `
+    INSERT INTO bookings (tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  db.query(
+    sql,
+    [tour_id, ticket_count, check_in_date, check_out_date, bulk_order],
+    (err, result) => {
+      if (err) {
+        console.error('Error booking:', err);
+        return res.json({ error: 'Booking failed' });
+      }
+      res.json({message: 'Booking saved successfully'});
+    }
+   );
+});
+
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);

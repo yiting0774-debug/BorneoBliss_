@@ -21,7 +21,7 @@ export default function Register() {
             </div>
 
             {/* Right Side */}
-            <div className="w-1/2 bg-white flex justify-center relative">
+            <div className="w-1/2 bg-[#FFFFF7] flex justify-center relative">
                 {/* Close button to navigate back prev page */}
                 <div className="absolute top-6 right-6 cursor-pointer" onClick={() => navigate(-1)}>
                     <IoClose size={28} />

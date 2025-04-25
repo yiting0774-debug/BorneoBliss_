@@ -20,6 +20,9 @@ import PaymentConfirmation from "./pages/payment_confirmation";
 import BusinessManagement from "./pages/business_management";
 import SubmitFeedback from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
+import VerifyPayment from "./pages/verify_payment";
+import ViewBookings from "./pages/view_booking";
+import ViewTour from "./pages/view_tours";
 
 export default function App() {
 
@@ -48,6 +51,9 @@ export default function App() {
           <Route path="/business_management" element={<BusinessManagement />} />
           <Route path="/feedback_form" element={<SubmitFeedback />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
+          <Route path="/verify_payment" element={<VerifyPayment />} />
+          <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/view_tours" element={<ViewTour />} />
         </Routes>
       </BrowserRouter>
     </>

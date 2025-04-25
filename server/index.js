@@ -8,12 +8,15 @@ require('dotenv').config();
 
 const app = express();
 const port = process.env.PORT || 5174; 
-const apiSecret = process.env.API_SECRET || 'default_secret';
+const API_SECRET = process.env.API_SECRET;
 
-app.use(cors({
-  origin:'https://localhost:5173',
-  crededntial:true
-}));
+const corsOptions = {
+  origin: 'http://localhost:5173', // Ensure this matches your frontend URL
+  methods: ['GET', 'POST'],
+  allowedHeaders: ['Content-Type'],  // You may add other headers if needed
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({extended: true}));
@@ -125,127 +128,106 @@ app.post('/register', async (req,res) => {
 
 
 // Admin_registration
-app.get('/register_admin', (req,res) => {
-  res.send('Test route is working');
+app.get('/', (req, res) => {
+  res.send('Server is running');
 });
 
-app.post('/register_admin', async (req,res) => {
+// Admin registration route
+app.post('/register_admin', async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-  
-  if(!admin_name || !admin_phone || !admin_email || !admin_password) {
-    return res.json({message: 'All fields are required'});
+
+  // Validate the incoming data
+  if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.json({ message: 'All fields are required' });
   }
-  
+
   try {
 
-    const bytes =CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
-    const descryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
+    // Hash the decrypted password before saving it to the database
+    const hashedPassword = await bcrypt.hash(admin_password, 10);
 
-    if(!descryptedPassword){
-      return res.json({message: 'Invalid encrypted password'});
-    }
+    // SQL query to insert the new admin data
+    const sql = 'INSERT INTO admins (name, phone, email, password) VALUES (?, ?, ?, ?)';
 
-    const hash= await bcrypt.hash(admin_password,10);
-    const sql = 'INSERT INTO admins (name, phone, email,password) VALUES (?,?,?,?)';
-    
-    db.query(sql, [admin_name,admin_phone, admin_email, hash],(err,result) =>{
-      if(err){
-        return res.json({ message:'Failed to register admin. '});
+    // Insert into the database
+    db.query(sql, [admin_name, admin_phone, admin_email, hashedPassword], (err, result) => {
+      if (err) {
+        console.error('Database error:', err); // Log error details
+        return res.json({ message: 'Failed to register admin due to database error' });
       }
-      res.json({ message: 'Admin registered successflly'});
+
+      res.json({ message: 'Admin registered successfully' });
     });
   } catch (err) {
-      res.json({ message:'server error. '});
-   }
+    console.error('Server error:', err); // Log error details
+    res.json({ message: 'Server error. Please try again later.' });
+  }
 });
-
 
 
 
 // Personal_regis
-app.get('/register_personal', (req, res) => {
-  res.send('This is the registration page for personal users. Use POST to register.');
-});
+app.post("/api/register_personal", async (req, res) => {
+  const { name, phone, email, country, travel_interest, password } = req.body;
+  const account_type = 1;
 
-app.post('/register_personal',async (req,res) => {
-  try{
-    const account_type = req.body.personal_registration ? 1: req.body.business_registration ? 2: null;
+  if (!name || !phone || !email || !country || !travel_interest || !password) {
+    return res.json({ message: 'All fields are required' });
+  }
 
-    if (!account_type) {
-      return res.json({message: 'Invalid registration type'});
-    }
+  try {
+    
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-    const {name,phone,email,country,travel_interest,password} = req.body;
+  const sql = `
+    INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, account_type)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `;
 
-    const hash = await bcrypt.hash(password,10);
-    const profile_picture = req.file ? req.file.path: '';
+  const profile_picture = "";
 
-    db.query(
-      'INSERT INTO registrations (account_type) VALUES (?)',
-      [account_type],
-      (err,result) => {
-        if (err) {
-          return res.json({ message: 'Error inserting into registrations', error:err});
-        }
-
-        const registration_id = result.insertId;
-
-        const sql = 'INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, registration_id) VALUES (?,?,?,?,?,?,?,?)';
-        
-        const values = [name, phone, email, country, profile_picture, travel_interest, hash, registration_id];
-
-        db.query(sql,values, (err2) => {
-          if (err2) {
-            return res.json ({ message: 'Error inserting into users', error: err2 });
-          }
-            return res.json ({ message: 'Registration successful'});
-         });
+  db.query(sql,[name, phone, email, country, profile_picture, travel_interest, hashedPassword, account_type],
+    (err, result) => {
+      if (err) {
+        console.error("Registration error:", err);
+        return res.json({ message: "Error registration." });
       }
-    );
+      res.json({ message: "Registration successful!" });
+      }
+     );
   } catch (err) {
     console.error(err);
-    res.json({message:'server error', error: err});
+    res.json({message:'Server error.'});
   }
 });
 
 
 
-
 //business Regis
-app.get('/register_business', (req, res) => {
-  res.send('This is the registration page for business users.');
-});
-
-app.post('/register_business' ,async (req,res) => {
-  const{company_name, business_reg_number, phone, email, business_type, description, account_manager, password } = req.body;
+app.post('/api/register_business' ,async (req,res) => {
+  const{name, company_name, business_reg_number, phone, email, business_type, description, account_manager, password } = req.body;
+  const account_type = 2;
 
   if( !company_name || !business_reg_number || !phone || !email || !business_type || !description || !account_manager || !password) {
     return res.json({ error: 'All fields are required' });
   }
 
   try{
-    const hash = await bcrypt.hash(password,10);
 
-    db.query(
-      'INSERT INTO registrations (account_type) VALUES (?)',
-      [account_type],
-      (err,result) => {
+    const hashedPassword = await bcrypt.hash(password,10);
+    
+    const sql = `
+      INSERT INTO users (company_name, business_reg_number, phone, email, business_type, description, account_manager, password, account_type)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+    
+    db.query(sql, [company_name, business_reg_number, phone, email, business_type, description, account_manager, hashedPassword, account_type], 
+      (err, result) => {
         if (err) {
+          console.error("Registration error:", err);
           return res.json({ message: 'Error inserting into registrations', error:err });
         }
-
-        const registration_id = result.insertId;
-
-        const sql = 'INSERT INTO business (company_name, business_reg_number, phone, email, business_type, description, account_manager, password, registration_id) VALUES (?,?,?,?,?,?,?,?,?)';
-        
-        const values = [company_name, business_reg_number, phone, email, business_type, description, account_manager, hash, registration_id];
-
-        db.query(sql,values, (err2) => {
-          if (err2) {
-            return res.json ({ message: 'Error inserting business', error: err2 });
-          }
-            return res.json ({ message: 'Business registration successful'});
-         });
+        res.json({message: "Business registration successful"});
       });
   } catch (err) {
     console.error(err);
@@ -255,30 +237,50 @@ app.post('/register_business' ,async (req,res) => {
 
 //Login
 app.post('/login', (req, res) => { 
-  const {username, password} = req.body;
+  const { username, password } = req.body;
 
   if (!username || !password) {
-    return res.json ({ success: false, message: ' Username and Password requred '})
+    return res.json({ success: false, message: 'Username and Password are required' });
   }
 
-  const query = 'SELECT * FROM users WHERE username = ?';
-  db.query(query, [username], async (err, results) => {
-    if (err) { return res.json ({ success: false, message: 'Server error' }); }
-    if (results.length === 0) {
-      return res.json ({ success: false, message: 'User not found' });
-    }
-  
-  const user = results[0];
-    
-  //Compare provided password with the hashed password
-  const match = await bcrypt.compare (password, user.password);
+  try {
+    db.execute('SELECT name, company_name, password FROM users WHERE name = ? OR company_name = ?', [username, username], async (err, results) => {
+      if (err) { 
+        console.error(err);
+        return res.json({ success: false, message: 'Server error' });
+      }
 
-  if (match){
-    return res.json({success: true, message: 'Login successful', user});
-  } else {
-    res.json({success: false, message: 'Invalid username or password'});
-   }
- });
+      if (results.length > 0) {
+        const storedPassword = results[0].password; // Corrected typo from 'storedPassworded'
+        const userName = results[0].name || results[0].company_name; // Corrected typo from 'userNmae'
+
+        try {
+          // Compare passwords
+          const match = await bcrypt.compare(password, storedPassword);
+
+          if (match) {
+            // Successful login, return user data (only name in this case)
+            return res.json({
+              success: true,
+              message: 'Login successful',
+              user: {
+                name: userName, 
+              },
+            });
+          } else {
+            return res.json({ success: false, message: 'Invalid username or password' });
+          }
+        } catch (bcryptError) {
+          return res.json({ success: false, message: 'Error comparing passwords' });
+        }
+      } else {
+        return res.json({ success: false, message: 'User not found' });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    return res.json({ success: false, message: 'Unexpected error occurred' });
+  }
 });
 
 
@@ -293,7 +295,7 @@ app.get('/api/manage_tour', (req, res) => {
 });
 
 // Delete a specific tour
-app.delete('/api/tours/:id', (req, res) => {
+app.delete('/api/delete_tours', (req, res) => {
   const { id } = req.params;
   db.query('DELETE FROM tours WHERE tour_id = ?', [id], (err, results) => {
     if (err) {
@@ -305,19 +307,44 @@ app.delete('/api/tours/:id', (req, res) => {
 
 
 //Add tour
-app.post('/add_tour', async (req,res) => {
-  const {name, description, price } = req.body;
-  const image= req.file;
+app.post('/api/add_tour', (req, res) => {
+  const { name, description, price, place_type } = req.body;
 
-  if (!name || !description || !price ){
-    return res.json({success: false, message:'All fields are required. '});
+  // Check if the image file is uploaded
+  if (!req.files || !req.files.image) {
+    return res.json({ success: false, message: 'Image file is required.' });
   }
 
-  console.log('New tour added: ',
-    {name, description, price, image: image.filename, });
-  return res.json({success:true, message: 'Tour uploaded successfully! '});
-});
+  const image = req.files.image;
 
+  // Generate a path for the image (save the file in the 'uploads' folder)
+  const uploadPath = path.join(__dirname, 'uploads', image.name);
+
+  // Move the file to the upload folder
+  image.mv(uploadPath, (err) => {
+    if (err) {
+      console.error('Error while uploading image:', err);
+      return res.json({ success: false, message: 'Image upload failed.' });
+    }
+
+    // After successfully uploading the image, store the image path in the database
+    const sql = `
+      INSERT INTO tours (name, description, price, place_type, image)
+      VALUES (?, ?, ?, ?, ?)
+    `;
+
+    const imagePath = `/uploads/${image.name}`; // Storing image path, not the binary data
+
+    db.query(sql, [name, description, price, place_type, imagePath], (err, result) => {
+      if (err) {
+        console.error('Database error:', err);
+        return res.json({ success: false, message: 'Database error' });
+      }
+
+      res.json({ success: true, message: 'Tour uploaded successfully.' });
+    });
+  });
+});
 //Edit tour
 app.post('/edit_tour', async (req,res) => {
   const {tour_id, name, description, price } = req.body;
@@ -560,6 +587,85 @@ app.post('/api/payment_confirmation', (req, res) => {
     });
   });
 });
+
+
+//Verify Payment
+app.get("/api/verify_payment", (req, res) => {
+  const query = `
+    SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
+           p.payment_proof, p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
+    FROM payments p
+    JOIN users u ON p.user_id = u.user_id
+    JOIN bookings b ON p.booking_id = b.booking_id
+    JOIN tours t ON b.tour_id = t.tour_id
+  `;
+  db.query(query, (err, results) => {
+    if (err) return res.status(500).json({ message: "Failed to fetch payments" });
+    res.json(results);
+  });
+});
+
+// POST to update payment status
+app.post("/api/payments/update", (req, res) => {
+  const { payment_id, status } = req.body;
+  const allowedStatuses = ["paid", "pending", "failed"];
+
+  if (!allowedStatuses.includes(status)) {
+    return res.status(400).json({ message: "Invalid status selected." });
+  }
+
+  const sql = "UPDATE payments SET status = ? WHERE payment_id = ?";
+  db.query(sql, [status, payment_id], (err, result) => {
+    if (err) return res.status(500).json({ message: "Failed to update status." });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Payment not found." });
+    }
+    res.json({ message: "Payment status updated successfully!" });
+  });
+});
+
+//View Booking
+app.get("/api/view_bookings", (req, res) => {
+  const query = `
+    SELECT b.booking_id, b.status, b.booking_date, u.name AS user_name, t.name AS tour_name
+    FROM bookings b
+    JOIN users u ON b.user_id = u.user_id
+    JOIN tours t ON b.tour_id = t.tour_id
+    ORDER BY b.booking_date DESC
+  `;
+  db.query(query, (err, results) => {
+    if (err) return res.status(500).json({ message: "Failed to fetch bookings." });
+    res.json(results);
+  });
+});
+
+// POST: Update booking status
+app.post("/api/bookings/update", (req, res) => {
+  const { booking_id, new_status } = req.body;
+  const query = "UPDATE bookings SET status = ? WHERE booking_id = ?";
+
+  db.query(query, [new_status, booking_id], (err, result) => {
+    if (err) return res.status(500).json({ message: "Failed to update booking status." });
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Booking not found." });
+    }
+    res.json({ message: "Booking status updated successfully!" });
+  });
+});
+
+
+//View Tour
+app.get("/api/view_tour", (req, res) => {
+  const query = "SELECT name, description, price, image_path FROM tours";
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error("Error fetching tours:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+    res.json(results);
+  });
+});
+
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);

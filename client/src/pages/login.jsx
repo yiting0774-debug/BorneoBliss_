@@ -3,7 +3,6 @@ import axios from 'axios';
 import { FaChartColumn } from 'react-icons/fa6';
 
 export default function Login() {
-  const [data, setData] = useState([]);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [login, setLogin] = useState(false);
@@ -31,18 +30,27 @@ export default function Login() {
     setError('');
 
     try {
-      const res = await axios.post('http://localhost:5173/login', {
+      const res = await axios.post('http://localhost:5174/login', {
         username,
         password,
       });
 
-      setData(res.data);
-      setLogin(true);
+      console.log(res.data); // Check backend response
 
-      // Optional: store username/password in localStorage if "Remember me" is checked
-      if (remember) {
-        localStorage.setItem('rememberedUser', JSON.stringify({ username, password }));
-      }
+      if (res.data.success) {
+          setLogin(true);
+          if (remember) {
+            localStorage.setItem('rememberedUser', JSON.stringify({username}));
+          } else {
+            localStorage.removeItem('rememberedUser');
+          }
+
+          setUsername('');
+          setPassword('');
+          setRemember(false);
+          } else {
+            setError(res.data.message || 'Invalid login credential');
+          }
     } catch (err) {
       setError('Invalid login credentials.');
       console.error(err);

@@ -1,111 +1,110 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import React, { useState } from "react";
+import axios from "axios";
 
-export default function AddTour() {
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [image, setImage] = useState(null);
-  const [message, setMessage] = useState(null);
+const AddTour = () => {
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    price: '',
+    place_type: 'culture',
+    image: '', // just the filename
+  });
 
-    const handleForm = async (e) => {
-        e.preventDefault();
+  const [message, setMessage] = useState("");
 
-        const formData = new FormData();
-        formData.append('name',name);
-        formData.append('description',description);
-        formData.append('price',price);
-        formData.append('image',image);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
 
-      try {
-        const response = await axios.post('http://localhost:5174/add_tour',formData, {
-            headers:{
-                'Content-Type': 'multipart/form-data',
-            },
-        });
-
-        if (response.data.success) {
-            setMessage({type: 'success', content:'Tour upload successfully!'});
-        } else {
-            setMessage({type: 'error', content:'Tour upload fails!'});
-        } 
-    }catch (error) {
-            setMessage({type: 'error', content:'Tour upload error!'});
-        }
-    };
+  const handleFileChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({ ...formData, image: file.name }); // Save only the file name
+    }
+  };
+  
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+  
+    const { name, description, price, place_type, image } = formData;
+  
+    if (!name || !description || !price || !place_type || !image) {
+      setMessage("Please fill all fields including the image.");
+      return;
+    }
+  
+    try {
+      const res = await axios.post("http://localhost:5174/api/add_tour", formData);
+      setMessage(res.data.message);
+    } catch (error) {
+      console.error(error);
+      setMessage("Upload failed.");
+    }
+  };  
 
   return (
-
     <div>
       <h2>Add New Tour</h2>
+      {message && <p>{message}</p>}
 
-      {message && (
-            <p style={{color: message.type === 'success' ? 'green' : 'red' }}>
-                {message.content}
-            </p>
-        )}
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="name">Tour Name:</label><br />
+        <input
+          id="name"
+          type="text"
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          required
+        /><br /><br />
 
-      <form onSubmit={handleForm} encType ="multipart/form-data">
-      <label>Tour Name:</label><br/>
-      <input
-            name="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            style={styles.input}
-            required
-            />
-        <br/><br/>
+        <label htmlFor="description">Description:</label><br />
+        <textarea
+          id="description"
+          name="description"
+          value={formData.description}
+          onChange={handleChange}
+          required
+        ></textarea><br /><br />
 
-        <label>Description:</label><br/>
-      <input
-            name="description"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            style={styles.input}
-            required
-            />
-        <br/><br/>
+        <label htmlFor="price">Price:</label><br />
+        <input
+          id="price"
+          type="number"
+          name="price"
+          step="0.01"
+          value={formData.price}
+          onChange={handleChange}
+          required
+        /><br /><br />
 
-        <label>Price:</label><br/>
-      <input
-            type="number"
-            name="price"
-            value={price}
-            onChange={(e) => setPrice(e.target.value)}
-            style={styles.input}
-            required
-            />
-        <br/><br/>
+        <label htmlFor="place_type">Place Type:</label><br />
+        <select
+          id="place_type"
+          name="place_type"
+          value={formData.place_type}
+          onChange={handleChange}
+        >
+          <option value="culture">Culture</option>
+          <option value="nature">Nature</option>
+          <option value="adventure">Adventure</option>
+        </select><br /><br />
 
-        <label>Tour Image:</label><br/>
-      <input
-            type="file"
-            name="image"
-            accept="image/*"
-            onChange={(e) => setImage(e.target.files[0])}
-            style={styles.input}
-            />
-        <br/><br/>
-      
-      <input 
-      type="submit" 
-      value="Upload Tour"
-      onClick={handleForm}
-      style={styles.button}
-      />
-      <br></br>
+        <label htmlFor="image">Tour Image:</label><br />
+        <input
+          id="image"
+          type="file"
+          name="image"
+          accept="image/*"
+          onChange={handleFileChange}
+          required
+        /><br /><br />
 
-    </form>
-   </div>
+        <input type="submit" value="Upload Tour" />
+      </form>
+    </div>
   );
-}
-
-const styles = {
-    input: {
-    border:'1px solid black',
-    },
-    button: {
-    border: '1px solid black',
-    }
 };
+
+export default AddTour;

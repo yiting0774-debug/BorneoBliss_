@@ -8,8 +8,7 @@ export default function AdminRegister() {
     const [admin_phone, setAdminphone] = useState('');
     const [admin_email, setAdminemail] = useState('');
     const [admin_password, setAdminpassword] = useState('');
-
-    const [message, setMessage] = useState({ type: '', content: '' });
+    const [message, setMessage] = useState({type:'',content:''});
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -29,7 +28,7 @@ export default function AdminRegister() {
         e.preventDefault();
 
         // Decrypted the message
-        const secretKey = 'my-secret-key';
+        const secretKey = 'my-super-secret-key';
         const encryptedPassword = CryptoJS.AES.encrypt(admin_password,secretKey).toString();
 
         const formData = {

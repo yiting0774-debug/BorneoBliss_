@@ -45,7 +45,7 @@ export default function DealsPackagesPage() {
 
                 {/* New Deals & Packages */}
                 <div className="md:col-span-3">
-                    <h3 className="text-2xl font-bold mb-6">New Deals & Packages</h3>
+                    <h3 className="text-4xl font-bold mb-6">New Deals & Packages</h3>
                     <div className="grid md:grid-cols-3 gap-6">
                     {[...Array(6)].map((_, i) => (
                         <div key={i} className="bg-gray-100 p-6 rounded shadow text-center">
@@ -65,7 +65,7 @@ export default function DealsPackagesPage() {
 
             {/* Popular Deals & Packages */}
             <div className="mt-16">
-                <h3 className="text-2xl font-bold mb-6">Popular Deals & Packages</h3>
+                <h3 className="text-4xl font-bold mb-6">Popular Deals & Packages</h3>
                 <div className="grid md:grid-cols-3 gap-6">
                     {[...Array(6)].map((_, i) => (
                     <div key={i} className="bg-gray-100 p-6 rounded shadow text-center">

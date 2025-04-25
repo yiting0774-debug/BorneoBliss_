@@ -142,6 +142,9 @@ app.post('/register_admin', async (req, res) => {
   }
 
   try {
+    // Decrypt password
+    const bytes = CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
+    const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
 
     // Hash the decrypted password before saving it to the database
     const hashedPassword = await bcrypt.hash(admin_password, 10);
@@ -163,8 +166,6 @@ app.post('/register_admin', async (req, res) => {
     res.json({ message: 'Server error. Please try again later.' });
   }
 });
-
-
 
 // Personal_regis
 app.post("/api/register_personal", async (req, res) => {

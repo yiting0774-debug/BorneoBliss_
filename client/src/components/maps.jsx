@@ -1,42 +1,11 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 
 export default function Map() {
-    const categories = React.useMemo(() => ([
-        {
-            name: "Sights, Culture + Experience",
-            icon: "🎭",
-            color: "e74c3c",
-            markers: [
-                { name: "Bukit Bangkirai", lat: 0.952, lng: 117.299 },
-                { name: "Banjarmasin Floating Market", lat: -3.318, lng: 114.602 },
-            ],
-        },
-        {
-            name: "Natural Beauty",
-            icon: "🌿",
-            color: "27ae60",
-            markers: [
-                { name: "Pantai Temajuk", lat: 2.046, lng: 109.646 },
-                { name: "Pulau Kakaban", lat: 1.878, lng: 119.382 },
-            ],
-        },
-        {
-            name: "Highlights",
-            icon: "⭐",
-            color: "f1c40f",
-            markers: [
-                { name: "Tanjung Puting", lat: -2.85, lng: 111.75 },
-                { name: "Pulau Maratua", lat: 2.083, lng: 118.617 },
-            ],
-        },
-    ]), []);
-
-    const [categoryMarkers, setCategoryMarkers] = useState({});
     const mapRef = useRef(null);
-    const [map, setMap] = useState(null);
+    const mapInstanceRef = useRef(null);
     const infoWindowRef = useRef(null);
-    const mapCenter = React.useMemo(() => ({ lat: 1.7, lng: 114.3 }), []);
 
+    const mapCenter = React.useMemo(() => ({ lat: 1.7, lng: 114.3 }), []);
     const borneoBounds = React.useMemo(() => ({
         north: 7.9,
         south: -4.2,
@@ -45,12 +14,12 @@ export default function Map() {
     }), []);
 
     const getViewportInfo = useCallback(() => {
-        if (!map) return null;
+        if (!mapInstanceRef.current) return null;
         return {
-            bounds: map.getBounds(),
-            center: map.getCenter(),
+            bounds: mapInstanceRef.current.getBounds(),
+            center: mapInstanceRef.current.getCenter(),
         };
-    }, [map]);
+    }, []);
 
     useEffect(() => {
         const initMap = () => {
@@ -89,12 +58,7 @@ export default function Map() {
                 center: mapCenter,
                 zoom: 5.2,
                 restriction: {
-                    latLngBounds: {
-                        north: borneoBounds.north,
-                        south: borneoBounds.south,
-                        east: borneoBounds.east,
-                        west: borneoBounds.west,
-                    },
+                    latLngBounds: borneoBounds,
                     strictBounds: true,
                 },
                 mapTypeControl: true,
@@ -105,34 +69,8 @@ export default function Map() {
             mapInstance.mapTypes.set("styled_map", styledMapType);
             mapInstance.setMapTypeId("styled_map");
 
-            setMap(mapInstance);
+            mapInstanceRef.current = mapInstance;
             infoWindowRef.current = new window.google.maps.InfoWindow();
-
-            // Add category markers
-            const newCategoryMarkers = {};
-            categories.forEach((cat) => {
-                newCategoryMarkers[cat.name] = [];
-
-                cat.markers.forEach(({ name, lat, lng }) => {
-                    const marker = new window.google.maps.Marker({
-                        position: { lat, lng },
-                        map: mapInstance,
-                        title: name,
-                        icon: {
-                            url: `https://chart.googleapis.com/chart?chst=d_map_pin_letter&chld=%E2%80%A2|${cat.color}`,
-                            scaledSize: new window.google.maps.Size(30, 30),
-                        },
-                    });
-                    marker.addListener("click", () => {
-                        infoWindowRef.current.setContent(`<strong>${cat.icon} ${name}</strong>`);
-                        infoWindowRef.current.open(mapInstance, marker);
-                    });
-
-                    newCategoryMarkers[cat.name].push(marker);
-                });
-            });
-
-            setCategoryMarkers(newCategoryMarkers);
         };
 
         if (!window.google) {
@@ -144,20 +82,26 @@ export default function Map() {
         } else {
             initMap();
         }
-    }, [mapCenter, borneoBounds, categories]);
+    }, [mapCenter, borneoBounds]);
 
     useEffect(() => {
+        const map = mapInstanceRef.current;
         if (!map) return;
+
         const idleListener = window.google.maps.event.addListener(map, "idle", () => {
             const info = getViewportInfo();
             if (info) {
                 console.log("Viewport info:", info);
             }
         });
-        return () => window.google.maps.event.removeListener(idleListener);
-    }, [map, getViewportInfo]);
+
+        return () => {
+            window.google.maps.event.removeListener(idleListener);
+        };
+    }, [getViewportInfo]);
 
     useEffect(() => {
+        const map = mapInstanceRef.current;
         if (!map) return;
 
         const input = document.getElementById("autocomplete-input");
@@ -200,45 +144,10 @@ export default function Map() {
                 () => console.warn("Geolocation failed")
             );
         }
-    }, [map, categories, borneoBounds]);
+    }, [borneoBounds]);
 
     return (
-        <div className="w-full h-screen relative p-4 overflow-hidden">
-            <div className="absolute top-4 left-4 z-10 bg-white p-4 rounded shadow-md max-w-xs">
-                <form className="mb-4">
-                    <label htmlFor="autocomplete-input" className="block text-sm font-medium text-gray-700 mb-1">
-                        Address
-                    </label>
-                </form>
-
-                <div>
-                    <h4 className="font-semibold mb-2">Filter Categories</h4>
-                    {categories.map((cat) => (
-                        <div key={cat.name} className="mb-1">
-                            <label className="inline-flex items-center">
-                                <input
-                                    type="checkbox"
-                                    onChange={(e) => {
-                                        categoryMarkers[cat.name]?.forEach((marker) => {
-                                            marker.setMap(e.target.checked ? map : null);
-                                        });
-                                    }}
-                                    className="mr-2"
-                                />
-                                {cat.icon} {cat.name}
-                            </label>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <input
-                id="autocomplete-input"
-                type="text"
-                placeholder="Search Borneo places..."
-                className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 p-2 rounded border shadow bg-white"
-            />
-
+        <div className="w-full h-full relative p-4 overflow-hidden">
             <div ref={mapRef} className="w-full h-full" />
         </div>
     );

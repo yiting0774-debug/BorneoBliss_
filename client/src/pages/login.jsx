@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import axios from 'axios';
 import Logo from "../assets/Logo.png";
 import Bg from "../assets/loginBackground.jpg";
+import Loading from "../components/loading";
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -31,6 +32,9 @@ export default function Login() {
     setError('');
 
     try {
+      // Simulate loading delay
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
       await axios.post('http://localhost:5173/login', {
         username,
         password,
@@ -57,108 +61,111 @@ export default function Login() {
             className="relative w-screen h-screen bg-cover bg-no-repeat bg-center"
             style={{ backgroundImage: `url(${Bg})` }}
         >
-        {/* Logo */}
-        <div className="flex justify-center pt-12">
-            <img src={Logo} alt="Logo" className="w-16 h-16 rounded" />
-        </div>
-
-        {/* Login container */}
-        <div className="flex justify-center items-center w-full mt-4">
-        {!login ? (
-            <div className="relative w-full max-w-lg aspect-[3/3.5] flex items-center justify-center">
-            <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-gray-300 via-white to-gray-300 shadow-inner shadow-gray-500"></div>
-            <div className="relative z-10 w-[90%] h-[90%] rounded-[2.5rem] p-6 shadow-[0_0_20px_rgba(0,0,0,0.3)] bg-white/30 backdrop-blur-[8px] border border-white/60 flex flex-col justify-center">
-                <div className="absolute inset-4 rounded-[2rem] border border-white/30 shadow-inner"></div>
-                    <form onSubmit={handleLogin} className="flex flex-col">
-                        <h3 className="text-center text-xl font-semibold mb-4">Welcome Back!</h3>
-
-                        {error && (
-                            <div className="text-red-600 text-center mb-2">{error}</div>
-                        )}
-
-                        {/* Username */}
-                        <div className="flex flex-col gap-1 mb-4">
-                            <label htmlFor="txtUsername" className="text-sm font-medium">
-                                Username
-                            </label>
-                            <input
-                                type="text"
-                                id="txtUsername"
-                                placeholder="Enter username"
-                                maxLength="20"
-                                className="w-full p-2 border border-black rounded bg-white"
-                                value={username}
-                                required
-                                onChange={(e) => setUsername(e.target.value)}
-                            />
-                        </div>
-
-                        {/* Password */}
-                        <div className="flex flex-col gap-1 mb-4">
-                            <label htmlFor="txtPassword" className="text-sm font-medium">
-                                Password
-                            </label>
-                            <input
-                                type="password"
-                                id="txtPassword"
-                                placeholder="Enter password"
-                                maxLength="20"
-                                className="w-full p-2 border border-black rounded bg-white"
-                                value={password}
-                                required
-                                onChange={(e) => setPassword(e.target.value)}
-                            />
-                        </div>
-
-                        {/* Remember & Forgot */}
-                        <div className="flex justify-between items-center mb-3 text-sm">
-                            <label className="flex items-center gap-1">
-                                <input
-                                    type="checkbox"
-                                    checked={remember}
-                                    onChange={() => setRemember(!remember)}
-                                />
-                                <span className="font-semibold">Remember me</span>
-                            </label>
-                            <a href="#" className="text-black font-semibold hover:underline">
-                                Forgot Password?
-                            </a>
-                        </div>
-
-                        {/* Terms */}
-                        <div className="text-sm mb-4">
-                            <label className="flex items-center gap-2">
-                                <input
-                                    type="checkbox"
-                                    checked={term}
-                                    onChange={() => setTerm(!term)}
-                                />
-                                <span>
-                                    By logging in, you agree to the{' '}
-                                    <a href="#" className="text-black underline">
-                                        Terms of Service
-                                    </a>
-                                </span>
-                            </label>
-                        </div>
-
-                        {/* Submit */}
-                        <button
-                            type="submit"
-                            className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3"
-                            disabled={loading}
+            <div className="flex justify-center items-center w-full h-full">
+                {loading ? (
+                    <Loading />
+                ) : !login ? (
+                    <div className="relative w-full max-w-lg aspect-[3/3.5] flex items-center justify-center">
+                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-gray-300 via-white to-gray-300 shadow-inner shadow-gray-500"></div>
+                        <div 
+                            className="relative z-10 w-[90%] h-[90%] rounded-[2.5rem] p-8 shadow-[0_0_20px_rgba(0,0,0,0.3)] bg-white/30 backdrop-blur-[8px] border border-white/60 flex flex-col justify-center"
                         >
-                            {loading ? 'Logging in...' : 'Login'}
-                        </button>
-                    </form>
-                </div>
+                            <div className="absolute inset-4 rounded-[2rem] border border-white/30 shadow-inner"></div>
+
+                            <div className="flex justify-center">
+                                <img src={Logo} alt="Logo" className="w-16 h-16 rounded mt-4" />
+                            </div>
+
+                            <form onSubmit={handleLogin} className="flex flex-col z-20 px-6 py-6">
+                                <h3 className="text-center text-xl font-semibold mb-6">Welcome Back!</h3>
+
+                                {error && (
+                                    <div className="text-red-600 text-center mb-4">{error}</div>
+                                )}
+
+                                {/* Username */}
+                                <div className="flex flex-col gap-1 mb-4">
+                                    <label htmlFor="txtUsername" className="text-sm font-medium">
+                                        Username
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="txtUsername"
+                                        placeholder="Enter username"
+                                        maxLength="20"
+                                        className="w-full p-2 border border-black rounded bg-white"
+                                        value={username}
+                                        required
+                                        onChange={(e) => setUsername(e.target.value)}
+                                    />
+                                </div>
+
+                                {/* Password */}
+                                <div className="flex flex-col gap-1 mb-4">
+                                    <label htmlFor="txtPassword" className="text-sm font-medium">
+                                        Password
+                                    </label>
+                                    <input
+                                        type="password"
+                                        id="txtPassword"
+                                        placeholder="Enter password"
+                                        maxLength="20"
+                                        className="w-full p-2 border border-black rounded bg-white"
+                                        value={password}
+                                        required
+                                        onChange={(e) => setPassword(e.target.value)}
+                                    />
+                                </div>
+
+                                {/* Remember & Forgot */}
+                                <div className="flex justify-between items-center mb-3 text-sm">
+                                    <label className="flex items-center gap-1">
+                                        <input
+                                            type="checkbox"
+                                            checked={remember}
+                                            onChange={() => setRemember(!remember)}
+                                        />
+                                        <span className="font-semibold">Remember me</span>
+                                    </label>
+                                    <a href="#" className="text-black font-semibold hover:underline">
+                                        Forgot Password?
+                                    </a>
+                                </div>
+
+                                {/* Terms */}
+                                <div className="text-sm mb-4">
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={term}
+                                            onChange={() => setTerm(!term)}
+                                        />
+                                        <span>
+                                            By logging in, you agree to the{' '}
+                                            <a href="#" className="text-black underline">
+                                                Terms of Service
+                                            </a>
+                                        </span>
+                                    </label>
+                                </div>
+
+                                {/* Submit */}
+                                <button
+                                    type="submit"
+                                    className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3"
+                                    disabled={loading}
+                                >
+                                    Login
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                ) : (
+                    <h2 className="text-center text-2xl font-semibold text-white">
+                        Welcome, {username}!
+                    </h2>
+                )}
             </div>
-            ) : (
-            <h2 className="text-center text-2xl font-semibold text-white">
-                Welcome, {username}!
-            </h2>
-            )}
-        </div>
         </div>
     );
 }

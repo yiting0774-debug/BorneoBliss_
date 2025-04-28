@@ -2,7 +2,7 @@ import Load from "../assets/load.gif";
 
 export default function Loading() {
   return (
-    <div className="z-10 flex flex-col items-center">
+    <div className="z-10 flex flex-col items-center bg-[#D3EEFF] w-full h-full">
         <div className="flex flex-row items-center" role="status" aria-busy="true">
             <img src={Load} alt="Animated loading indicator" />
         </div>

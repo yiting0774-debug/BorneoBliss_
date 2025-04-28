@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { FaRegMap } from "react-icons/fa";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { PiShoppingCartSimple, PiDotsThreeVerticalBold } from "react-icons/pi";
+import Logo from "../assets/Logo.png";
 
 const IconLink = ({ icon, href = "/map" }) => (
   <a
@@ -60,8 +61,8 @@ const Header = ({ variant = 'default' }) => {
       case 'register':
         return (
           <>
-            <IconLink icon={<PiShoppingCartSimple size={24} />} />
-            <IconLink icon={<PiDotsThreeVerticalBold size={24} />} />
+            <IconLink icon={<PiShoppingCartSimple size={24} color="white" />} />
+            <IconLink icon={<PiDotsThreeVerticalBold size={24} color="white" />} />
           </>
         );
 
@@ -88,10 +89,10 @@ const Header = ({ variant = 'default' }) => {
   const currentLinks = variant === 'register' ? Links : defaultLinks;
 
   return (
-    <div className="flex justify-between items-center bg-[#154E8D] h-[100px] px-5">
+    <div className="flex justify-between items-center bg-[#4347AE] h-[100px] px-5">
       {/* Logo */}
       <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
-        <img src="src/assets/Logo.png" alt="Logo" className="h-[60px]" />
+        <img src={Logo} alt="Logo" className="h-[60px]" />
         <span className="text-white">BorneoBliss</span>
       </a>
 

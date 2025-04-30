@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import './i18n';
 import Home from "./pages/home";
 import PageNotFound from "./pages/PageNotFound.jsx";
 import DealsPackagesPage from "./pages/DealsPackages.jsx";

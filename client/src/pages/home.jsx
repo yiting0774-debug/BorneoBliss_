@@ -193,10 +193,12 @@ export default function Home() {
                         </p>
                     </div>
 
-                    <button className="bg-black text-white px-6 py-3 rounded hover:bg-gray-800 transition flex items-center gap-2">
-                        Show All Deals & Packages
-                        <span className="text-lg"><FaChevronRight /></span>
-                    </button>
+                    <a href="/deals-packages">
+                        <button className="bg-black text-white px-6 py-3 rounded hover:bg-gray-800 transition flex items-center gap-2">
+                            Show All Deals & Packages
+                            <span className="text-lg"><FaChevronRight /></span>
+                        </button>
+                    </a>
                 </div>
             </div>
         </div>

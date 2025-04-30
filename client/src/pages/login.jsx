@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
-import { FaChartColumn } from 'react-icons/fa6';
+import Logo from "../assets/Logo.png";
+import Bg from "../assets/loginBackground.jpg";
+import Loading from "../components/loading";
+import ForgotPassword from "./forgotPasswordPage";
+import { useTranslation } from "react-i18next";
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -10,6 +14,7 @@ export default function Login() {
   const [term, setTerm] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -59,156 +64,116 @@ export default function Login() {
     }
   };
 
-  return (
-    <div style={styles.wform}>
-      {!login ? (
-        <div>
-          <img src="logo.png" alt="Logo" style={styles.logo} />
-          <form style={styles.form} onSubmit={handleLogin}>
-            <h3 style={{ textAlign: 'center' }}>Welcome Back!</h3>
+    return (
+        <div
+            className="relative w-screen h-screen bg-cover bg-no-repeat bg-center"
+            style={{ backgroundImage: `url(${Bg})` }}
+        >
+            <div className="flex justify-center items-center w-full h-full">
+                {loading ? (
+                    <Loading />
+                ) : !login ? (
+                    <div className="relative w-full max-w-lg aspect-[3/3.5] flex items-center justify-center">
+                        <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-gray-300 via-white to-gray-300 shadow-inner shadow-gray-500"></div>
+                        <div 
+                            className="relative z-10 w-[90%] h-[90%] rounded-[2.5rem] p-8 shadow-[0_0_20px_rgba(0,0,0,0.3)] bg-white/30 backdrop-blur-[8px] border border-white/60 flex flex-col justify-center"
+                        >
+                            <div className="absolute inset-4 rounded-[2rem] border border-white/30 shadow-inner"></div>
 
-            {/* Display error message */}
-            {error && (
-              <div style={{ color: 'red', textAlign: 'center', marginBottom: '10px' }}>
-                {error}
-              </div>
-            )}
+                            <div className="flex justify-center">
+                                <img src={Logo} alt="Logo" className="w-16 h-16 rounded mt-4" />
+                            </div>
 
-            <div style={styles.inputtext}>
-              <label htmlFor="txtUsername">Username</label>
-              <input
-                type="text"
-                placeholder="Enter username"
-                value={username}
-                id="txtUsername"
-                maxLength="20"
-                style={styles.input}
-                onChange={(e) => setUsername(e.target.value)}
-              />
+                            <form onSubmit={handleLogin} className="flex flex-col z-20 px-6 py-6">
+                                <h3 className="text-center text-xl font-semibold mb-6">{t("welcome_back")}</h3>
+
+                                {error && (
+                                    <div className="text-red-600 text-center mb-4">{error}</div>
+                                )}
+
+                                {/* Username */}
+                                <div className="flex flex-col gap-1 mb-4">
+                                    <label htmlFor="txtUsername" className="text-sm font-medium">
+                                        {t("username")}
+                                    </label>
+                                    <input
+                                        type="text"
+                                        id="txtUsername"
+                                        placeholder="Enter username"
+                                        maxLength="20"
+                                        className="w-full p-2 border border-black rounded bg-white"
+                                        value={username}
+                                        required
+                                        onChange={(e) => setUsername(e.target.value)}
+                                    />
+                                </div>
+
+                                {/* Password */}
+                                <div className="flex flex-col gap-1 mb-4">
+                                    <label htmlFor="txtPassword" className="text-sm font-medium">
+                                        {t("password")}
+                                    </label>
+                                    <input
+                                        type="password"
+                                        id="txtPassword"
+                                        placeholder="Enter password"
+                                        maxLength="20"
+                                        className="w-full p-2 border border-black rounded bg-white"
+                                        value={password}
+                                        required
+                                        onChange={(e) => setPassword(e.target.value)}
+                                    />
+                                </div>
+
+                                {/* Remember & Forgot */}
+                                <div className="flex justify-between items-center mb-3 text-sm">
+                                    <label className="flex items-center gap-1">
+                                        <input
+                                            type="checkbox"
+                                            checked={remember}
+                                            onChange={() => setRemember(!remember)}
+                                        />
+                                        <span className="font-semibold">Remember me</span>
+                                    </label>
+                                    <a href="/forgot" className="text-black font-semibold hover:underline">
+                                        Forgot Password?
+                                    </a>
+                                </div>
+
+                                {/* Terms */}
+                                <div className="text-sm mb-4">
+                                    <label className="flex items-center gap-2">
+                                        <input
+                                            type="checkbox"
+                                            checked={term}
+                                            onChange={() => setTerm(!term)}
+                                        />
+                                        <span>
+                                            By logging in, you agree to the{' '}
+                                            <a href="#" className="text-black underline">
+                                                Terms of Service
+                                            </a>
+                                        </span>
+                                    </label>
+                                </div>
+
+                                {/* Submit */}
+                                <button
+                                    type="submit"
+                                    className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3 cursor-pointer"
+                                    disabled={loading}
+                                >
+                                    Login
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                ) : (
+                    <h2 className="text-center text-2xl font-semibold text-white">
+                        Welcome, {username}!
+                    </h2>
+                )}
             </div>
-
-            <div style={styles.inputtext}>
-              <label htmlFor="txtPassword">Password</label>
-              <input
-                type="password"
-                placeholder="Enter password"
-                value={password}
-                id="txtPassword"
-                maxLength="20"
-                style={styles.input}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-
-            <div style={styles.hori}>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={remember}
-                  onChange={() => setRemember(!remember)}
-                />
-                <b> Remember me</b>
-              </label>
-
-              <div style={styles.forgot}>
-                <a href="#" style={styles.link}>
-                  <b>Forgot Password?</b>
-                </a>
-              </div>
-            </div>
-
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={term}
-                  onChange={() => setTerm(!term)}
-                />
-                {' '}
-                By logging in, you agree to the{' '}
-                <a href="#" style={styles.link}>
-                  <u>Terms of Service</u>
-                </a>
-              </label>
-            </div>
-
-            <button type="submit" style={styles.button} disabled={loading}>
-              {loading ? 'Logging in...' : 'Login'}
-            </button>
-          </form>
         </div>
-      ) : (
-        <h2 style={{ textAlign: 'center' }}>Welcome, {username}!</h2>
-      )}
-    </div>
-  );
+    );
 }
-
-const styles = {
-  wform: {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    height: '100vh',
-    backgroundColor: '#fff',
-  },
-
-  form: {
-    backgroundColor: '#F0F0F0',
-    padding: '20px',
-    borderRadius: '10px',
-    boxShadow: '0 0 10px rgba(0,0,0,0.1)',
-    display: 'flex',
-    flexDirection: 'column',
-    width: '400px',
-  },
-
-  logo: {
-    width: '50px',
-    height: '50px',
-    borderRadius: '50%',
-    display: 'block',
-    margin: '0 auto 10px auto',
-    justifyContent: 'center',
-  },
-
-  inputtext: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '30px',
-    justifyContent: 'flex-start',
-  },
-
-  input: {
-    width: '50%',
-    margin: '15px auto 0 auto',
-    padding: '8px',
-    borderRadius: '5px',
-    border: '1px solid black',
-    backgroundColor: '#fff',
-    boxSizing: 'border-box',
-  },
-
-  hori: {
-    display: 'flex',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: '20px',
-    marginBottom: '10px',
-  },
-
-  button: {
-    backgroundColor: 'black',
-    color: '#fff',
-    borderRadius: '5px',
-    margin: '40px auto 0 auto',
-    width: '30%',
-    padding: '10px',
-    cursor: 'pointer',
-  },
-
-  link: {
-    color: 'black',
-    textDecoration: 'none',
-  },
-};

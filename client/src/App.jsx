@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import './i18n';
 import Home from "./pages/home";
 import Login from "./pages/login";
 import Register from "./pages/registration";
@@ -25,6 +26,8 @@ import PersonalRegister from "./pages/Personal/registration";
 {/* Business */}
 import BusinessRegister from "./pages/Business/registration";
 import BusinessManagement from "./pages/Business/management";
+import Map from "./pages/map";
+import ForgotPassword from "./pages/forgotPasswordPage";
 
 import BookComfirmation from "./pages/book_comfirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
@@ -71,6 +74,8 @@ export default function App() {
           <Route path="/view_booking" element={<ViewBookings />} />
 
           <Route path="*" element={<PageNotFound />} />
+          <Route path="/map" element={<Map />} />
+          <Route path="/forgot" element={<ForgotPassword />} />
         </Routes>
       </BrowserRouter>
     </>

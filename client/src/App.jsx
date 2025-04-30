@@ -16,6 +16,7 @@ import BookTour from "./pages/book_tour";
 import BookComfirmation from "./pages/book_comfirmation";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
+import ForgotPassword from "./pages/forgotPasswordPage";
 
 export default function App() {
 
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/book_comfirmation" element={<BookComfirmation />} />
           <Route path="/business/management" element={<BusinessManagement />} />
           <Route path="/map" element={<Map />} />
+          <Route path="/forgot" element={<ForgotPassword />} />
         </Routes>
       </BrowserRouter>
     </>

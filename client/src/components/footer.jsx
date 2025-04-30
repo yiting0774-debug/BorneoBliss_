@@ -35,9 +35,9 @@ const Footer = () => {
         <div className="min-w-[150px]">
           <h3 className="text-sm font-semibold text-gray-800 mb-2">Deals & Packages</h3>
           <ul className="space-y-1 text-xs text-gray-600">
-            <li><a href="*">Deals</a></li>
-            <li><a href="*">Packages</a></li>
-            <li><a href="*">Business</a></li>
+            <li><a href="/deals-packages">Deals</a></li>
+            <li><a href="/deals-packages">Packages</a></li>
+            <li><a href="/business/registration">Business</a></li>
           </ul>
         </div>
 

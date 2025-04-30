@@ -3,6 +3,8 @@ import axios from 'axios';
 import Logo from "../assets/Logo.png";
 import Bg from "../assets/loginBackground.jpg";
 import Loading from "../components/loading";
+import ForgotPassword from "./forgotPasswordPage";
+import { useTranslation } from "react-i18next";
 
 export default function Login() {
   const [username, setUsername] = useState('');
@@ -12,6 +14,7 @@ export default function Login() {
   const [term, setTerm] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const { t } = useTranslation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -77,7 +80,7 @@ export default function Login() {
                             </div>
 
                             <form onSubmit={handleLogin} className="flex flex-col z-20 px-6 py-6">
-                                <h3 className="text-center text-xl font-semibold mb-6">Welcome Back!</h3>
+                                <h3 className="text-center text-xl font-semibold mb-6">{t("welcome_back")}</h3>
 
                                 {error && (
                                     <div className="text-red-600 text-center mb-4">{error}</div>
@@ -86,7 +89,7 @@ export default function Login() {
                                 {/* Username */}
                                 <div className="flex flex-col gap-1 mb-4">
                                     <label htmlFor="txtUsername" className="text-sm font-medium">
-                                        Username
+                                        {t("username")}
                                     </label>
                                     <input
                                         type="text"
@@ -103,7 +106,7 @@ export default function Login() {
                                 {/* Password */}
                                 <div className="flex flex-col gap-1 mb-4">
                                     <label htmlFor="txtPassword" className="text-sm font-medium">
-                                        Password
+                                        {t("password")}
                                     </label>
                                     <input
                                         type="password"
@@ -127,7 +130,7 @@ export default function Login() {
                                         />
                                         <span className="font-semibold">Remember me</span>
                                     </label>
-                                    <a href="#" className="text-black font-semibold hover:underline">
+                                    <a href="/forgot" className="text-black font-semibold hover:underline">
                                         Forgot Password?
                                     </a>
                                 </div>
@@ -152,7 +155,7 @@ export default function Login() {
                                 {/* Submit */}
                                 <button
                                     type="submit"
-                                    className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3"
+                                    className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3 cursor-pointer"
                                     disabled={loading}
                                 >
                                     Login

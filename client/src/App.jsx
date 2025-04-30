@@ -1,4 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import './i18n';
 import Home from "./pages/home";
 import PageNotFound from "./pages/PageNotFound.jsx";
 import DealsPackagesPage from "./pages/DealsPackages.jsx";
@@ -15,6 +16,7 @@ import BookTour from "./pages/book_tour";
 import BookComfirmation from "./pages/book_comfirmation";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
+import ForgotPassword from "./pages/forgotPasswordPage";
 
 export default function App() {
 
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/book_comfirmation" element={<BookComfirmation />} />
           <Route path="/business/management" element={<BusinessManagement />} />
           <Route path="/map" element={<Map />} />
+          <Route path="/forgot" element={<ForgotPassword />} />
         </Routes>
       </BrowserRouter>
     </>

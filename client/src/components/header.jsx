@@ -7,7 +7,7 @@ import Logo from "../assets/Logo.png";
 const IconLink = ({ icon, href = "/map" }) => (
   <a
     href={href}
-    className="w-[36px] h-[36px] flex items-center justify-center text-black hover:text-blue-600"
+    className="w-[36px] h-[36px] flex items-center justify-center text-white"
   >
     {icon}
   </a>

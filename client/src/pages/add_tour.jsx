@@ -7,7 +7,7 @@ const AddTour = () => {
     description: '',
     price: '',
     place_type: 'culture',
-    image: '', // just the filename
+    image: '', 
   });
 
   const [message, setMessage] = useState("");
@@ -33,9 +33,21 @@ const AddTour = () => {
       setMessage("Please fill all fields including the image.");
       return;
     }
+
+      // Create FormData to send to the server
+    const data = new FormData();
+    data.append('name', name);
+    data.append('description', description);
+    data.append('price', price);
+    data.append('place_type', place_type);
+    data.append('image', image); 
   
     try {
-      const res = await axios.post("http://localhost:5174/api/add_tour", formData);
+      const res = await axios.post("http://localhost:5174/api/add_tour", data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',  // Make sure this header is set for file uploads
+      },
+    });
       setMessage(res.data.message);
     } catch (error) {
       console.error(error);

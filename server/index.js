@@ -3,6 +3,8 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 const mysql = require('mysql2');
 const bcrypt = require('bcrypt');
+const multer = require('multer');
+const path = require('path');
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
 
@@ -19,16 +21,16 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({extended: true}));
-
+app.use(express.urlencoded({ extended: true }));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Connect to the database
 const db = mysql.createConnection({
-  host: '127.0.0.1', 
-  port: 3307,
+  host: 'hopper.proxy.rlwy.net', 
+  port: 34492,
   user: 'root', 
-  password: '', 
-  database: 'borneobliss' 
+  password: 'bScflNnBOXzuePoyAydVKuUczVGJpaPL', 
+  database: 'railway' 
 });
 
 // Connect to the database
@@ -39,6 +41,20 @@ db.connect((err) => {
   }
   console.log('Connected to the database with ID ' + db.threadId);
 });
+
+// Set up Multer storage
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, 'uploads/'); 
+  },
+  filename: (req, file, cb) => {
+    const fileExtension = path.extname(file.originalname); // Get file extension
+    const filename = Date.now() + fileExtension; // Create a unique filename
+    cb(null, filename); 
+  },
+});
+
+const upload = multer({ storage: storage });
 
 /*
 //Admin dashboard
@@ -307,44 +323,26 @@ app.delete('/api/delete_tours', (req, res) => {
 
 
 //Add tour
-app.post('/api/add_tour', (req, res) => {
+app.post('/api/add_tour', upload.single('image'), (req, res) => {
   const { name, description, price, place_type } = req.body;
 
-  // Check if the image file is uploaded
-  if (!req.files || !req.files.image) {
-    return res.json({ success: false, message: 'Image file is required.' });
+  let image_path = null;
+  if (req.file) {
+    image_path = `/uploads/${req.file.filename}`;
   }
 
-  const image = req.files.image;
+  const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
 
-  // Generate a path for the image (save the file in the 'uploads' folder)
-  const uploadPath = path.join(__dirname, 'uploads', image.name);
-
-  // Move the file to the upload folder
-  image.mv(uploadPath, (err) => {
+  db.query(sql, [name, description, price, image_path, place_type], (err, result) => {
     if (err) {
-      console.error('Error while uploading image:', err);
-      return res.json({ success: false, message: 'Image upload failed.' });
+      console.error('Database error:', err);
+      return res.json({ success: false, message: 'Database error' });
     }
 
-    // After successfully uploading the image, store the image path in the database
-    const sql = `
-      INSERT INTO tours (name, description, price, place_type, image)
-      VALUES (?, ?, ?, ?, ?)
-    `;
-
-    const imagePath = `/uploads/${image.name}`; // Storing image path, not the binary data
-
-    db.query(sql, [name, description, price, place_type, imagePath], (err, result) => {
-      if (err) {
-        console.error('Database error:', err);
-        return res.json({ success: false, message: 'Database error' });
-      }
-
-      res.json({ success: true, message: 'Tour uploaded successfully.' });
-    });
+    res.json({ success: true, message: 'Tour uploaded successfully.' });
   });
 });
+
 //Edit tour
 app.post('/edit_tour', async (req,res) => {
   const {tour_id, name, description, price } = req.body;
@@ -480,67 +478,66 @@ app.post('/book_comfirmation', (req, res) => {
 });
 
 
-// **Submit Feedback Route directly in server.js**
-app.post('/api/feedback_form', async (req, res) => {
+// Feedback_Form
+app.post('/api/feedback_form', (req, res) => {
   const { user_id, tour_id, rating, comment } = req.body;
 
+  // Validate input fields
   if (!user_id || !tour_id || !rating || !comment) {
-    return res.json({ message: 'Missing required fields.' });
+    return res.status(400).json({ success: false, message: 'Missing fields.' });
   }
 
-  try {
-    const [result] = await db.execute(
-      'INSERT INTO feedbacks (user_id, tour_id, rating, comment) VALUES (?, ?, ?, ?)',
-      [user_id, tour_id, rating, comment]
-    );
+  // Define the SQL query with proper column names for all fields
+  const sql = `INSERT INTO feedbacks (user_id, tour_id, rating, comment, submitted_at, rating_date, status) 
+               VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'pending')`;  // Default 'pending' status
 
-    return res.json({ message: 'Feedback submitted successfully.' });
-  } catch (err) {
-    console.error('DB Error:', err);
-    return res.json({ message: 'Database error. Please try again later.' });
-  }
+  db.query(sql, [user_id, tour_id, rating, comment], (err, result) => {
+    if (err) {
+      console.error('Error inserting feedback:', err);
+      return res.status(500).json({ success: false, message: 'Database error.' });
+    }
+
+    res.json({ success: true, message: 'Feedback submitted successfully.' });
+  });
 });
 
 
 //Feeback Management
-app.get('/api/feedback_management', async (req, res) => {
-  try {
-    const [feedbacks] = await db.execute('SELECT * FROM feedbacks');
-    res.json(feedbacks);
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to fetch feedbacks' });
-  }
-});
+app.post('/api/feedback_form', (req, res) => {
+  console.log('Received POST data:', req.body); // Log the request data
 
-// Route for updating feedback status
-app.post('/api/update-status', async (req, res) => {
-  const { feedback_id, status } = req.body;
+  const { feedback_id, status, update_status, delete_feedback } = req.body;
 
-  if (!feedback_id || !status) {
-    return res.status(400).json({ message: 'Missing feedback ID or status' });
-  }
+  if (update_status) {
+    if (!status || !feedback_id) {
+      return res.json({ success: false, message: 'Missing fields for status update.' });
+    }
 
-  try {
-    await db.execute('UPDATE feedbacks SET status = ? WHERE feedback_id = ?', [status, feedback_id]);
-    res.json({ message: 'Feedback status updated successfully' });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to update feedback status' });
-  }
-});
+    const query = 'UPDATE feedbacks SET status = ? WHERE feedback_id = ?';
+    db.query(query, [status, feedback_id], (err, result) => {
+      if (err) {
+        console.error('Error updating feedback status:', err);
+        return res.json({ success: false, message: 'Database error.' });
+      }
 
-// Route for deleting feedback
-app.post('/api/delete-feedback', async (req, res) => {
-  const { feedback_id } = req.body;
-
-  if (!feedback_id) {
-    return res.status(400).json({ message: 'Missing feedback ID' });
+      res.json({ success: true, message: 'Feedback status updated successfully.' });
+    });
   }
 
-  try {
-    await db.execute('DELETE FROM feedbacks WHERE feedback_id = ?', [feedback_id]);
-    res.json({ message: 'Feedback deleted successfully' });
-  } catch (err) {
-    res.status(500).json({ message: 'Failed to delete feedback' });
+  if (delete_feedback) {
+    if (!feedback_id) {
+      return res.json({ success: false, message: 'Missing feedback ID for deletion.' });
+    }
+
+    const query = 'DELETE FROM feedbacks WHERE feedback_id = ?';
+    db.query(query, [feedback_id], (err, result) => {
+      if (err) {
+        console.error('Error deleting feedback:', err);
+        return res.json({ success: false, message: 'Database error.' });
+      }
+
+      res.json({ success: true, message: 'Feedback deleted successfully.' });
+    });
   }
 });
 

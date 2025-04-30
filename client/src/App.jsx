@@ -31,13 +31,12 @@ import ForgotPassword from "./pages/forgotPasswordPage";
 
 import BookComfirmation from "./pages/book_comfirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
-import SubmitFeedback from "./pages/feedback_form";
+import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
 export default function App() {
-
   return (
     <>
       <BrowserRouter>
@@ -68,7 +67,7 @@ export default function App() {
 
           <Route path="/book_comfirmation" element={<BookComfirmation />} />
           <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
-          <Route path="/feedback_form" element={<SubmitFeedback />} />
+          <Route path="/feedback_form" element={<FeedbackForm />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />

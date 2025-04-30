@@ -79,18 +79,21 @@
         )}
 
       <form onSubmit={handleSubmit}>
-      <label>Select Tour:</label><br/>
-      <select
-            name="tour_id"
-            value={formData.tour_id}
-            onChange={handleChange} 
-            style={styles.input}
-            required>
+      <label htmlFor="tour_id">Select Tour:</label><br/>
+    <select
+        id="tour_id"
+        name="tour_id"
+        value={formData.tour_id}
+        onChange={handleChange} 
+        style={styles.input}
+        required>
         <option value="">-- SELECT TOUR --</option>
-            {tours.map(tour => (
-            <option key={tour.tour_id} value={tour.tour_id}>{tour.name}</option>
-            ))}
-        </select><br/><br/>
+        {tours.map(tour => (
+            <option key={tour.tour_id} value={tour.tour_id}> 
+                AaA {tour.name}
+            </option>
+        ))}
+    </select><br/><br/>
 
         <label>Number of tickets:</label><br/>
         <input

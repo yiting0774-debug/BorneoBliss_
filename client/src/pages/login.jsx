@@ -35,22 +35,27 @@ export default function Login() {
     setError('');
 
     try {
-      // Simulate loading delay
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-
-      await axios.post('http://localhost:5173/login', {
+      const res = await axios.post('http://localhost:5174/login', {
         username,
         password,
       });
 
-      setLogin(true);
+      console.log(res.data); // Check backend response
 
-      if (remember) {
-        localStorage.setItem(
-          'rememberedUser',
-          JSON.stringify({ username, password })
-        );
-      }
+      if (res.data.success) {
+          setLogin(true);
+          if (remember) {
+            localStorage.setItem('rememberedUser', JSON.stringify({username}));
+          } else {
+            localStorage.removeItem('rememberedUser');
+          }
+
+          setUsername('');
+          setPassword('');
+          setRemember(false);
+          } else {
+            setError(res.data.message || 'Invalid login credential');
+          }
     } catch (err) {
       setError('Invalid login credentials.');
       console.error(err);

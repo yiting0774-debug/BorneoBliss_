@@ -158,9 +158,6 @@ app.post('/register_admin', async (req, res) => {
   }
 
   try {
-    // Decrypt password
-    const bytes = CryptoJS.AES.decrypt(admin_password, SECRET_KEY);
-    const decryptedPassword = bytes.toString(CryptoJS.enc.Utf8);
 
     // Hash the decrypted password before saving it to the database
     const hashedPassword = await bcrypt.hash(admin_password, 10);
@@ -183,72 +180,136 @@ app.post('/register_admin', async (req, res) => {
   }
 });
 
-// Personal_regis
-app.post("/api/register_personal", async (req, res) => {
+// Personal registration 
+app.post('/personal/registration', upload.none(), async (req, res) => {
   const { name, phone, email, country, travel_interest, password } = req.body;
-  const account_type = 1;
+  const account_type = 1; // Personal account type
 
+  // Validate input
   if (!name || !phone || !email || !country || !travel_interest || !password) {
     return res.json({ message: 'All fields are required' });
   }
 
   try {
-    
-  const hashedPassword = await bcrypt.hash(password, 10);
+    // Hash the password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-  const sql = `
-    INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, account_type)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `;
+    // Insert user into database
+    const sql = `
+      INSERT INTO users 
+      (name, phone, email, country, travel_interest, password, account_type)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `;
 
-  const profile_picture = "";
-
-  db.query(sql,[name, phone, email, country, profile_picture, travel_interest, hashedPassword, account_type],
-    (err, result) => {
-      if (err) {
-        console.error("Registration error:", err);
-        return res.json({ message: "Error registration." });
+    db.query(
+      sql,
+      [name, phone, email, country, travel_interest, hashedPassword, account_type],
+      (err, result) => {
+        if (err) {
+          console.error('Registration error:', err);
+          if (err.code === 'ER_DUP_ENTRY') {
+            return res.json({ message: 'Email or phone already exists' });
+          }
+          return res.json({ message: 'Error during registration.' });
+        }
+        res.json({ message: 'Registration successful!' });
       }
-      res.json({ message: "Registration successful!" });
-      }
-     );
+    );
   } catch (err) {
-    console.error(err);
-    res.json({message:'Server error.'});
+    console.error('Server error:', err);
+    res.json({ message: 'Server error.' });
   }
 });
 
+//Business registration
+app.post('/business/registration', async (req, res) => {
+  try {
+    const {
+      name, // This will be required only for personal accounts
+      company_name,
+      business_reg_number,
+      phone,
+      email,
+      business_type,
+      description,
+      account_manager,
+      password,
+      account_type,
+    } = req.body;
 
+    console.log('Received form data:', req.body);
 
-//business Regis
-app.post('/api/register_business' ,async (req,res) => {
-  const{name, company_name, business_reg_number, phone, email, business_type, description, account_manager, password } = req.body;
-  const account_type = 2;
+    // Check for missing required fields
+    if (!account_type || !phone || !email || !password) {
+      return res.status(400).json({ error: 'Required fields missing' });
+    }
 
-  if( !company_name || !business_reg_number || !phone || !email || !business_type || !description || !account_manager || !password) {
-    return res.json({ error: 'All fields are required' });
-  }
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-  try{
+    let query, values;
 
-    const hashedPassword = await bcrypt.hash(password,10);
-    
-    const sql = `
-      INSERT INTO users (company_name, business_reg_number, phone, email, business_type, description, account_manager, password, account_type)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-    
-    db.query(sql, [company_name, business_reg_number, phone, email, business_type, description, account_manager, hashedPassword, account_type], 
-      (err, result) => {
-        if (err) {
-          console.error("Registration error:", err);
-          return res.json({ message: 'Error inserting into registrations', error:err });
-        }
-        res.json({message: "Business registration successful"});
-      });
+    if (account_type === 1) {
+      // Personal account - Name is required
+      if (!name) {
+        return res.status(400).json({ error: 'Name is required for personal account' });
+      }
+
+      query = `
+        INSERT INTO users (
+          name, phone, email, business_type, description,
+          account_manager, password, account_type
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `;
+      values = [
+        name,
+        phone,
+        email,
+        business_type || '',
+        description || '',
+        account_manager || null,
+        hashedPassword,
+        account_type,
+      ];
+
+    } else if (account_type === 2) {
+      // Business account - Company name and registration number are required
+      if (!company_name || !business_reg_number) {
+        return res.status(400).json({ error: 'Company name and registration number are required for business account' });
+      }
+
+      query = `
+        INSERT INTO users (
+          name, company_name, business_reg_number, phone, email, business_type,
+          description, account_manager, password, account_type
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `;
+      values = [
+        "", // Insert NULL for name (since it's not required for business accounts)
+        company_name,
+        business_reg_number,
+        phone,
+        email,
+        business_type || '',
+        description || '',
+        account_manager || null,
+        hashedPassword,
+        account_type,
+      ];
+    } else {
+      return res.status(400).json({ error: 'Invalid account_type' });
+    }
+
+    // Execute the query to insert the user into the database
+    db.execute(query, values, (err, results) => {
+      if (err) {
+        console.error('Database error:', err);
+        return res.status(500).json({ error: 'Database error', details: err.message });
+      }
+      res.json({ message: 'Registration successful', userId: results.insertId });
+    });
   } catch (err) {
-    console.error(err);
-    res.json({message:'server error', error: err});
+    console.error('Unexpected error:', err);
+    res.status(500).json({ error: 'Internal server error' });
   }
 });
 
@@ -260,45 +321,73 @@ app.post('/login', (req, res) => {
     return res.json({ success: false, message: 'Username and Password are required' });
   }
 
-  try {
-    db.execute('SELECT name, company_name, password FROM users WHERE name = ? OR company_name = ?', [username, username], async (err, results) => {
-      if (err) { 
+  // Step 1: Check in `users` table
+  db.execute('SELECT name, company_name, password FROM users WHERE name = ? OR company_name = ?', 
+    [username, username], 
+    async (err, results) => {
+      if (err) {
         console.error(err);
-        return res.json({ success: false, message: 'Server error' });
+        return res.json({ success: false, message: 'Server error (users)' });
       }
 
       if (results.length > 0) {
-        const storedPassword = results[0].password; // Corrected typo from 'storedPassworded'
-        const userName = results[0].name || results[0].company_name; // Corrected typo from 'userNmae'
+        const storedPassword = results[0].password;
+        const userName = results[0].name || results[0].company_name;
 
         try {
-          // Compare passwords
           const match = await bcrypt.compare(password, storedPassword);
-
           if (match) {
-            // Successful login, return user data (only name in this case)
             return res.json({
               success: true,
-              message: 'Login successful',
-              user: {
-                name: userName, 
-              },
+              role: 'user',
+              message: 'User login successful',
+              user: { name: userName }
+            });
+          }
+        } catch (bcryptError) {
+          console.error(bcryptError);
+          return res.json({ success: false, message: 'Error comparing user password' });
+        }
+      }
+
+  // Step 1: Check in `admins` table
+  db.execute('SELECT name, password FROM admins WHERE name = ?', 
+    [username], 
+    async (adminErr, adminResults) => {
+      if (adminErr) {
+        console.error(adminErr);
+        return res.json({ success: false, message: 'Server error (admins)' });
+      }
+
+      if (adminResults.length > 0) {
+        const storedAdminPassword = adminResults[0].password; // The hashed password stored in the database
+        const adminName = adminResults[0].name;
+
+        try {
+          // Compare the entered password with the hashed password from the database
+          const match = await bcrypt.compare(password, storedAdminPassword); // This compares the plaintext password with the hashed one
+          if (match) {
+            return res.json({
+              success: true,
+              role: 'admin',
+              message: 'Admin login successful',
+              user: { name: adminName }
             });
           } else {
             return res.json({ success: false, message: 'Invalid username or password' });
           }
         } catch (bcryptError) {
-          return res.json({ success: false, message: 'Error comparing passwords' });
+          console.error(bcryptError);
+          return res.json({ success: false, message: 'Error comparing admin password' });
         }
       } else {
-        return res.json({ success: false, message: 'User not found' });
+        return res.json({ success: false, message: 'Admin not found' });
       }
-    });
-  } catch (error) {
-    console.error(error);
-    return res.json({ success: false, message: 'Unexpected error occurred' });
-  }
+    }
+  );
 });
+});
+
 
 
 //Mange tour

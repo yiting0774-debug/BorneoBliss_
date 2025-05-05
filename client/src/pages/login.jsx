@@ -3,7 +3,6 @@ import axios from 'axios';
 import Logo from "../assets/Logo.png";
 import Bg from "../assets/loginBackground.jpg";
 import Loading from "../components/loading";
-import ForgotPassword from "./forgotPasswordPage";
 import { useTranslation } from "react-i18next";
 
 export default function Login() {
@@ -133,10 +132,10 @@ export default function Login() {
                                             checked={remember}
                                             onChange={() => setRemember(!remember)}
                                         />
-                                        <span className="font-semibold">Remember me</span>
+                                        <span className="font-semibold">{t("remember_me")}</span>
                                     </label>
                                     <a href="/forgot" className="text-black font-semibold hover:underline">
-                                        Forgot Password?
+                                        {t("forgot_password")}
                                     </a>
                                 </div>
 
@@ -149,9 +148,9 @@ export default function Login() {
                                             onChange={() => setTerm(!term)}
                                         />
                                         <span>
-                                            By logging in, you agree to the{' '}
+                                            {t("login_agreement")}{' '}
                                             <a href="#" className="text-black underline">
-                                                Terms of Service
+                                                {t("tos")}
                                             </a>
                                         </span>
                                     </label>
@@ -163,14 +162,14 @@ export default function Login() {
                                     className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3 cursor-pointer"
                                     disabled={loading}
                                 >
-                                    Login
+                                    {t("login")}
                                 </button>
                             </form>
                         </div>
                     </div>
                 ) : (
                     <h2 className="text-center text-2xl font-semibold text-white">
-                        Welcome, {username}!
+                        {t("welcome")}, {username}!
                     </h2>
                 )}
             </div>

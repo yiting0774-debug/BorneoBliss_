@@ -75,6 +75,8 @@ export default function App() {
           <Route path="*" element={<PageNotFound />} />
           <Route path="/map" element={<Map />} />
           <Route path="/forgot" element={<ForgotPassword />} />
+
+          <Route path="*" element={<PageNotFound />} />
         </Routes>
       </BrowserRouter>
     </>

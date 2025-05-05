@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import Logo from "../assets/Logo.png";
-import Bg from "../assets/loginBackground.jpg";
-import Loading from "../components/loading";
-import ForgotPassword from "./forgotPasswordPage";
-import { useTranslation } from "react-i18next";
+import Logo from '../assets/Logo.png';
+import Bg from '../assets/loginBackground.jpg';
+import Loading from '../components/loading';
+import { useTranslation } from 'react-i18next';
 
 export default function Login() {
+  const { t } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [login, setLogin] = useState(false);
@@ -14,7 +14,6 @@ export default function Login() {
   const [term, setTerm] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { t } = useTranslation();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -41,7 +40,7 @@ export default function Login() {
       if (res.data.success) {
         setLogin(true);
         if (remember) {
-          localStorage.setItem('rememberedUser', JSON.stringify({username}));
+          localStorage.setItem('rememberedUser', JSON.stringify({ username }));
         } else {
           localStorage.removeItem('rememberedUser');
         }
@@ -71,9 +70,7 @@ export default function Login() {
         ) : !login ? (
           <div className="relative w-full max-w-lg aspect-[3/3.5] flex items-center justify-center">
             <div className="absolute inset-0 rounded-[3rem] bg-gradient-to-br from-gray-300 via-white to-gray-300 shadow-inner shadow-gray-500"></div>
-            <div
-              className="relative z-10 w-[90%] h-[90%] rounded-[2.5rem] p-8 shadow-[0_0_20px_rgba(0,0,0,0.3)] bg-white/30 backdrop-blur-[8px] border border-white/60 flex flex-col justify-center"
-            >
+            <div className="relative z-10 w-[90%] h-[90%] rounded-[2.5rem] p-8 shadow-[0_0_20px_rgba(0,0,0,0.3)] bg-white/30 backdrop-blur-[8px] border border-white/60 flex flex-col justify-center">
               <div className="absolute inset-4 rounded-[2rem] border border-white/30 shadow-inner"></div>
 
               <div className="flex justify-center">
@@ -81,7 +78,7 @@ export default function Login() {
               </div>
 
               <form onSubmit={handleLogin} className="flex flex-col z-20 px-6 py-6">
-                <h3 className="text-center text-xl font-semibold mb-6">{t("welcome_back")}</h3>
+                <h3 className="text-center text-xl font-semibold mb-6">{t('welcome_back')}</h3>
 
                 {error && (
                   <div className="text-red-600 text-center mb-4">{error}</div>
@@ -90,7 +87,7 @@ export default function Login() {
                 {/* Username */}
                 <div className="flex flex-col gap-1 mb-4">
                   <label htmlFor="txtUsername" className="text-sm font-medium">
-                    {t("username")}
+                    {t('username')}
                   </label>
                   <input
                     type="text"
@@ -107,7 +104,7 @@ export default function Login() {
                 {/* Password */}
                 <div className="flex flex-col gap-1 mb-4">
                   <label htmlFor="txtPassword" className="text-sm font-medium">
-                    {t("password")}
+                    {t('password')}
                   </label>
                   <input
                     type="password"
@@ -125,50 +122,48 @@ export default function Login() {
                 <div className="flex justify-between items-center mb-3 text-sm">
                   <label className="flex items-center gap-1">
                     <input
-                      id="checkbox"
                       type="checkbox"
                       checked={remember}
                       onChange={() => setRemember(!remember)}
                     />
-                    <span className="font-semibold">Remember me</span>
+                    <span className="font-semibold">{t('remember_me')}</span>
                   </label>
                   <a href="/forgot" className="text-black font-semibold hover:underline">
-                    Forgot Password?
+                    {t('forgot_password')}
                   </a>
                 </div>
 
-                {/* Terms */}
+                {/* Terms of Service */}
                 <div className="text-sm mb-4">
                   <label className="flex items-center gap-2">
                     <input
-                      id="checkbox_"
                       type="checkbox"
                       checked={term}
                       onChange={() => setTerm(!term)}
                     />
                     <span>
-                      By logging in, you agree to the{' '}
+                      {t('login_agreement')}{' '}
                       <a href="#" className="text-black underline">
-                        Terms of Service
+                        {t('tos')}
                       </a>
                     </span>
                   </label>
                 </div>
 
-                {/* Submit */}
+                {/* Submit Button */}
                 <button
                   type="submit"
                   className="bg-black text-white py-2 px-6 rounded hover:opacity-90 mx-auto mt-4 w-1/3 cursor-pointer"
                   disabled={loading}
                 >
-                  Login
+                  {t('login')}
                 </button>
               </form>
             </div>
           </div>
         ) : (
           <h2 className="text-center text-2xl font-semibold text-white">
-            Welcome, {username}!
+            {t('welcome')}, {username}!
           </h2>
         )}
       </div>

@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from "react";
 import { FaRegMap } from "react-icons/fa";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import { PiShoppingCartSimple, PiDotsThreeVerticalBold } from "react-icons/pi";
 import Logo from "../assets/Logo.png";
+import { useTranslation } from "react-i18next";
 
 const IconLink = ({ icon, href = "/map" }) => (
   <a
@@ -15,6 +16,7 @@ const IconLink = ({ icon, href = "/map" }) => (
 
 const Header = ({ variant = 'default' }) => {
   const [active, setActive] = useState('');
+  const { t } = useTranslation();
 
   useEffect(() => {
     const handlePathChange = () => setActive(window.location.pathname);
@@ -24,16 +26,16 @@ const Header = ({ variant = 'default' }) => {
   }, []);
 
   const defaultLinks = [
-    { text: 'About Borneo', href: '/borneo' },
-    { text: 'Experience', href: '/experience' },
-    { text: 'Travel Ideas', href: '/travel-ideas' },
-    { text: 'Deals & Packages', href: '/deals-packages' },
-    { text: 'Events & Happenings', href: '/events' }
+    { text: t("about"), href: '/borneo' },
+    { text: t("exp"), href: '/experience' },
+    { text: t("ideas"), href: '/travel-ideas' },
+    { text: `${t("deals")} & ${t("packages")}`, href: '/deals-packages' },
+    { text: t("events"), href: '/events' }
   ];
 
   const Links = [
-    { text: 'Home', href: '/' },
-    { text: 'My Account', href: '/account' }
+    { text: t("home"), href: '/' },
+    { text: t("acc"), href: '/account' }
   ];
 
   const handleSearchSubmit = (e) => {
@@ -49,7 +51,7 @@ const Header = ({ variant = 'default' }) => {
               <input
                 type="text"
                 name="search"
-                placeholder="Search"
+                placeholder={t("search")}
                 className="w-full text-[14px] text-black/50 placeholder:text-black/50 bg-[#FFFDF1] pl-2 pr-9 py-2 rounded-md border border-black/20 outline-none"
               />
               <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />

@@ -2,10 +2,12 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import Gif from "../assets/404.gif";
 import errorSound from "../assets/kwek.mp3";
+import { useTranslation } from "react-i18next";
 
 export default function PageNotFound() {
   const navigate = useNavigate();
   const audioRef = useRef(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -57,14 +59,14 @@ export default function PageNotFound() {
       </div>
 
       <p className="mt-6 text-[18px] md:text-[20px] text-[#856161]">
-        Whoops! It looks like you are lost!
+        {t("lost_mssg")}
       </p>
 
       <button
         onClick={() => navigate('/')}
         className="mt-4 px-6 py-2 bg-black text-white rounded hover:bg-gray-800 transition"
       >
-        Back to Home
+        {t("back2home")}
       </button>
     </div>
   );

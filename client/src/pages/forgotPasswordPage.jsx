@@ -18,7 +18,7 @@ export default function ForgotPassword() {
 
                 <div className="flex w-full items-center mb-6 gap-4">
                     <label htmlFor="username" className="w-1/3 text-lg font-medium text-gray-900">
-                        Username
+                        {t("username")}
                     </label>
                     <input
                         id="username"

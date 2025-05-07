@@ -37,7 +37,7 @@
     "logout": "Logout",
     "login_agreement": "By logging in, you agree to the",
     "register": "Register",
-    "alrdy_register": "Already registered ?",
+    "alrdy_register": "Already registered ? ",
     "personal_register": "Personal Account Registration",
     "business_register": "Business Account Registration",
     "tos": "Terms of Service",
@@ -52,10 +52,13 @@
     "others": "Others",
     "or": "OR",
     "loading": "L O A D I N G",
+    "send_mail": "Send E-mail",
+    "submit": "Submit",
     "next": "Next",
     "back": "Back",
     "back2home": "Back to Home",
-    "lost_mssg": "Whoops! It looks like you are lost!",
+    "view_all": "View All",
+    "show_all": "Show All",
     "registration": {
         "name": "Name",
         "full_name": "Full Name",
@@ -79,5 +82,14 @@
         "question": "Security Question",
         "ans": "Security Answer",
         "create": "Create Account"
+    },
+    "error": {
+        "server": "Server error: ",
+        "not_found": "Whoops! It looks like you are lost!",
+        "location": "Geolocation failed",
+        "business_register": "Business registration failed.",
+        "password_not_match": "Password do not match.",
+        "email_format": "Invalid email format",
+        "password_format": "Password must be at least 8 characters."
     }
 }

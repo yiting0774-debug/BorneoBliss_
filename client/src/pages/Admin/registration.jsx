@@ -26,15 +26,11 @@ export default function AdminRegister() {
     const handleRegister = async (e) => {
         e.preventDefault();
 
-        // Decrypted the message
-        const secretKey = 'my-super-secret-key';
-        const encryptedPassword = CryptoJS.AES.encrypt(admin_password,secretKey).toString();
-
         const formData = {
             admin_name,
             admin_phone,
             admin_email,
-            admin_password: encryptedPassword
+            admin_password, // Sending the plain password
         };
 
         try {
@@ -49,7 +45,7 @@ export default function AdminRegister() {
         } catch (error) {
             setMessage({
                 type: 'error',
-                content: error.response?.data?.message || 'Invalid data'
+                content: error.response?.data?.message || 'Invalid data',
             });
         }
     };

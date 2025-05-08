@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import CryptoJS from 'crypto-js';
 import Header from '../../components/header';
 import 'react-phone-number-input/style.css';
 import PhoneInput from 'react-phone-number-input';
@@ -47,39 +48,50 @@ export default function PersonalRegister() {
     };
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
-
-        if (formData.password !== formData.confirmPassword) {
-            setMessage({ type: 'error', content: 'Passwords do not match.' });
-            return;
-        }
-
-        try {
-            const data = new FormData();
-            Object.keys(formData).forEach((key) => {
-                if (formData[key]) data.append(key, formData[key]);
-            });
-            data.append('personal/registration', '1');
-
-            const response = await axios.post('http://localhost:5174/personal/registration', data, {
-                headers: { 'Content-Type': 'multipart/form-data' },
-            });
-
-            if (response.data.success) {
-                setMessage({ content: 'Registration successful', type: 'success' });
-                setShowGuide(true);              
-            } else {
-                throw new Error(response.data.message || 'Unknown error occurred');
-            }           
-        } catch (error) {
-            setMessage({
-                type: 'error',
-                content: error.response?.data?.message || 'Registration failed.',
-            });
-            setShowGuide(false);
-        }
-    };
-
+      e.preventDefault();
+  
+      if (formData.password !== formData.confirmPassword) {
+          setMessage({ type: 'error', content: 'Passwords do not match.' });
+          return;
+      }
+  
+      try {
+          // Encrypt the password
+          const secretKey = 'my-super-secret-key';
+          const encryptedPassword = CryptoJS.AES.encrypt(formData.password, secretKey).toString();
+  
+          // Create FormData object and append all data
+          const data = new FormData();
+          Object.keys(formData).forEach((key) => {
+              if (key !== 'password' && key !== 'confirmPassword') { // Skip password and confirmPassword fields
+                  data.append(key, formData[key]);
+              }
+          });
+  
+          // Append encrypted password
+          data.append('password', encryptedPassword);
+  
+          // Send the registration request
+          const response = await axios.post('http://localhost:5174/personal/registration', data, {
+              headers: { 'Content-Type': 'multipart/form-data' },
+          });
+  
+          // Check the response structure from the backend
+          if (response.data.success) {
+              setMessage({ content: 'Registration successful', type: 'success' });
+              setShowGuide(true);
+          } else {
+              setMessage({ content: response.data.message || 'Registration failed', type: 'error' });
+          }
+      } catch (error) {
+          setMessage({
+              type: 'error',
+              content: error.response?.data?.message || 'Registration failed.',
+          });
+          setShowGuide(false);
+      }
+  };
+  
     return (
         <>
 <Header variant="register" />

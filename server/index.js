@@ -14,7 +14,7 @@ const API_SECRET = process.env.API_SECRET;
 
 const corsOptions = {
   origin: 'http://localhost:5173', // Ensure this matches your frontend URL
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type'],  // You may add other headers if needed
 };
 
@@ -23,6 +23,7 @@ app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 
 // Connect to the database
 const db = mysql.createConnection({
@@ -55,6 +56,7 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage: storage });
+
 
 /*
 //Admin dashboard
@@ -144,11 +146,7 @@ app.post('/register', async (req,res) => {
 
 
 // Admin_registration
-app.get('/', (req, res) => {
-  res.send('Server is running');
-});
 
-// Admin registration route
 app.post('/register_admin', async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
 
@@ -158,8 +156,7 @@ app.post('/register_admin', async (req, res) => {
   }
 
   try {
-
-    // Hash the decrypted password before saving it to the database
+    // Hash the plain password before saving it to the database
     const hashedPassword = await bcrypt.hash(admin_password, 10);
 
     // SQL query to insert the new admin data
@@ -225,7 +222,7 @@ app.post('/personal/registration', upload.none(), async (req, res) => {
 app.post('/business/registration', async (req, res) => {
   try {
     const {
-      name, // This will be required only for personal accounts
+      name, // Required only for personal accounts
       company_name,
       business_reg_number,
       phone,
@@ -237,19 +234,18 @@ app.post('/business/registration', async (req, res) => {
       account_type,
     } = req.body;
 
-    console.log('Received form data:', req.body);
-
-    // Check for missing required fields
+    // ✅ Basic field validation
     if (!account_type || !phone || !email || !password) {
       return res.status(400).json({ error: 'Required fields missing' });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    // ✅ Hash the password securely
+    const hashedPassword = await bcrypt.hash(password.trim(), 10);
 
     let query, values;
 
     if (account_type === 1) {
-      // Personal account - Name is required
+      // Personal account (type 1) requires a name
       if (!name) {
         return res.status(400).json({ error: 'Name is required for personal account' });
       }
@@ -272,7 +268,7 @@ app.post('/business/registration', async (req, res) => {
       ];
 
     } else if (account_type === 2) {
-      // Business account - Company name and registration number are required
+      // Business account (type 2) requires company_name and business_reg_number
       if (!company_name || !business_reg_number) {
         return res.status(400).json({ error: 'Company name and registration number are required for business account' });
       }
@@ -284,7 +280,7 @@ app.post('/business/registration', async (req, res) => {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
       values = [
-        "", // Insert NULL for name (since it's not required for business accounts)
+        '', // name is not used for business accounts
         company_name,
         business_reg_number,
         phone,
@@ -299,96 +295,74 @@ app.post('/business/registration', async (req, res) => {
       return res.status(400).json({ error: 'Invalid account_type' });
     }
 
-    // Execute the query to insert the user into the database
+    // ✅ Execute insert query
     db.execute(query, values, (err, results) => {
       if (err) {
         console.error('Database error:', err);
         return res.status(500).json({ error: 'Database error', details: err.message });
       }
-      res.json({ message: 'Registration successful', userId: results.insertId });
+      return res.status(200).json({
+        message: 'Registration successful',
+        userId: results.insertId,
+      });
     });
   } catch (err) {
     console.error('Unexpected error:', err);
-    res.status(500).json({ error: 'Internal server error' });
+    return res.status(500).json({ error: 'Internal server error' });
   }
 });
 
 //Login
-app.post('/login', (req, res) => { 
-  const { username, password } = req.body;
 
-  if (!username || !password) {
-    return res.json({ success: false, message: 'Username and Password are required' });
-  }
+// Login route (admin + user login)
+app.post('/login', async (req, res) => {
+  const { email, password } = req.body;
 
-  // Step 1: Check in `users` table
-  db.execute('SELECT name, company_name, password FROM users WHERE name = ? OR company_name = ?', 
-    [username, username], 
-    async (err, results) => {
-      if (err) {
-        console.error(err);
-        return res.json({ success: false, message: 'Server error (users)' });
-      }
+  // Check in the admins table first
+  const adminSql = 'SELECT * FROM admins WHERE email = ?';
+  db.query(adminSql, [email], async (err, adminResult) => {
+    if (err) {
+      console.error('Database error:', err);
+      return res.json({ message: 'Database error' });
+    }
 
-      if (results.length > 0) {
-        const storedPassword = results[0].password;
-        const userName = results[0].name || results[0].company_name;
+    if (adminResult.length > 0) {
+      const admin = adminResult[0];
 
-        try {
-          const match = await bcrypt.compare(password, storedPassword);
-          if (match) {
-            return res.json({
-              success: true,
-              role: 'user',
-              message: 'User login successful',
-              user: { name: userName }
-            });
-          }
-        } catch (bcryptError) {
-          console.error(bcryptError);
-          return res.json({ success: false, message: 'Error comparing user password' });
-        }
-      }
-
-  // Step 1: Check in `admins` table
-  db.execute('SELECT name, password FROM admins WHERE name = ?', 
-    [username], 
-    async (adminErr, adminResults) => {
-      if (adminErr) {
-        console.error(adminErr);
-        return res.json({ success: false, message: 'Server error (admins)' });
-      }
-
-      if (adminResults.length > 0) {
-        const storedAdminPassword = adminResults[0].password; // The hashed password stored in the database
-        const adminName = adminResults[0].name;
-
-        try {
-          // Compare the entered password with the hashed password from the database
-          const match = await bcrypt.compare(password, storedAdminPassword); // This compares the plaintext password with the hashed one
-          if (match) {
-            return res.json({
-              success: true,
-              role: 'admin',
-              message: 'Admin login successful',
-              user: { name: adminName }
-            });
-          } else {
-            return res.json({ success: false, message: 'Invalid username or password' });
-          }
-        } catch (bcryptError) {
-          console.error(bcryptError);
-          return res.json({ success: false, message: 'Error comparing admin password' });
-        }
+      // Compare the password with the hashed password from the database
+      const isMatch = await bcrypt.compare(password, admin.password);
+      if (isMatch) {
+        return res.json({ message: 'Admin login successful', userType: 'admin' });
       } else {
-        return res.json({ success: false, message: 'Admin not found' });
+        return res.json({ message: 'Invalid email or password for admin' });
       }
     }
-  );
-});
-});
 
+    // If not an admin, check the users table
+    const userSql = 'SELECT * FROM users WHERE email = ?';
+    db.query(userSql, [email], async (err, userResult) => {
+      if (err) {
+        console.error('Database error:', err);
+        return res.json({ message: 'Database error' });
+      }
 
+      if (userResult.length > 0) {
+        const user = userResult[0];
+
+        // Compare the password with the hashed password from the database
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (isMatch) {
+          return res.json({ message: 'User login successful', userType: 'user' });
+        } else {
+          return res.json({ message: 'Invalid email or password for user' });
+        }
+      }
+
+      // If email not found in either table
+      return res.json({ message: 'Invalid email or password' });
+    });
+  });
+});
 
 //Mange tour
 app.get('/api/manage_tour', (req, res) => {
@@ -418,9 +392,10 @@ app.post('/api/add_tour', upload.single('image'), (req, res) => {
 
   let image_path = null;
   if (req.file) {
-    image_path = `/uploads/${req.file.filename}`;
+    image_path = `/uploads/${req.file.filename}`; // Save the file path
   }
 
+  // Insert tour data into the database
   const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
 
   db.query(sql, [name, description, price, image_path, place_type], (err, result) => {
@@ -429,15 +404,43 @@ app.post('/api/add_tour', upload.single('image'), (req, res) => {
       return res.json({ success: false, message: 'Database error' });
     }
 
-    res.json({ success: true, message: 'Tour uploaded successfully.' });
+    // Return the inserted tour data with a success message
+    res.json({
+      success: true,
+      message: 'Tour uploaded successfully.',
+      tour: {
+        name,
+        description,
+        price,
+        place_type,
+        image_path,
+      },
+    });
   });
 });
 
-//Edit tour
-app.post('/edit_tour', async (req,res) => {
-  const {tour_id, name, description, price } = req.body;
+app.get('/edit_tour/:tour_id', (req, res) => {
+  const { tour_id } = req.params;
 
-  if (!tour_id || !name || !description || !price ){
+  db.query('SELECT * FROM tours WHERE tour_id = ?', [tour_id], (err, results) => {
+    if (err) {
+      return res.status(500).json({ message: 'Error fetching tour', error: err });
+    }
+
+    if (results.length === 0) {
+      return res.status(404).json({ message: 'Tour not found' });
+    }
+
+    res.json(results[0]); // Return single tour object
+  });
+});
+
+
+//Edit tour
+app.post('/edit_tour/:tour_id', async (req,res) => {
+  const {name, description, price } = req.body;
+
+  if (!name || !description || !price ){
     return res.json({success: false, message:'All fields are required. '});
   }
 
@@ -504,7 +507,6 @@ app.post("/update_tour", (req, res) => {
     res.json({ message: "Tour updated successfully." });
   });
 });
-
 // Book Tour
 app.post('/book_tour', (req, res) => {
   const {
@@ -516,9 +518,16 @@ app.post('/book_tour', (req, res) => {
     bulk_order,
   } = req.body;
 
+  // Check if all required fields are provided
   if (!user_id || !tour_id || !ticket_count || !check_in_date || !check_out_date) {
-    return res.json({ error: 'Missing required fields' });
+    return res.json({
+      success: false,
+      message: 'Missing required field(s): user_id, tour_id, ticket_count, check_in_date, check_out_date',
+    });
   }
+
+  // Set bulk_order to 0 if not provided or invalid
+  const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
 
   const query = `
     INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
@@ -527,44 +536,47 @@ app.post('/book_tour', (req, res) => {
 
   db.query(
     query,
-    [user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order || 0],
+    [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
     (err, result) => {
       if (err) {
         console.error('Error inserting booking:', err);
-        return res.json({ error: 'Failed to book tour' });
+        return res.json({ success: false, message: `Failed to book tour: ${err.message || 'Unknown error'}` });
       }
 
-      return res.json({ message: 'Tour booked successfully', booking_id: result.insertId });
+      // Respond with success message and booking ID
+      return res.json({
+        success: true,
+        message: 'Tour booked successfully',
+        booking_id: result.insertId,
+      });
     }
   );
 });
 
-//Book Comfirmation
-app.post('/book_comfirmation', (req, res) => {
-  const {
-    tour_id,
-    ticket_count,
-    check_in_date,
-    check_out_date,
-    bulk_order,
-  } = req.body;
+// Book Comfirmation
+app.get('/book_comfirmation/:booking_id', (req, res) => {
+  const { booking_id } = req.params;
 
-  const sql = `
-    INSERT INTO bookings (tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
+  // Check if booking_id is valid
+  if (isNaN(booking_id)) {
+    return res.status(400).json({ message: 'Invalid booking ID, it must be a number' });
+  }
 
-  db.query(
-    sql,
-    [tour_id, ticket_count, check_in_date, check_out_date, bulk_order],
-    (err, result) => {
-      if (err) {
-        console.error('Error booking:', err);
-        return res.json({ error: 'Booking failed' });
-      }
-      res.json({message: 'Booking saved successfully'});
+  // Fetch booking details from the database
+  const query = 'SELECT * FROM bookings WHERE booking_id = ?';
+  db.query(query, [booking_id], (err, result) => {
+    if (err) {
+      console.error('Error fetching booking details:', err);
+      return res.status(500).json({ message: 'Failed to fetch booking details' });
     }
-   );
+
+    if (result.length === 0) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    // Send the booking details as response
+    res.json({ success: true, booking: result[0] });
+  });
 });
 
 

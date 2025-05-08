@@ -48,7 +48,7 @@ export default function App() {
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/edit_tour" element={<EditTour />} />
+          <Route path="/edit_tour/:id" element={<EditTour />} />
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/book_tour" element={<BookTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />

@@ -20,7 +20,7 @@ const UpdateTour = () => {
     // Fetch tour data from backend
     const fetchTour = async () => {
       try {
-        const res = await axios.get(`http://localhost:3001/api/tours/${id}`);
+        const res = await axios.get(`http://localhost:5174/api/book_comfirmation/${id}`);
         const tour = res.data;
         setFormData({
           tour_id: tour.tour_id,

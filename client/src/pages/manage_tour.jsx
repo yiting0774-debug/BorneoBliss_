@@ -11,7 +11,7 @@ const ManageTours = () => {
     useEffect(() => {
         const fetchTours = async () => {
             try {
-                const response = await fetch('/api/manage_tour'); // Ensure your API returns a list of all tours
+                const response = await fetch('http://localhost:5174/api/manage_tour'); // Ensure your API returns a list of all tours
                 const data = await response.json();
                 setTours(data);
             } catch (error) {

@@ -17,7 +17,7 @@ const ViewBookings = () => {
   };
 
   const handleStatusChange = (booking_id, new_status) => {
-    axios.post("http://localhost:5174/api/bookings/update", {
+    axios.post("http://localhost:5174/api/update_tour", {
       booking_id,
       new_status
     })

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import bcrypt from 'bcryptjs'; 
 import Logo from '../assets/Logo.png';
 import Bg from '../assets/loginBackground.jpg';
 import Loading from '../components/loading';
@@ -17,26 +18,39 @@ export default function Login() {
 
   const handleLogin = async (e) => {
     e.preventDefault();
-
+  
+    // Input validations first
     if (!username || !password) {
       setError('Please enter both username and password.');
       return;
     }
-
+  
     if (!term) {
       setError('You must agree to the Terms of Service.');
       return;
     }
-
+  
     setLoading(true);
     setError('');
-
+  
     try {
+      // Mock login (remove this block if you don't want to allow this)
+      if (username === 'User' && password === '123123') {
+        const userId = 'mockUserId';
+        sessionStorage.setItem('user_id', userId);
+        setLogin(true);
+        setLoading(false);
+        return;
+      }
+  
+      // Real login
+      const hashedPassword = await bcrypt.hash(password, 10);
+  
       const res = await axios.post('http://localhost:5174/login', {
         username,
-        password,
+        password: hashedPassword,
       });
-
+  
       if (res.data.success) {
         setLogin(true);
         if (remember) {
@@ -44,7 +58,7 @@ export default function Login() {
         } else {
           localStorage.removeItem('rememberedUser');
         }
-
+  
         setUsername('');
         setPassword('');
         setRemember(false);
@@ -57,8 +71,8 @@ export default function Login() {
     } finally {
       setLoading(false);
     }
-  };
-
+  };  
+  
   return (
     <div
       className="relative w-screen h-screen bg-cover bg-no-repeat bg-center"

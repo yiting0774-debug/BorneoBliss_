@@ -1,112 +1,64 @@
-import React, { useState } from 'react';
-import axios from 'axios';
-import CryptoJS from 'crypto-js';
+import React, { useState } from "react";
+import axios from "axios";
 
-export default function AdminRegister() {
-    const [admin_name, setAdminname] = useState('');
-    const [admin_phone, setAdminphone] = useState('');
-    const [admin_email, setAdminemail] = useState('');
-    const [admin_password, setAdminpassword] = useState('');
-    const [message, setMessage] = useState({type:'',content:''});
+const AdminRegister = () => {
+  const [formData, setFormData] = useState({
+    admin_name: "",
+    admin_phone: "",
+    admin_email: "",
+    admin_password: "",
+  });
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+  const [success, setSuccess] = useState("");
+  const [error, setError] = useState("");
 
-        if (name === "admin_name") {
-            setAdminname(value);
-        } else if (name === "admin_phone") {
-            setAdminphone(value);
-        } else if (name === "admin_email") {
-            setAdminemail(value);
-        } else if (name === "admin_password") {
-            setAdminpassword(value);
-        }
-    };
+  const handleChange = (e) => {
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
 
-    const handleRegister = async (e) => {
-        e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSuccess("");
+    setError("");
 
-        const formData = {
-            admin_name,
-            admin_phone,
-            admin_email,
-            admin_password, // Sending the plain password
-        };
+    try {
+      const response = await axios.post("http://localhost:5174/admin/registration", formData);
+      setSuccess(response.data.message);
+      setFormData({
+        admin_name: "",
+        admin_phone: "",
+        admin_email: "",
+        admin_password: "",
+      });
+    } catch (err) {
+      setError(err.response?.data?.error || "Registration failed.");
+    }
+  };
 
-        try {
-            const response = await axios.post('http://localhost:5174/register_admin', formData);
-            setMessage({ type: 'success', content: response.data.message });
+  return (
+    <div>
+      <h2>Register New Admin</h2>
 
-            // Optionally reset fields after successful submission
-            setAdminname('');
-            setAdminphone('');
-            setAdminemail('');
-            setAdminpassword('');
-        } catch (error) {
-            setMessage({
-                type: 'error',
-                content: error.response?.data?.message || 'Invalid data',
-            });
-        }
-    };
+      {error && <p style={{ color: "red" }}>{error}</p>}
+      {success && <p style={{ color: "green" }}>{success}</p>}
 
-    return (
-        <div>
-            <h2>Register New Admin</h2>
+      <form onSubmit={handleSubmit}>
+        <label>Name:</label>
+        <input type="text" name="admin_name" value={formData.admin_name} onChange={handleChange} required /><br /><br />
 
-            {message.content && (
-                <p style={{ color: message.type === 'success' ? 'green' : 'red' }}>
-                    {message.content}
-                </p>
-            )}
+        <label>Phone:</label>
+        <input type="text" name="admin_phone" value={formData.admin_phone} onChange={handleChange} required /><br /><br />
 
-            <form onSubmit={handleRegister}>
-                <label htmlFor="admin_name">Name:</label>
-                <input
-                    type="text"
-                    id="admin_name"
-                    name="admin_name"
-                    value={admin_name}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+        <label>Email:</label>
+        <input type="email" name="admin_email" value={formData.admin_email} onChange={handleChange} required /><br /><br />
 
-                <label htmlFor="admin_phone">Phone:</label>
-                <input
-                    type="text"
-                    id="admin_phone"
-                    name="admin_phone"
-                    value={admin_phone}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+        <label>Password:</label>
+        <input type="password" name="admin_password" value={formData.admin_password} onChange={handleChange} required /><br /><br />
 
-                <label htmlFor="admin_email">Email:</label>
-                <input
-                    type="email"
-                    id="admin_email"
-                    name="admin_email"
-                    value={admin_email}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
+        <button type="submit">Register Admin</button>
+      </form>
+    </div>
+  );
+};
 
-                <label htmlFor="admin_password">Password:</label>
-                <input
-                    type="password"
-                    id="admin_password"
-                    name="admin_password"
-                    value={admin_password}
-                    onChange={handleChange}
-                    required
-                />
-                <br /><br />
-
-                <button type="submit">Register Admin</button>
-            </form>
-        </div>
-    );
-}
+export default AdminRegister;

@@ -7,11 +7,10 @@ const ManageTours = () => {
     const [message, setMessage] = useState(""); // For displaying success/error messages
     const navigate = useNavigate(); // React Router's navigate function
 
-    // Fetch the tours when the component mounts
     useEffect(() => {
         const fetchTours = async () => {
             try {
-                const response = await fetch('http://localhost:5174/api/manage_tour'); // Ensure your API returns a list of all tours
+                const response = await fetch('http://localhost:5174/api/manage_tour'); 
                 const data = await response.json();
                 setTours(data);
             } catch (error) {
@@ -23,25 +22,25 @@ const ManageTours = () => {
         fetchTours();
     }, []);
 
-    // Handle tour deletion
     const handleDelete = async (tourId) => {
-        if (window.confirm('Are you sure you want to delete this tour?')) {
-            try {
-                const response = await fetch(`/api/tours/${tourId}`, {
-                    method: 'DELETE',
-                });
+    if (window.confirm('Are you sure you want to delete this tour?')) {
+        try {
+        const response = await fetch(`http://localhost:5174/delete_tour?id=${tourId}`, {
+            method: 'GET', // Use GET as you are sending the ID as a query parameter
+        });
 
-                if (response.ok) {
-                    setTours(tours.filter(tour => tour.tour_id !== tourId)); // Remove deleted tour from state
-                    setMessage('Tour deleted successfully.');
-                } else {
-                    setMessage('Error deleting tour.');
-                }
-            } catch (error) {
-                console.error('Error deleting tour:', error);
-                setMessage('Error deleting tour.');
-            }
+        const result = await response.text(); // Capture response from backend
+        if (response.ok) {
+            setTours(tours.filter(tour => tour.tour_id !== tourId)); // Update UI after deletion
+            setMessage('Tour deleted successfully.');
+        } else {
+            setMessage(result); // Show the error message from backend
         }
+        } catch (error) {
+        console.error('Error deleting tour:', error);
+        setMessage('Error deleting tour.');
+        }
+    }
     };
 
     return (

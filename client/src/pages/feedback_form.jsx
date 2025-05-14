@@ -1,39 +1,40 @@
 import React, { useState } from 'react';
 import { FaChartColumn } from 'react-icons/fa6';
 import axios from 'axios';
+import { useParams } from 'react-router-dom';  
 
-const FeedbackForm = ({ tourId, userId }) => {
+const FeedbackForm = () => {
+    const { id } = useParams(); 
     const [rating, setRating] = useState(1);
     const [comment, setComment] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
     const handleSubmit = async (e) => {
-        e.preventDefault();
+    e.preventDefault();
 
-        try {
-            // ✅ Corrected Axios syntax
-            const response = await axios.post('http://localhost:5174/feedback_form', {
-                user_id: userId,
-                tour_id: tourId,
-                rating,
-                comment,
-            });
+    try {
+        const response = await axios.post(`http://localhost:5174/api/feedback_form/${id}`, {
+        user_id: id,
+        tour_id,
+        rating,
+        comment,
+        });
 
-            if (response.data.success) {
-                setSuccess("Thank you for your feedback!");
-                setError('');
-                setRating(1);
-                setComment('');
-            } else {
-                setError(response.data.message || "There was an error submitting your feedback. Please try again later.");
-                setSuccess('');
-            }
-        } catch (err) {
-            setError("An unexpected error occurred.");
-            setSuccess('');
-            console.error("Submission error:", err);
+        if (response.data.success) {
+        setSuccess("Thank you for your feedback!");
+        setError('');
+        setRating(1);
+        setComment('');
+        } else {
+        setError(response.data.message || "There was an error submitting your feedback.");
+        setSuccess('');
         }
+    } catch (err) {
+        setError("An unexpected error occurred.");
+        setSuccess('');
+        console.error("Submission error:", err);
+    }
     };
 
     return (

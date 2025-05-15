@@ -13,9 +13,9 @@ const port = process.env.PORT || 5174;
 const API_SECRET = process.env.API_SECRET;
 
 const corsOptions = {
-  origin: 'http://localhost:5173', // Ensure this matches your frontend URL
+  origin: 'http://localhost:5173', 
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type'],  // You may add other headers if needed
+  allowedHeaders: ['Content-Type'],  
 };
 
 app.use(cors(corsOptions));
@@ -42,18 +42,21 @@ db.connect((err) => {
   }
   console.log('Connected to the database with ID ' + db.threadId);
 });
-
-// Set up Multer storage
+/*
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
-    cb(null, './uploads'); // Store files in the 'uploads' folder
+    cb(null, './uploads');
   },
   filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname); // Rename the file to avoid duplicates
+    cb(null, Date.now() + '-' + file.originalname);
   },
 });
+const upload = multer({ storage }).single('image');
+*/
+// Multer setup for handling image uploads (using memory storage)
+const storage = multer.memoryStorage();
+const upload = multer({ storage }).single('image'); // 'image' is the name in FormData
 
-const upload = multer({ storage: storage }).single('profile_picture');
 /*
 //Admin dashboard
 //example temporary
@@ -369,7 +372,7 @@ app.post('/login', async (req, res) => {
 app.get('/api/manage_tour', (req, res) => {
   db.query('SELECT * FROM tours', (err, results) => {
     if (err) {
-      return res.status(500).json({ message: 'Error fetching tours' });
+      return res.json({ message: 'Error fetching tours' });
     }
     res.json(results);
   });
@@ -388,24 +391,26 @@ app.delete('/api/delete_tours', (req, res) => {
 
 
 //Add tour
-app.post('/api/add_tour', (req, res) => {
+
+app.post('/api/add_tour', upload, (req, res) => {
   const { name, description, price, place_type } = req.body;
 
-  let image_path = null;
-  if (req.file) {
-    image_path = `/uploads/${req.file.filename}`; // Save the file path
+  if (!req.file) {
+    return res.json({ success: false, message: 'Image file is required.' });
   }
 
-  // Insert tour data into the database
+  const imageBuffer = req.file.buffer;
+
+  const imagePath = '/uploads/yourImage.jpg'; 
+
   const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
 
-  db.query(sql, [name, description, price, image_path, place_type], (err, result) => {
+  db.query(sql, [name, description, price, imagePath, place_type], (err, result) => {
     if (err) {
       console.error('Database error:', err);
       return res.json({ success: false, message: 'Database error' });
     }
 
-    // Return the inserted tour data with a success message
     res.json({
       success: true,
       message: 'Tour uploaded successfully.',
@@ -414,14 +419,15 @@ app.post('/api/add_tour', (req, res) => {
         description,
         price,
         place_type,
-        image_path,
+        image_path: imagePath, // The path or URL to the uploaded image
       },
     });
   });
 });
 
+//Edit tour
 app.get('/edit_tour/:tour_id', (req, res) => {
-  const { tour_id } = req.params;
+  const tour_id = req.params.tour_id;
 
   db.query('SELECT * FROM tours WHERE tour_id = ?', [tour_id], (err, results) => {
     if (err) {
@@ -432,63 +438,84 @@ app.get('/edit_tour/:tour_id', (req, res) => {
       return res.status(404).json({ message: 'Tour not found' });
     }
 
-    res.json(results[0]); // Return single tour object
+    res.json(results[0]); // Send the first result back as a JSON object
   });
 });
 
-
-//Edit tour
-app.post('/edit_tour/:tour_id', async (req,res) => {
-  const {name, description, price } = req.body;
-
-  if (!name || !description || !price ){
-    return res.json({success: false, message:'All fields are required. '});
-  }
-
+// Update the tour
+app.post('/edit_tour/:tour_id', upload, async (req, res) => {
   try {
-    const query = 'UPDATE tours SET name = ?, description = ?, price = ? WHERE tour_id = ?';
-    const params = [name, description, price, tour_id];
-    const result = await db.query(query,params);
- 
-  if (result.affectedRows > 0) {
+    const { tour_id } = req.params;
+    const { name, description, price } = req.body;
+    const imageFile = req.file;
+
+    // Validate input fields
+    if (!name || !description || !price) {
+      return res.status(400).json({ success: false, message: 'All fields are required.' });
+    }
+
+    let query, params;
+
+    // If an image file is provided, update the tour with the new image
+    if (imageFile) {
+      query = `
+        UPDATE tours 
+        SET name = ?, description = ?, price = ?, image = ? 
+        WHERE tour_id = ?
+      `;
+      params = [name, description, price, imageFile.buffer, tour_id];
+    } else {
+      query = `
+        UPDATE tours 
+        SET name = ?, description = ?, price = ? 
+        WHERE tour_id = ?
+      `;
+      params = [name, description, price, tour_id];
+    }
+
+    // Execute the update query
+    const [result] = await db.promise().query(query, params);
+
+    if (result.affectedRows > 0) {
       return res.json({ success: true, message: 'Tour updated successfully!' });
     } else {
-      return res.json({ success: false, message: 'Tour not found.' });
+      return res.status(404).json({ success: false, message: 'Tour not found.' });
     }
-  } catch (error) {
-    console.error('Error updating tour:', error);
-    return res.json({ success: false, message: 'Database error occurred.' });
+  } catch (err) {
+    console.error('Server error:', err);
+    res.status(500).json({ success: false, message: 'Server error occurred.' });
   }
 });
 
 
 //Delete Tour
-app.get('/delete_tour', async (req,res) => {
+app.get('/delete_tour', async (req, res) => {
   const tourId = req.query.id;
 
-  if (!tourId ){
-    return res.send( 'No tour ID is found');
+  if (!tourId) {
+    return res.send('No tour ID found');
   }
 
   db.query("SELECT image_path FROM tours WHERE tour_id = ?", [tourId], (err, results) => {
-
     if (err) {
-    return res.send ("Database error:" + err);
+      return res.send("Database error: " + err);
     }
 
     if (results.length === 0) {
       return res.send("Tour not found");
     }
 
-    db.query("DELETE FROM tours WHERE tour_id = ?", [tourId], (deleteErr) => {
+    const imagePath = results[0].image_path;
 
-        if (deleteErr) {
-          return res.send("Tour and image deleted unsuccessful." + deleteErr);
-        }
-        return res.send("Tour and imaged delete successfully");
-      });
+    db.query("DELETE FROM tours WHERE tour_id = ?", [tourId], (deleteErr) => {
+      if (deleteErr) {
+        return res.send("Tour deletion unsuccessful: " + deleteErr);
+      }
+      return res.send("Tour and image deleted successfully");
     });
   });
+});
+
 
 //Update Tour
 app.post("/update_tour", (req, res) => {
@@ -508,10 +535,11 @@ app.post("/update_tour", (req, res) => {
     res.json({ message: "Tour updated successfully." });
   });
 });
-// Book Tour
-app.post('/book_tour', (req, res) => {
+
+//  Book Tour
+app.post('/book_tour/:user_id', (req, res) => {
+  const { user_id } = req.params;
   const {
-    user_id,
     tour_id,
     ticket_count,
     check_in_date,
@@ -527,7 +555,6 @@ app.post('/book_tour', (req, res) => {
     });
   }
 
-  // Set bulk_order to 0 if not provided or invalid
   const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
 
   const query = `
@@ -580,14 +607,14 @@ app.get('/book_comfirmation/:booking_id', (req, res) => {
   });
 });
 
-
-// Feedback_Form
-app.post('/api/feedback_form', (req, res) => {
-  const { user_id, tour_id, rating, comment } = req.body;
+// Feedback Form 
+app.post('/api/feedback_form/:user_id', (req, res) => {
+  const { id } = useParams(); // <-- Now id will be available
+  const { tour_id, rating, comment } = req.body;
 
   // Validate input fields
   if (!user_id || !tour_id || !rating || !comment) {
-    return res.status(400).json({ success: false, message: 'Missing fields.' });
+    return res.json({ success: false, message: 'Missing fields.' });
   }
 
   // Define the SQL query with proper column names for all fields
@@ -597,7 +624,7 @@ app.post('/api/feedback_form', (req, res) => {
   db.query(sql, [user_id, tour_id, rating, comment], (err, result) => {
     if (err) {
       console.error('Error inserting feedback:', err);
-      return res.status(500).json({ success: false, message: 'Database error.' });
+      return res.json({ success: false, message: 'Database error.' });
     }
 
     res.json({ success: true, message: 'Feedback submitted successfully.' });
@@ -606,42 +633,51 @@ app.post('/api/feedback_form', (req, res) => {
 
 
 //Feeback Management
+app.get('/api/feedbacks_management', (req, res) => {
+    const query = 'SELECT * FROM feedbacks';
+
+    db.query(query, (err, results) => {
+        if (err) {
+            console.error('Error fetching feedbacks:', err);
+            return res.status(500).json({ success: false, message: 'Database error.' });
+        }
+        res.json(results);
+    });
+});
 app.post('/api/feedback_form', (req, res) => {
-  console.log('Received POST data:', req.body); // Log the request data
+    const { feedback_id, status, update_status, delete_feedback } = req.body;
 
-  const { feedback_id, status, update_status, delete_feedback } = req.body;
+    if (update_status) {
+        if (!status || !feedback_id) {
+            return res.json({ success: false, message: 'Missing fields for status update.' });
+        }
 
-  if (update_status) {
-    if (!status || !feedback_id) {
-      return res.json({ success: false, message: 'Missing fields for status update.' });
+        const query = 'UPDATE feedbacks SET status = ? WHERE feedback_id = ?';
+        db.query(query, [status, feedback_id], (err, result) => {
+            if (err) {
+                console.error('Error updating feedback status:', err);
+                return res.json({ success: false, message: 'Database error.' });
+            }
+
+            return res.json({ success: true, message: 'Feedback status updated successfully.' });
+        });
+    } else if (delete_feedback) {
+        if (!feedback_id) {
+            return res.json({ success: false, message: 'Missing feedback ID for deletion.' });
+        }
+
+        const query = 'DELETE FROM feedbacks WHERE feedback_id = ?';
+        db.query(query, [feedback_id], (err, result) => {
+            if (err) {
+                console.error('Error deleting feedback:', err);
+                return res.json({ success: false, message: 'Database error.' });
+            }
+
+            return res.json({ success: true, message: 'Feedback deleted successfully.' });
+        });
+    } else {
+        res.json({ success: false, message: 'No valid action specified.' });
     }
-
-    const query = 'UPDATE feedbacks SET status = ? WHERE feedback_id = ?';
-    db.query(query, [status, feedback_id], (err, result) => {
-      if (err) {
-        console.error('Error updating feedback status:', err);
-        return res.json({ success: false, message: 'Database error.' });
-      }
-
-      res.json({ success: true, message: 'Feedback status updated successfully.' });
-    });
-  }
-
-  if (delete_feedback) {
-    if (!feedback_id) {
-      return res.json({ success: false, message: 'Missing feedback ID for deletion.' });
-    }
-
-    const query = 'DELETE FROM feedbacks WHERE feedback_id = ?';
-    db.query(query, [feedback_id], (err, result) => {
-      if (err) {
-        console.error('Error deleting feedback:', err);
-        return res.json({ success: false, message: 'Database error.' });
-      }
-
-      res.json({ success: true, message: 'Feedback deleted successfully.' });
-    });
-  }
 });
 
 //Payment_comfirmation

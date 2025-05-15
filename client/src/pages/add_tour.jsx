@@ -16,44 +16,43 @@ const AddTour = () => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+const handleFileChange = (e) => {
+  const file = e.target.files[0];
+  if (file) {
+    setFormData({ ...formData, image: file });
+  }
+};
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      setFormData({ ...formData, image: file.name }); // Save only the file name
-    }
-  };
-  
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-  
-    const { name, description, price, place_type, image } = formData;
-  
-    if (!name || !description || !price || !place_type || !image) {
-      setMessage("Please fill all fields including the image.");
-      return;
-    }
+const handleSubmit = async (e) => {
+  e.preventDefault();
 
-      // Create FormData to send to the server
-    const data = new FormData();
-    data.append('name', name);
-    data.append('description', description);
-    data.append('price', price);
-    data.append('place_type', place_type);
-    data.append('image', image); 
-  
-    try {
-      const res = await axios.post("http://localhost:5174/api/add_tour", data, {
+  const { name, description, price, place_type, image } = formData;
+
+  if (!name || !description || !price || !place_type || !image) {
+    setMessage("Please fill all fields including the image.");
+    return;
+  }
+
+  // Create FormData to send to the server
+  const data = new FormData();
+  data.append('name', name);
+  data.append('description', description);
+  data.append('price', price);
+  data.append('place_type', place_type);
+  data.append('image', image); // Send the file
+
+  try {
+    const res = await axios.post("http://localhost:5174/api/add_tour", data, {
       headers: {
-        'Content-Type': 'multipart/form-data',  // Make sure this header is set for file uploads
+        'Content-Type': 'multipart/form-data',  // Ensure the correct header is set
       },
     });
-      setMessage(res.data.message);
-    } catch (error) {
-      console.error(error);
-      setMessage("Upload failed.");
-    }
-  };  
+    setMessage(res.data.message);
+  } catch (error) {
+    console.error(error);
+    setMessage("Upload failed.");
+  }
+};
 
   return (
     <div>

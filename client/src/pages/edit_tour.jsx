@@ -19,9 +19,7 @@ const EditTour = () => {
 
     const fetchTour = async () => {
       try {
-        const response = await axios.get(`http://localhost:5174/edit_tour/${id}`, {
-          tour_id: id,
-        });
+        const response = await axios.get(`http://localhost:5174/edit_tour/${id}`);
 
         if (response.data) {
           setTour(response.data);
@@ -43,19 +41,23 @@ const EditTour = () => {
     e.preventDefault();
 
     const formData = new FormData();
-    formData.append('tour_id', id);
     formData.append('name', name);
     formData.append('description', description);
     formData.append('price', price);
     if (image) {
-      formData.append('image', image);
+      formData.append('image', image); // Append the selected file
     }
 
     try {
-      const response = await axios.post(`http://localhost:5174/edit_tour/${id}`, formData);
-      setMessage(response.data.message || 'Tour updated successfully!');
+      const response = await axios.post(`http://localhost:5174/edit_tour/${id}`, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data', // Ensure correct header for file upload
+        },
+      });
+      setMessage({ type: 'success', content: response.data.message || 'Tour updated!' });
     } catch (error) {
-      setMessage('Error updating tour.');
+      console.error('Submit error:', error);
+      setMessage({ type: 'error', content: 'Error updating tour.' });
     }
   };
 
@@ -63,18 +65,15 @@ const EditTour = () => {
     <div>
       <h2>Edit Tour</h2>
       {message && (
-  <p className={message.type === 'error' ? 'error-class' : 'success-class'}>
-    {message.content}
-  </p>
-)}
+        <p className={message.type === 'error' ? 'error-class' : 'success-class'}>
+          {message.content}
+        </p>
+      )}
       {tour ? (
         <form onSubmit={handleFormSubmit} encType="multipart/form-data">
-          <input type="hidden" name="tour_id" value={tour.tour_id} />
-
           <label>Tour Name:</label>
           <input
             type="text"
-            name="name"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
@@ -83,7 +82,6 @@ const EditTour = () => {
 
           <label>Tour Description:</label>
           <textarea
-            name="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             required
@@ -93,24 +91,22 @@ const EditTour = () => {
           <label>Price:</label>
           <input
             type="text"
-            name="price"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             required
           />
           <br /><br />
 
-          {tour.image_path && (
+          {tour.image && (
             <div>
               <p>Current Image:</p>
-              <img src={`http://localhost:5174${tour.image_path}`} alt="Current Tour Image" width="200" />
+              <img src={`http://localhost:5174${tour.image}`} alt="Current Tour" width="200" />
             </div>
           )}
 
           <label>Tour Image:</label>
           <input
             type="file"
-            name="image"
             onChange={(e) => setImage(e.target.files[0])}
           />
           <br /><br />

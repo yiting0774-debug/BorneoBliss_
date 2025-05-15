@@ -1,3 +1,5 @@
+// feedback_management.jsx
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 
@@ -6,11 +8,13 @@ const ManageFeedback = () => {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-
         const fetchFeedbacks = async () => {
             try {
-                const response = await axios.get('/api/feedbacks'); // Adjust the API endpoint accordingly
-                setFeedbacks(response.data);
+                const response = await axios.get('/api/feedbacks_management');
+                // Fix: Ensure we get the array from response
+                const feedbackArray = Array.isArray(response.data) ? response.data : response.data.data;
+
+                setFeedbacks(feedbackArray || []);
                 setLoading(false);
             } catch (error) {
                 console.error('Error fetching feedbacks:', error);
@@ -31,11 +35,13 @@ const ManageFeedback = () => {
             });
 
             if (response.data.success) {
-                setFeedbacks(feedbacks.map(feedback => 
-                    feedback.feedback_id === feedbackId 
-                    ? { ...feedback, status: status } 
-                    : feedback
-                ));
+                setFeedbacks(prev =>
+                    prev.map(feedback =>
+                        feedback.feedback_id === feedbackId
+                            ? { ...feedback, status: status }
+                            : feedback
+                    )
+                );
             } else {
                 alert('Error updating status');
             }
@@ -56,7 +62,9 @@ const ManageFeedback = () => {
                 });
 
                 if (response.data.success) {
-                    setFeedbacks(feedbacks.filter(feedback => feedback.feedback_id !== feedbackId));
+                    setFeedbacks(prev =>
+                        prev.filter(feedback => feedback.feedback_id !== feedbackId)
+                    );
                 } else {
                     alert('Error deleting feedback');
                 }
@@ -75,7 +83,7 @@ const ManageFeedback = () => {
         <div>
             <h1>Manage Feedback</h1>
 
-            <table style={{ width: '100%', borderCollapse: 'collapse' , border: 'solid 2 black'}}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', border: 'solid 2px black' }}>
                 <thead>
                     <tr>
                         <th>ID</th>
@@ -88,7 +96,7 @@ const ManageFeedback = () => {
                     </tr>
                 </thead>
                 <tbody>
-                    {feedbacks.length > 0 ? (
+                    {Array.isArray(feedbacks) && feedbacks.length > 0 ? (
                         feedbacks.map(feedback => (
                             <tr key={feedback.feedback_id}>
                                 <td>{feedback.feedback_id}</td>
@@ -98,7 +106,6 @@ const ManageFeedback = () => {
                                 <td>{feedback.rating_date}</td>
                                 <td>{feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}</td>
                                 <td>
-                                    {/* Update Status Form */}
                                     <select
                                         value={feedback.status}
                                         onChange={(e) => handleStatusUpdate(feedback.feedback_id, e.target.value)}
@@ -107,14 +114,12 @@ const ManageFeedback = () => {
                                         <option value="approved">Approved</option>
                                         <option value="rejected">Rejected</option>
                                     </select>
-                                    <button 
+                                    <button
                                         style={{ marginLeft: '10px' }}
                                         onClick={() => handleStatusUpdate(feedback.feedback_id, feedback.status)}
                                     >
                                         Update
                                     </button>
-
-                                    {/* Delete Button */}
                                     <button
                                         style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}
                                         onClick={() => handleDelete(feedback.feedback_id)}

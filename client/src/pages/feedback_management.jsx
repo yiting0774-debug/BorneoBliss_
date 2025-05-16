@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom'; 
-import { FaChartColumn } from 'react-icons/fa6';
+
 const ManageFeedback = () => {
     const [tours, setTours] = useState([]);
     const [feedbacks, setFeedbacks] = useState([]);
@@ -10,11 +10,10 @@ const ManageFeedback = () => {
         const fetchFeedbacks = async () => {
             try {
                 const response = await axios.get('http://localhost:5174/api/feedback_management');
-                const data = response.data; // ✅ correct usage
+                const data = response.data; 
                 setFeedbacks(data);
             } catch (err) {
                 console.error('Error fetching feedbacks:', err);
-                // Optional: setMessage('Error fetching feedbacks');
             }
         };
 

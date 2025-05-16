@@ -45,7 +45,7 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/deals-packages" element={<DealsPackagesPage/>} />
-          <Route path="/user_management" element={<ManageUser />} />
+          <Route path="/personal/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
           <Route path="/book_tour/:id" element={<BookTour />} />

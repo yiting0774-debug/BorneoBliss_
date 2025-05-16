@@ -26,7 +26,7 @@ const ManageTours = () => {
     if (window.confirm('Are you sure you want to delete this tour?')) {
         try {
         const response = await fetch(`http://localhost:5174/delete_tour?id=${tourId}`, {
-            method: 'GET', // Use GET as you are sending the ID as a query parameter
+            method: 'GET',
         });
 
         const result = await response.text(); // Capture response from backend

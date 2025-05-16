@@ -78,28 +78,55 @@ app.get('/', (req,res) => {
 });
 */
 
+// GET users
+app.get('/api/personal/user_management', (req, res) => {
+  const query = `SELECT user_id, name, phone, email, country, admin_id FROM users WHERE account_type = '1'`;
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error('Error executing query:', err);
+      return res.status(500).json({ message: 'Error fetching personal accounts' });
+    }
+    res.json(results);
+  });
+});
 
-//User Management
-app.post('/user_management', (req, res) => {
-  const { user_id, name, phone, email, country, is_admin } = req.body;
+// POST update user
+app.post('/api/personal/user_management', (req, res) => {
+  const { user_id, name, phone, email, country, admin_id } = req.body;  // match admin
 
   if (!user_id || !name || !email) {
     return res.status(400).json({ message: 'Required fields missing' });
   }
 
+  const adminValue = admin_id ? 1 : 0;
+
   const query = `
-    UPDATE users SET name = ?, phone = ?, email = ?, country = ?, is_admin = ?
+    UPDATE users SET name = ?, phone = ?, email = ?, country = ?, admin_id = ?
     WHERE user_id = ?
   `;
 
-  db.query(query, [name, phone, email, country, is_admin, user_id], (err, result) => {
+  db.query(query, [name, phone, email, country, admin_id, user_id], (err, result) => {
     if (err) {
+      console.error('Error updating user:', err);
       return res.status(500).json({ message: 'Error updating user' });
     }
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: 'User not found' });
     }
     res.json({ message: 'User updated successfully!', success: true });
+  });
+});
+
+
+// Business Management API
+app.get('/api/business/management', (req, res) => {
+  const query = `SELECT user_id, company_name, business_reg_number, email, phone, account_manager FROM users WHERE account_type = '2'`;
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error('Error executing query:', err);
+      return res.status(500).json({ message: 'Error fetching business accounts' });
+    }
+    res.json(results);
   });
 });
 
@@ -739,49 +766,32 @@ app.post('/api/feedback_form', (req, res) => {
 
 
 //Payment_confirmation
-app.post('/api/payment_confirmation', (req, res) => {
-  const { booking_id, total_cost, payment_proof_path } = req.body;
+app.post("/api/payments",  async (req, res) => {
+  const { booking_id, total_cost } = req.body;
+  const payment_proof = req.file ? req.file.path : null;
 
-  if (!booking_id || !total_cost || !payment_proof_path) {
-    return res.json({ message: 'Booking ID, total cost, and payment proof path are required.' });
+  if (!booking_id || !total_cost || !payment_proof) {
+    return res.status(400).json({ error: "Missing required payment fields or file." });
   }
 
-  // Simulating the file path instead of actual file upload
-  const paymentData = {
-    user_id: req.session.user_id || 1, // Simulate user session if not present
-    booking_id: booking_id,
-    amount: total_cost,
-    status: 'Pending',
-    payment_proof: payment_proof_path, // Save the file path
-    transaction_date: new Date(),
-    payment_date: new Date()
-  };
+  try {
+    await pool.execute(
+      `INSERT INTO payments (user_id, booking_id, amount, status, transaction_date, payment_proof, payment_date)
+       VALUES (?, ?, ?, 'Pending', NOW(), ?, NOW())`,
+      [req.user_id, booking_id, total_cost, payment_proof]
+    );
 
-  const paymentQuery = 'INSERT INTO payments (user_id, booking_id, amount, status, transaction_date, payment_proof, payment_date) VALUES (?, ?, ?, ?, ?, ?, ?)';
-  conn.execute(paymentQuery, [
-    paymentData.user_id,
-    paymentData.booking_id,
-    paymentData.amount,
-    paymentData.status,
-    paymentData.transaction_date,
-    paymentData.payment_proof,
-    paymentData.payment_date
-  ], (err, results) => {
-    if (err) {
-      return res.status(500).json({ message: 'Failed to insert payment.' });
-    }
+    await pool.execute(
+      `UPDATE bookings SET status = 'Payment Submitted' WHERE booking_id = ?`,
+      [booking_id]
+    );
 
-    // Update the booking status to 'Payment Submitted'
-    const updateBookingQuery = 'UPDATE bookings SET status = "Payment Submitted" WHERE booking_id = ?';
-    conn.execute(updateBookingQuery, [paymentData.booking_id], (updateErr) => {
-      if (updateErr) {
-        return res.json({ message: 'Failed to update booking status.' });
-      }
-      res.status(200).json({ message: 'Payment submitted successfully.' });
-    });
-  });
+    res.json({ success: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Failed to insert payment." });
+  }
 });
-
 
 //Verify Payment
 app.get("/api/verify_payment", (req, res) => {

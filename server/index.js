@@ -383,7 +383,7 @@ app.delete('/api/delete_tours', (req, res) => {
   const { id } = req.params;
   db.query('DELETE FROM tours WHERE tour_id = ?', [id], (err, results) => {
     if (err) {
-      return res.status(500).json({ message: 'Error deleting tour' });
+      return res.json({ message: 'Error deleting tour' });
     }
     res.json({ message: 'Tour deleted successfully' });
   });
@@ -530,82 +530,125 @@ app.post("/update_tour", (req, res) => {
   db.execute(sql, [name, description, price, image_path, tour_id], (err, result) => {
     if (err) {
       console.error("Error updating tour:", err);
-      return res.status(500).json({ message: "Error updating tour" });
+      return res.json({ message: "Error updating tour" });
     }
     res.json({ message: "Tour updated successfully." });
   });
 });
 
-//  Book Tour
-app.post('/book_tour/:user_id', (req, res) => {
-  const { user_id } = req.params;
-  const {
-    tour_id,
-    ticket_count,
-    check_in_date,
-    check_out_date,
-    bulk_order,
-  } = req.body;
+//Book Tour
+app.get('/book_tour/:id', (req, res) => {
+  const userId = req.params.id;
+  console.log('Looking for userId:', userId);
 
-  // Check if all required fields are provided
+  const query = `SELECT account_type FROM users WHERE user_id = ?`;
+  db.query(query, [userId], (err, results) => {
+    if (err) {
+      console.error('Database query error:', err.sqlMessage || err.message || err);
+      return res.json({ success: false, message: 'Database error: ' + (err.sqlMessage || err.message) });
+    }
+
+    if (results.length === 0) {
+      return res.json({ success: false, message: 'User not found' });
+    }
+
+    return res.json({ success: true, accountType: results[0].account_type });
+  });
+});
+
+
+//  Book Ticket
+app.post('/book_tour/:id', (req, res) => {
+  const user_id = req.params.id;
+  const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
+
   if (!user_id || !tour_id || !ticket_count || !check_in_date || !check_out_date) {
     return res.json({
       success: false,
-      message: 'Missing required field(s): user_id, tour_id, ticket_count, check_in_date, check_out_date',
+      message: 'Missing required field(s)',
     });
   }
 
-  const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
-
-  const query = `
-    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
-
-  db.query(
-    query,
-    [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
-    (err, result) => {
-      if (err) {
-        console.error('Error inserting booking:', err);
-        return res.json({ success: false, message: `Failed to book tour: ${err.message || 'Unknown error'}` });
-      }
-
-      // Respond with success message and booking ID
+  db.query('SELECT registration_id FROM users WHERE id = ?', [user_id], (err, results) => {
+    if (err || results.length === 0) {
       return res.json({
-        success: true,
-        message: 'Tour booked successfully',
-        booking_id: result.insertId,
+        success: false,
+        message: 'Failed to retrieve user registration type.',
       });
     }
-  );
+
+    const registrationId = results[0].registration_id;
+    const ticketNum = Number(ticket_count);
+
+    if (registrationId === 1 && ticketNum > 15) {
+      return res.json({
+        success: false,
+        message: 'Personal accounts can book a maximum of 15 tickets.',
+      });
+    }
+
+    if (registrationId === 2 && ticketNum < 15) {
+      return res.json({
+        success: false,
+        message: 'Bulk accounts must book at least 15 tickets.',
+      });
+    }
+
+    const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
+
+    const insertQuery = `
+      INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `;
+
+    db.query(
+      insertQuery,
+      [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
+      (err, result) => {
+        if (err) {
+          console.error('Error inserting booking:', err);
+          return res.json({ success: false, message: `Failed to book tour: ${err.message}` });
+        }
+
+        return res.json({
+          success: true,
+          message: 'Tour booked successfully',
+          booking_id: result.insertId,
+        });
+      }
+    );
+  });
 });
 
-// Book Comfirmation
-app.get('/book_comfirmation/:booking_id', (req, res) => {
+// Book Confirmation
+app.get('/book_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
-  // Check if booking_id is valid
   if (isNaN(booking_id)) {
-    return res.status(400).json({ message: 'Invalid booking ID, it must be a number' });
+    return res.status(400).json({ message: 'Invalid booking ID' });
   }
 
-  // Fetch booking details from the database
-  const query = 'SELECT * FROM bookings WHERE booking_id = ?';
+  const query = `
+    SELECT b.*, t.name AS tour_name, t.price AS tour_price
+    FROM bookings b
+    JOIN tours t ON b.tour_id = t.tour_id
+    WHERE b.booking_id = ?
+  `;
+
   db.query(query, [booking_id], (err, result) => {
     if (err) {
-      console.error('Error fetching booking details:', err);
-      return res.status(500).json({ message: 'Failed to fetch booking details' });
+      console.error('Error fetching booking with tour:', err);
+      return res.status(500).json({ message: 'Failed to fetch data' });
     }
 
     if (result.length === 0) {
       return res.status(404).json({ message: 'Booking not found' });
     }
 
-    // Send the booking details as response
     res.json({ success: true, booking: result[0] });
   });
 });
+
 
 // Feedback Form 
 app.post('/api/feedback_form/:user_id', (req, res) => {
@@ -680,7 +723,7 @@ app.post('/api/feedback_form', (req, res) => {
     }
 });
 
-//Payment_comfirmation
+//Payment_confirmation
 app.post('/api/payment_confirmation', (req, res) => {
   const { booking_id, total_cost, payment_proof_path } = req.body;
 

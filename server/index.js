@@ -536,113 +536,86 @@ app.post("/update_tour", (req, res) => {
   });
 });
 
-//Book Tour
+//  Book Tour
 app.get('/book_tour/:id', (req, res) => {
-  const userId = req.params.id;
-  console.log('Looking for userId:', userId);
+  const user_id = req.params.id;
 
-  const query = `SELECT account_type FROM users WHERE user_id = ?`;
-  db.query(query, [userId], (err, results) => {
+  // Query to get user info, including account_type (example column)
+  const query = 'SELECT account_type FROM users WHERE id = ?';
+
+  db.query(query, [user_id], (err, results) => {
     if (err) {
-      console.error('Database query error:', err.sqlMessage || err.message || err);
-      return res.json({ success: false, message: 'Database error: ' + (err.sqlMessage || err.message) });
+      console.error('Failed to fetch user:', err);
+      return res.json({ success: false, message: 'Database error' });
     }
 
     if (results.length === 0) {
       return res.json({ success: false, message: 'User not found' });
     }
 
-    return res.json({ success: true, accountType: results[0].account_type });
+    return res.json({
+      success: true,
+      account_type: results[0].account_type,  // e.g. 1 or 2
+    });
   });
 });
 
-
-//  Book Ticket
 app.post('/book_tour/:id', (req, res) => {
-  const user_id = req.params.id;
+  const user_id = req.params.id; // Fixed: correctly retrieve user_id from params
+
   const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
 
   if (!user_id || !tour_id || !ticket_count || !check_in_date || !check_out_date) {
     return res.json({
       success: false,
-      message: 'Missing required field(s)',
+      message: 'Missing required field(s): user_id, tour_id, ticket_count, check_in_date, check_out_date',
     });
   }
 
-  db.query('SELECT registration_id FROM users WHERE id = ?', [user_id], (err, results) => {
-    if (err || results.length === 0) {
-      return res.json({
-        success: false,
-        message: 'Failed to retrieve user registration type.',
-      });
-    }
+  const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
 
-    const registrationId = results[0].registration_id;
-    const ticketNum = Number(ticket_count);
+  const query = `
+    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
 
-    if (registrationId === 1 && ticketNum > 15) {
-      return res.json({
-        success: false,
-        message: 'Personal accounts can book a maximum of 15 tickets.',
-      });
-    }
-
-    if (registrationId === 2 && ticketNum < 15) {
-      return res.json({
-        success: false,
-        message: 'Bulk accounts must book at least 15 tickets.',
-      });
-    }
-
-    const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
-
-    const insertQuery = `
-      INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `;
-
-    db.query(
-      insertQuery,
-      [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
-      (err, result) => {
-        if (err) {
-          console.error('Error inserting booking:', err);
-          return res.json({ success: false, message: `Failed to book tour: ${err.message}` });
-        }
-
-        return res.json({
-          success: true,
-          message: 'Tour booked successfully',
-          booking_id: result.insertId,
-        });
+  db.query(
+    query,
+    [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
+    (err, result) => {
+      if (err) {
+        console.error('Error inserting booking:', err);
+        return res.json({ success: false, message: `Failed to book tour: ${err.message || 'Unknown error'}` });
       }
-    );
-  });
+
+      return res.json({
+        success: true,
+        message: 'Tour booked successfully',
+        booking_id: result.insertId,
+      });
+    }
+  );
 });
+
 
 // Book Confirmation
 app.get('/book_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
   if (isNaN(booking_id)) {
-    return res.status(400).json({ message: 'Invalid booking ID' });
+    return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `
-    SELECT b.*, t.name AS tour_name, t.price AS tour_price
-    FROM bookings b
-    JOIN tours t ON b.tour_id = t.tour_id
-    WHERE b.booking_id = ?
-  `;
+  const query = `SELECT b.*, t.name AS tour_name, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
       console.error('Error fetching booking with tour:', err);
-      return res.status(500).json({ message: 'Failed to fetch data' });
+      return res.json({ message: 'Failed to fetch data' });
     }
 
     if (result.length === 0) {
-      return res.status(404).json({ message: 'Booking not found' });
+      return res.json({ message: 'Booking not found' });
     }
 
     res.json({ success: true, booking: result[0] });

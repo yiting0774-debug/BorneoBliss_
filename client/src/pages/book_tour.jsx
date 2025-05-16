@@ -14,149 +14,118 @@ const BookTour = () => {
     ticket_count: '',
     check_in_date: '',
     check_out_date: '',
-    bulk_order: '',
+    bulk_order: 0,
   });
 
   const navigate = useNavigate();
 
   useEffect(() => {
-  const fetchUserAndTours = async () => {
-    try {
-      const userRes = await axios.get(`http://localhost:5174/book_tour/${id}`);
-      console.log('User response:', userRes.data);
-
-      if (userRes.data.success) {
-        setRegistrationId(userRes.data.account_type);
-        
-        if (!sessionStorage.getItem('user_id')) {
-          sessionStorage.setItem('user_id', id);
+    const fetchUserAndTours = async () => {
+      try {
+        const userRes = await axios.get(`http://localhost:5174/book_tour/${id}`);
+        if (userRes.data.success) {
+          setRegistrationId(userRes.data.account_type);
+          if (!sessionStorage.getItem('user_id')) {
+            sessionStorage.setItem('user_id', id);
+          }
+        } else {
+          throw new Error(userRes.data.message || 'Failed to fetch user registration ID');
         }
-      } else {
-        throw new Error(userRes.data.message || 'Failed to fetch user registration ID');
+      } catch (err) {
+        setError('Failed to fetch user registration info');
+        return;
       }
-    } catch (err) {
-      console.error('User fetch error:', err.response?.data || err.message);
-      setError('Failed to fetch user registration info');
-      return;  
-    }
-
-    try {
-      const toursRes = await axios.get('http://localhost:5174/api/manage_tour');
-      console.log('Tours response:', toursRes.data);
-
-      if (Array.isArray(toursRes.data)) {
-        setTours(toursRes.data);
-      } else if (toursRes.data.success && toursRes.data.tours) {
-        setTours(toursRes.data.tours);
-      } else {
-        throw new Error('Invalid tours data format');
+      try {
+        const toursRes = await axios.get('http://localhost:5174/api/manage_tour');
+        if (Array.isArray(toursRes.data)) {
+          setTours(toursRes.data);
+        } else if (toursRes.data.success && toursRes.data.tours) {
+          setTours(toursRes.data.tours);
+        } else {
+          throw new Error('Invalid tours data format');
+        }
+      } catch (err) {
+        setError('Failed to fetch tours');
       }
-    } catch (err) {
-      console.error('Tours fetch error:', err.response?.data || err.message);
-      setError('Failed to fetch tours');
+    };
+    fetchUserAndTours();
+  }, [id]);
+
+  useEffect(() => {
+    const ticketNum = Number(formData.ticket_count);
+    if (registrationId === 2) {
+      setFormData((prev) => ({
+        ...prev,
+        bulk_order: ticketNum >= 15 ? 1 : 0,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        bulk_order: 0,
+      }));
     }
+  }, [formData.ticket_count, registrationId]);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
-  fetchUserAndTours();
-}, [id]);
-
-useEffect(() => {
-  const ticketNum = Number(formData.ticket_count);
-
-  if (registrationId === 2) {
-    if (ticketNum >= 15) {
-      setFormData((prev) => ({ ...prev, bulk_order: '1' }));
-    } else {
-      setFormData((prev) => ({ ...prev, bulk_order: '0' }));
-    }
-  } else {
-    // For registrationId 1 (personal), force bulk_order to 0
-    setFormData((prev) => ({ ...prev, bulk_order: '0' }));
-  }
-}, [formData.ticket_count, registrationId]);
-
-const handleChange = (e) => {
-  const { name, value } = e.target;
-
-  if (name === 'bulk_order' && registrationId === 2) {return;}
-  setFormData((prev) => ({
-    ...prev,
-    [name]: value,
-  }));
-};
-
-      // Prevent bulk_order manual change if bulk_order forced by ticket count > 15
-    if (name === 'bulk_order' && formData.ticket_count > 15) {
-      return; // ignore manual changes when ticket count > 15
-    }
-
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
     const ticketNum = Number(formData.ticket_count);
 
-  if (registrationId === 1 && ticketNum > 15) {
-    setMessage({
-      type: 'error',
-      content: 'You can only book up to 15 tickets for personal accounts.',
-    });
-    return;  
-  }
-
-  if (registrationId === 2 && ticketNum < 15) {
-    setMessage({
-      type: 'error',
-      content: 'You must book at least 15 tickets for bulk accounts.',
-    });
-    return; 
-  }
-
-  if (!formData.tour_id || !formData.ticket_count || !formData.check_in_date || !formData.check_out_date) {
-    setMessage({ type: 'error', content: 'Please fill in all required fields.' });
-    return;
-  }
-  
-  if (!formData.tour_id || !formData.ticket_count || !formData.check_in_date || !formData.check_out_date) {
-    setMessage({ type: 'error', content: 'Please fill in all required fields.' });
-    return;
-  }
-
-  const storedUserId = sessionStorage.getItem('user_id');
-  if (!storedUserId) {
-    setMessage({ type: 'error', content: 'User not logged in.' });
-    return;
-  }
-
-  const bookingData = {
-    user_id: id,  
-    tour_id: formData.tour_id,
-    ticket_count: formData.ticket_count,
-    check_in_date: formData.check_in_date,
-    check_out_date: formData.check_out_date,
-    bulk_order: registrationId === 2 ? formData.bulk_order : 1,
-  };
-
-  setLoading(true);
-  try {
-    const response = await axios.post(`http://localhost:5174/book_tour/${id}`, bookingData);
-
-    if (response.data.success) {
-      setMessage({ type: 'success', content: 'Tour booked successfully!' });
-
-      setTimeout(() => {
-        navigate(`/book_confirmation/${response.data.booking_id}`);
-      }, 2000);
-    } else {
-      setMessage({ type: 'error', content: response.data.message || 'Tour booking error!' });
+    if (registrationId === 1 && ticketNum > 15) {
+      setMessage({ type: 'error', content: 'You can only book up to 15 tickets for personal accounts.' });
+      return;
     }
-  } catch (error) {
-    console.error('Booking failed:', error);
-    setMessage({ type: 'error', content: 'An error occurred while booking the tour.' });
-  } finally {
-    setLoading(false);
-  }
-};
 
+    if (registrationId === 2 && ticketNum < 15) {
+      setMessage({ type: 'error', content: 'You must book at least 15 tickets for bulk accounts.' });
+      return;
+    }
+
+    if (!formData.tour_id || !formData.ticket_count || !formData.check_in_date || !formData.check_out_date) {
+      setMessage({ type: 'error', content: 'Please fill in all required fields.' });
+      return;
+    }
+
+    const storedUserId = sessionStorage.getItem('user_id');
+    if (!storedUserId) {
+      setMessage({ type: 'error', content: 'User not logged in.' });
+      return;
+    }
+
+    const bookingData = {
+      user_id: id,
+      tour_id: formData.tour_id,
+      ticket_count: ticketNum,
+      check_in_date: formData.check_in_date,
+      check_out_date: formData.check_out_date,
+      bulk_order: registrationId === 2 ? formData.bulk_order : 0,
+    };
+
+    setLoading(true);
+    try {
+      const response = await axios.post(`http://localhost:5174/book_tour/${id}`, bookingData);
+      if (response.data.success) {
+        setMessage({ type: 'success', content: 'Tour booked successfully!' });
+        setTimeout(() => {
+          navigate(`/book_confirmation/${response.data.booking_id}`);
+        }, 2000);
+      } else {
+        setMessage({ type: 'error', content: response.data.message || 'Tour booking error!' });
+      }
+    } catch (error) {
+      setMessage({ type: 'error', content: 'An error occurred while booking the tour.' });
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <div>
       <h2>Book Tour</h2>

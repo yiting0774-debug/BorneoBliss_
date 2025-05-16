@@ -1,34 +1,29 @@
-// feedback_management.jsx
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-
+import { useNavigate } from 'react-router-dom'; 
+import { FaChartColumn } from 'react-icons/fa6';
 const ManageFeedback = () => {
+    const [tours, setTours] = useState([]);
     const [feedbacks, setFeedbacks] = useState([]);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchFeedbacks = async () => {
             try {
-                const response = await axios.get('/api/feedbacks_management');
-                // Fix: Ensure we get the array from response
-                const feedbackArray = Array.isArray(response.data) ? response.data : response.data.data;
-
-                setFeedbacks(feedbackArray || []);
-                setLoading(false);
-            } catch (error) {
-                console.error('Error fetching feedbacks:', error);
-                setLoading(false);
+                const response = await axios.get('http://localhost:5174/api/feedback_management');
+                const data = response.data; // ✅ correct usage
+                setFeedbacks(data);
+            } catch (err) {
+                console.error('Error fetching feedbacks:', err);
+                // Optional: setMessage('Error fetching feedbacks');
             }
         };
 
         fetchFeedbacks();
     }, []);
 
-    // Handle status update
     const handleStatusUpdate = async (feedbackId, status) => {
         try {
-            const response = await axios.post('/api/feedback_form', {
+            const response = await axios.post('http://localhost:5174/api/feedback_form', {
                 feedback_id: feedbackId,
                 status: status,
                 update_status: true
@@ -38,7 +33,7 @@ const ManageFeedback = () => {
                 setFeedbacks(prev =>
                     prev.map(feedback =>
                         feedback.feedback_id === feedbackId
-                            ? { ...feedback, status: status }
+                            ? { ...feedback, status }
                             : feedback
                     )
                 );
@@ -51,12 +46,11 @@ const ManageFeedback = () => {
         }
     };
 
-    // Handle delete feedback
     const handleDelete = async (feedbackId) => {
         const confirmDelete = window.confirm('Are you sure you want to delete this feedback?');
         if (confirmDelete) {
             try {
-                const response = await axios.post('/api/feedback_form', {
+                const response = await axios.post('http://localhost:5174/api/feedback_form', {
                     feedback_id: feedbackId,
                     delete_feedback: true
                 });
@@ -74,10 +68,6 @@ const ManageFeedback = () => {
             }
         }
     };
-
-    if (loading) {
-        return <div>Loading...</div>;
-    }
 
     return (
         <div>

@@ -49,10 +49,6 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
-<<<<<<< Updated upstream
-          <Route path="/deals-packages" element={<DealsPackagesPage/>} />
-          <Route path="/personal/user_management" element={<ManageUser />} />
-=======
           <Route path="/borneo" element={<AboutBorneoPage />} />
           <Route path="/deals-packages" element={<DealsPackagesPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
@@ -60,7 +56,6 @@ export default function App() {
           <Route path="/details" element={<PackageDetails />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
->>>>>>> Stashed changes
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
           <Route path="/book_tour/:id" element={<BookTour />} />

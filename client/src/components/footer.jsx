@@ -26,7 +26,7 @@ const Footer = ({ bare = false }) => {
 
           {/* Column 1: More About Borneo */}
           <div className="min-w-[150px]">
-            <h3 className="text-sm font-semibold text-gray-800 mb-2"></h3>
+            <h3 className="text-sm font-semibold text-gray-800 mb-2">{t("more_about")}</h3>
             <ul className="space-y-1 text-xs text-gray-600">
               <li><a href="*">{t("overview")}</a></li>
               <li><a href="*">{t("edu")}</a></li>

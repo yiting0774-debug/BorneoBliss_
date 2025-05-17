@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Map from "../components/maps";
+import { useTranslation } from "react-i18next";
 
 const categories = [
     {
@@ -35,6 +36,7 @@ export default function MapPage() {
     const [mapInstance, setMapInstance] = useState(null);
     const [categoryMarkers, setCategoryMarkers] = useState({});
     const [infoWindow, setInfoWindow] = useState(null);
+    const { t } = useTranslation();
 
     const handleMapReady = (map, markers, infoWindowRef) => {
         setMapInstance(map);
@@ -66,7 +68,7 @@ export default function MapPage() {
                 {/* Search Bar */}
                 <div className="mb-6">
                     <label htmlFor="autocomplete-input" className="block text-sm font-medium mb-1">
-                        Search
+                        {t("search")}
                     </label>
                     <input
                         id="autocomplete-input"
@@ -79,7 +81,7 @@ export default function MapPage() {
 
                 {/* Filter Panel */}
                 <div>
-                    <h4 className="font-semibold mb-2">Filter Categories</h4>
+                    <h4 className="font-semibold mb-2">{t("filter")}{ }{t("categories")}</h4>
                     {categories.map((cat) => (
                         <div key={cat.name} className="mb-1">
                             <label className="inline-flex items-center">

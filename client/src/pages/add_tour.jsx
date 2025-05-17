@@ -42,7 +42,7 @@ const handleSubmit = async (e) => {
   data.append('image', image); // Send the file
 
   try {
-    const res = await axios.post("http://localhost:5174/api/add_tour", data, {
+    const res = await axios.post("http://localhost:5174/add_tour", data, {
       headers: {
         'Content-Type': 'multipart/form-data',  // Ensure the correct header is set
       },

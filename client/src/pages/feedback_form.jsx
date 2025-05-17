@@ -1,47 +1,72 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { FaChartColumn } from 'react-icons/fa6';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';  
+import { useParams } from 'react-router-dom';
 
 const FeedbackForm = () => {
-    const { id } = useParams(); 
+    const { id } = useParams();
     const [rating, setRating] = useState(1);
     const [comment, setComment] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    useEffect(() => {
+        const checkUser = async () => {
+            if (!id) {
+                setError('Invalid tour ID.');
+                return;
+            }
+
+            try {
+                const response = await axios.get(`http://localhost:5174/feedback_form/${id}`);
+                if (response.data.success) {
+                    // User exists. No action required unless you want to prefill fields.
+                } else {
+                    setError(response.data.message || 'User not found.');
+                }
+            } catch (error) {
+                console.error('Error fetching user:', error);
+                setError('Failed to load user data.');
+            }
+        };
+
+        checkUser();
+    }, [id]);
+
     const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    try {
-        const response = await axios.post(`http://localhost:5174/api/feedback_form/${id}`, {
-        user_id: id,
-        tour_id,
-        rating,
-        comment,
-        });
-
-        if (response.data.success) {
-        setSuccess("Thank you for your feedback!");
+        e.preventDefault();
         setError('');
-        setRating(1);
-        setComment('');
-        } else {
-        setError(response.data.message || "There was an error submitting your feedback.");
         setSuccess('');
+
+        if (!rating || !comment.trim()) {
+            setError('Please provide both a rating and a comment.');
+            return;
         }
-    } catch (err) {
-        setError("An unexpected error occurred.");
-        setSuccess('');
-        console.error("Submission error:", err);
-    }
+
+        try {
+            const response = await axios.post(`http://localhost:5174/feedback_form/${id}`, {
+                rating,
+                comment,
+            });
+
+            if (response.data.success) {
+                setSuccess('Thank you for your feedback!');
+                setRating(1);
+                setComment('');
+            } else {
+                setError(response.data.message || 'Submission failed.');
+            }
+        } catch (err) {
+            console.error('Submission error:', err);
+            setError('An unexpected error occurred.');
+        }
     };
 
     return (
-        <div>
+        <div style={styles.container}>
             <h2>Provide Your Feedback</h2>
-            {error && <p style={{ color: 'red' }}>{error}</p>}
-            {success && <p style={{ color: 'green' }}>{success}</p>}
+            {error && <p style={styles.error}>{error}</p>}
+            {success && <p style={styles.success}>{success}</p>}
 
             <form onSubmit={handleSubmit}>
                 <label htmlFor="rating">Rating (1 to 5):</label><br />
@@ -61,7 +86,7 @@ const FeedbackForm = () => {
                     rows="5"
                     cols="40"
                     value={comment}
-                    style={style.textarea}
+                    style={styles.textarea}
                     onChange={(e) => setComment(e.target.value)}
                     required
                 ></textarea><br /><br />
@@ -77,8 +102,24 @@ const FeedbackForm = () => {
 
 export default FeedbackForm;
 
-const style = {
+const styles = {
+    container: {
+        maxWidth: '500px',
+        margin: '0 auto',
+        padding: '20px',
+        border: '1px solid #ccc',
+        borderRadius: '10px',
+        backgroundColor: '#f9f9f9',
+    },
     textarea: {
         border: '2px solid black',
-    }
+        width: '100%',
+        padding: '10px',
+    },
+    error: {
+        color: 'red',
+    },
+    success: {
+        color: 'green',
+    },
 };

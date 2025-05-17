@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 const BookTour = () => {
+  const { id } = useParams();
   const [tours, setTours] = useState([]);
   const [registrationId, setRegistrationId] = useState(null);
   const [error, setError] = useState('');
@@ -13,35 +14,57 @@ const BookTour = () => {
     ticket_count: '',
     check_in_date: '',
     check_out_date: '',
-    bulk_order: '',
+    bulk_order: 0,
   });
 
   const navigate = useNavigate();
 
-  // Get user_id from the URL
-  const user_id = new URLSearchParams(window.location.search).get('userId');
-
   useEffect(() => {
-    if (!user_id) return;
-
     const fetchUserAndTours = async () => {
       try {
-        const userRes = await axios.post(`http://localhost:5174/book_tour/${user_id}`);
-        setRegistrationId(userRes.data.registration_id);
+        const userRes = await axios.get(`http://localhost:5174/book_tour/${id}`);
+        if (userRes.data.success) {
+          setRegistrationId(userRes.data.account_type);
+          if (!sessionStorage.getItem('user_id')) {
+            sessionStorage.setItem('user_id', id);
+          }
+        } else {
+          throw new Error(userRes.data.message || 'Failed to fetch user registration ID');
+        }
       } catch (err) {
         setError('Failed to fetch user registration info');
+        return;
       }
-
       try {
-        const toursRes = await axios.get(`http://localhost:5174/manage_tour`);
-        setTours(toursRes.data);
-      } catch {
+        const toursRes = await axios.get('http://localhost:5174/api/manage_tour');
+        if (Array.isArray(toursRes.data)) {
+          setTours(toursRes.data);
+        } else if (toursRes.data.success && toursRes.data.tours) {
+          setTours(toursRes.data.tours);
+        } else {
+          throw new Error('Invalid tours data format');
+        }
+      } catch (err) {
         setError('Failed to fetch tours');
       }
     };
-
     fetchUserAndTours();
-  }, [user_id]);
+  }, [id]);
+
+  useEffect(() => {
+    const ticketNum = Number(formData.ticket_count);
+    if (registrationId === 2) {
+      setFormData((prev) => ({
+        ...prev,
+        bulk_order: ticketNum >= 15 ? 1 : 0,
+      }));
+    } else {
+      setFormData((prev) => ({
+        ...prev,
+        bulk_order: 0,
+      }));
+    }
+  }, [formData.ticket_count, registrationId]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -53,6 +76,18 @@ const BookTour = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const ticketNum = Number(formData.ticket_count);
+
+    if (registrationId === 1 && ticketNum > 15) {
+      setMessage({ type: 'error', content: 'You can only book up to 15 tickets for personal accounts.' });
+      return;
+    }
+
+    if (registrationId === 2 && ticketNum < 15) {
+      setMessage({ type: 'error', content: 'You must book at least 15 tickets for bulk accounts.' });
+      return;
+    }
 
     if (!formData.tour_id || !formData.ticket_count || !formData.check_in_date || !formData.check_out_date) {
       setMessage({ type: 'error', content: 'Please fill in all required fields.' });
@@ -66,9 +101,9 @@ const BookTour = () => {
     }
 
     const bookingData = {
-      user_id: user_id,  // Ensure we're passing user_id
+      user_id: id,
       tour_id: formData.tour_id,
-      ticket_count: formData.ticket_count,
+      ticket_count: ticketNum,
       check_in_date: formData.check_in_date,
       check_out_date: formData.check_out_date,
       bulk_order: registrationId === 2 ? formData.bulk_order : 0,
@@ -76,25 +111,21 @@ const BookTour = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`http://localhost:5174/book_tour/${user_id}`, bookingData);
-
+      const response = await axios.post(`http://localhost:5174/book_tour/${id}`, bookingData);
       if (response.data.success) {
         setMessage({ type: 'success', content: 'Tour booked successfully!' });
-
         setTimeout(() => {
           navigate(`/book_confirmation/${response.data.booking_id}`);
-        }, 2000);  
+        }, 2000);
       } else {
         setMessage({ type: 'error', content: response.data.message || 'Tour booking error!' });
       }
     } catch (error) {
-      console.error('Booking failed:', error);
       setMessage({ type: 'error', content: 'An error occurred while booking the tour.' });
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div>
       <h2>Book Tour</h2>
@@ -103,16 +134,17 @@ const BookTour = () => {
       <form onSubmit={handleSubmit}>
         <div>
           <label>Tour</label>
-          <select
-          name="tour_id"
-            value={formData.tour_id}
-            onChange={handleChange}
-            style={styles.input}
-          >
-            <option value="">Select a Tour</option>
+          <select name="tour_id" value={formData.tour_id} onChange={handleChange} style={styles.input}>
+            <option value="">-- Select a Tour --</option>
+
+            {/* Map tours with a safe fallback for property names */}
             {tours.map((tour) => (
-              <option key={tour.id} value={tour.id}>
-                {tour.name}
+              <option
+                key={tour.tour_id ?? tour.id ?? tour._id ?? Math.random()}
+                value={tour.tour_id ?? tour.id ?? tour._id ?? ''}
+              >
+                {/* Display name safely with fallbacks */}
+                {tour.tour_name ?? tour.name ?? 'Unnamed Tour'}
               </option>
             ))}
           </select>

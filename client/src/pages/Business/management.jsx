@@ -1,20 +1,23 @@
 import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 
-const ManageBusinessAccounts = () => {
+const BusinessManagement = () => {
   const [accounts, setAccounts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/business_accounts')
-      .then(res => res.json())
-      .then(data => {
-        setAccounts(data);
+    const fetchBusiness = async () => {
+      try {
+      const response = await axios.get('http://localhost:5174/api/business/management');
+        setAccounts(response.data);
+      } catch (error) {
+        console.error('Error fetching business accounts:', error);
+      } finally {
         setLoading(false);
-      })
-      .catch(err => {
-        console.error('Failed to fetch accounts:', err);
-        setLoading(false);
-      });
+      }
+    };
+
+    fetchBusiness();
   }, []);
 
   return (
@@ -89,11 +92,8 @@ const styles = {
     padding: '10px 15px',
     borderRadius: '5px',
     textDecoration: 'none',
-    color: '#000',
-    hover: {
-      backgroundColor: '#ccc'
-    }
+    color: '#000'
   }
 };
 
-export default ManageBusinessAccounts;
+export default BusinessManagement;

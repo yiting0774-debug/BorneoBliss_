@@ -764,14 +764,14 @@ app.post('/api/feedback_form', (req, res) => {
   }
 });
 
-
+/*
 //Payment_confirmation
-app.post("/api/payments",  async (req, res) => {
+app.post("/api/payment_confirmation",  async (req, res) => {
   const { booking_id, total_cost } = req.body;
   const payment_proof = req.file ? req.file.path : null;
 
   if (!booking_id || !total_cost || !payment_proof) {
-    return res.status(400).json({ error: "Missing required payment fields or file." });
+    return res.json({ error: "Missing required payment fields or file." });
   }
 
   try {
@@ -792,6 +792,52 @@ app.post("/api/payments",  async (req, res) => {
     res.status(500).json({ error: "Failed to insert payment." });
   }
 });
+*/
+
+//Payment Confirmation
+app.get('/payment_confirmation/:booking_id', (req, res) => {
+  const { booking_id } = req.params;
+
+  if (isNaN(booking_id)) {
+    return res.json({ message: 'Invalid booking ID' });
+  }
+
+  const query = `
+    SELECT b.*, t.price AS tour_price 
+    FROM bookings b 
+    JOIN tours t ON b.tour_id = t.tour_id 
+    WHERE b.booking_id = ?
+  `;
+
+  db.query(query, [booking_id], (err, result) => {
+    if (err) {
+      console.error('Error fetching booking with tour:', err);
+      return res.json({ message: 'Failed to fetch data' });
+    }
+
+    if (result.length === 0) {
+      return res.json({ message: 'Booking not found' });
+    }
+
+    console.log('Booking data:', result[0]); // << Add this
+
+    res.json({ success: true, booking: result[0] });
+  });
+});
+
+app.post('/payment_confirmation/:booking_id', (req, res) => {  try {
+    const bookingId = req.params.booking_id;
+    const file = req.file;
+
+    if (!file) return res.status(400).json({ error: 'No payment proof uploaded.' });
+
+    res.json({ success: true, message: 'Payment proof uploaded.' });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal Server Error' });
+  }
+});
+
 
 //Verify Payment
 app.get("/api/verify_payment", (req, res) => {
@@ -828,8 +874,8 @@ app.post("/api/payments/update", (req, res) => {
   });
 });
 
-//View Booking
-app.get("/api/view_bookings", (req, res) => {
+//View Bookings
+app.get("/view_bookings", (req, res) => {
   const query = `
     SELECT b.booking_id, b.status, b.booking_date, u.name AS user_name, t.name AS tour_name
     FROM bookings b
@@ -838,18 +884,28 @@ app.get("/api/view_bookings", (req, res) => {
     ORDER BY b.booking_date DESC
   `;
   db.query(query, (err, results) => {
-    if (err) return res.status(500).json({ message: "Failed to fetch bookings." });
+    if (err) {
+      console.error("Error fetching bookings:", err);
+      return res.status(500).json({ message: "Failed to fetch bookings." });
+    }
     res.json(results);
   });
 });
 
-// POST: Update booking status
+// POST update booking status
 app.post("/api/bookings/update", (req, res) => {
   const { booking_id, new_status } = req.body;
-  const query = "UPDATE bookings SET status = ? WHERE booking_id = ?";
 
+  if (!booking_id || !new_status) {
+    return res.status(400).json({ message: "Missing booking_id or new_status" });
+  }
+
+  const query = "UPDATE bookings SET status = ? WHERE booking_id = ?";
   db.query(query, [new_status, booking_id], (err, result) => {
-    if (err) return res.status(500).json({ message: "Failed to update booking status." });
+    if (err) {
+      console.error("Error updating booking:", err);
+      return res.status(500).json({ message: "Failed to update booking status." });
+    }
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: "Booking not found." });
     }
@@ -857,21 +913,15 @@ app.post("/api/bookings/update", (req, res) => {
   });
 });
 
-
 //View Tour
-app.get("/api/view_tour", (req, res) => {
+app.get("/view_tours", (req, res) => {
   const query = "SELECT name, description, price, image_path FROM tours";
   db.query(query, (err, results) => {
     if (err) {
       console.error("Error fetching tours:", err);
       return res.status(500).json({ message: "Server error" });
     }
+    console.log("Tours fetched:", results);
     res.json(results);
   });
 });
-
-
-app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
-});
-

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const ViewBookings = () => {
@@ -6,30 +6,37 @@ const ViewBookings = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  // Fetch bookings on component mount
   useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        const response = await axios.get("http://localhost:5174/view_bookings");
+        setBookings(response.data);
+        setError("");
+      } catch (err) {
+        setError("Failed to load bookings.");
+      }
+    };
     fetchBookings();
   }, []);
 
-  const fetchBookings = () => {
-    axios.get("http://localhost:5174/api/view_booking")
-      .then(res => setBookings(res.data))
-      .catch(() => setError("Failed to load bookings."));
-  };
-
-  const handleStatusChange = (booking_id, new_status) => {
-    axios.post("http://localhost:5174/api/update_tour", {
-      booking_id,
-      new_status
-    })
-    .then(res => {
-      setMessage(res.data.message);
+  // Update booking status
+  const handleStatusChange = async (booking_id, new_status) => {
+    try {
+      const response = await axios.post("http://localhost:5174/api/bookings/update", {
+        booking_id,
+        new_status,
+      });
+      setMessage(response.data.message);
       setError("");
-      fetchBookings();
-    })
-    .catch(() => {
+      
+      // Refresh bookings after update
+      const refreshed = await axios.get("http://localhost:5174/view_bookings");
+      setBookings(refreshed.data);
+    } catch (err) {
       setMessage("");
       setError("Failed to update booking status.");
-    });
+    }
   };
 
   return (
@@ -61,9 +68,7 @@ const ViewBookings = () => {
               <td>
                 <select
                   value={row.status}
-                  onChange={(e) =>
-                    handleStatusChange(row.booking_id, e.target.value)
-                  }
+                  onChange={(e) => handleStatusChange(row.booking_id, e.target.value)}
                 >
                   <option value="pending">Pending</option>
                   <option value="confirmed">Confirmed</option>
@@ -80,3 +85,4 @@ const ViewBookings = () => {
 };
 
 export default ViewBookings;
+

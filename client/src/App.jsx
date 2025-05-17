@@ -66,7 +66,7 @@ export default function App() {
           <Route path="/business/management" element={<BusinessManagement />} />
 
           <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
-          <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
+          <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />

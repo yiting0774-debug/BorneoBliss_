@@ -5,7 +5,6 @@ import { useNavigate, useParams } from 'react-router-dom';
 const BookConfirmation = () => {
   const { booking_id } = useParams();
   const navigate = useNavigate();
-
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(null);
 

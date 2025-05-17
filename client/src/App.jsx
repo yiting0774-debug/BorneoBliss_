@@ -29,7 +29,7 @@ import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
 import ForgotPassword from "./pages/forgotPasswordPage";
 
-import BookComfirmation from "./pages/book_comfirmation";
+import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
 import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
@@ -45,10 +45,10 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/deals-packages" element={<DealsPackagesPage/>} />
-          <Route path="/user_management" element={<ManageUser />} />
+          <Route path="/personal/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/book_tour" element={<BookTour />} />
+          <Route path="/book_tour/:id" element={<BookTour />} />
           <Route path="/edit_tour/:id" element={<EditTour />} />
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
@@ -65,8 +65,8 @@ export default function App() {
           <Route path="/business/registration" element={<BusinessRegister />} />
           <Route path="/business/management" element={<BusinessManagement />} />
 
-          <Route path="/book_comfirmation" element={<BookComfirmation />} />
-          <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
+          <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
+          <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />

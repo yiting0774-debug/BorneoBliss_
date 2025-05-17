@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; 
 import axios from "axios";
 
-const ManageUsers = () => {
+const ManageUser = () => {
   const [users, setUsers] = useState([]);
   const [editUser, setEditUser] = useState(null);
   const [formData, setFormData] = useState({
@@ -10,17 +11,19 @@ const ManageUsers = () => {
     phone: "",
     email: "",
     country: "",
-    is_admin: false
+    admin: false   // use 'admin' key to match backend
   });
   const [message, setMessage] = useState("");
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // Fetch the users when the component is mounted
-    axios.get("http://localhost:5174/users")
+    axios.get("http://localhost:5174/api/personal/user_management")
       .then(response => {
         setUsers(response.data);
       })
-      .catch(error => console.error("Error fetching users:", error));
+      .catch(() => {
+        setMessage("Failed to fetch users.");
+      });
   }, []);
 
   const handleEditClick = (user) => {
@@ -31,65 +34,70 @@ const ManageUsers = () => {
       phone: user.phone,
       email: user.email,
       country: user.country,
-      is_admin: user.is_admin
+      admin: user.admin === 1 || user.admin === true
     });
+    setMessage("");
   };
 
   const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleCheckboxChange = (e) => {
-    setFormData({
-      ...formData,
-      is_admin: e.target.checked,
-    });
+    setFormData(prev => ({ ...prev, admin: e.target.checked }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    axios.post("http://localhost:5174/user_management", formData)
+    setLoading(true);
+    axios.post("http://localhost:5174/api/personal/user_management", formData)
       .then(response => {
         setMessage(response.data.message);
         if (response.data.success) {
-          setUsers(users.map(user => user.user_id === formData.user_id ? formData : user));
+          setUsers(prevUsers =>
+            prevUsers.map(user =>
+              user.user_id === formData.user_id
+                ? { ...user, ...formData }
+                : user
+            )
+          );
+          setEditUser(null);
         }
       })
-      .catch(error => {
-        console.error("Error updating user:", error);
+      .catch(() => {
         setMessage("Failed to update user.");
-      });
+      })
+      .finally(() => setLoading(false));
   };
 
   return (
-    <div>
+    <div style={{ padding: 20 }}>
       <h2>User List</h2>
-
       {message && <p>{message}</p>}
 
-      <table>
+      <table border="1" cellPadding="10" cellSpacing="0" style={{ width: "100%", marginBottom: 20 }}>
         <thead>
           <tr>
             <th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Country</th><th>Admin</th><th>Action</th>
           </tr>
         </thead>
         <tbody>
-          {users.map(user => (
-            <tr key={user.user_id}>
-              <td>{user.user_id}</td>
-              <td>{user.name}</td>
-              <td>{user.phone}</td>
-              <td>{user.email}</td>
-              <td>{user.country}</td>
-              <td>{user.is_admin ? "Yes" : "No"}</td>
-              <td>
-                <button onClick={() => handleEditClick(user)}>Edit</button>
-              </td>
-            </tr>
-          ))}
+          {users.length === 0 ? (
+            <tr><td colSpan="7">No users found.</td></tr>
+          ) : (
+            users.map(user => (
+              <tr key={user.user_id}>
+                <td>{user.user_id}</td>
+                <td>{user.name}</td>
+                <td>{user.phone}</td>
+                <td>{user.email}</td>
+                <td>{user.country}</td>
+                <td>{user.admin ? "Yes" : "No"}</td>
+                <td><button onClick={() => handleEditClick(user)}>Edit</button></td>
+              </tr>
+            ))
+          )}
         </tbody>
       </table>
 
@@ -99,24 +107,34 @@ const ManageUsers = () => {
           <form onSubmit={handleSubmit}>
             <input type="hidden" name="user_id" value={formData.user_id} />
 
-            <label>Name:</label>
-            <input type="text" name="name" value={formData.name} onChange={handleChange} required />
+            <label>Name:</label><br />
+            <input type="text" name="name" value={formData.name} onChange={handleChange} required /><br />
 
-            <label>Phone:</label>
-            <input type="text" name="phone" value={formData.phone} onChange={handleChange} />
+            <label>Phone:</label><br />
+            <input type="text" name="phone" value={formData.phone} onChange={handleChange} /><br />
 
-            <label>Email:</label>
-            <input type="email" name="email" value={formData.email} onChange={handleChange} required />
+            <label>Email:</label><br />
+            <input type="email" name="email" value={formData.email} onChange={handleChange} required /><br />
 
-            <label>Country:</label>
-            <input type="text" name="country" value={formData.country} onChange={handleChange} />
+            <label>Country:</label><br />
+            <input type="text" name="country" value={formData.country} onChange={handleChange} /><br />
 
             <label>
-              <input type="checkbox" name="is_admin" checked={formData.is_admin} onChange={handleCheckboxChange} />
+              <input
+                type="checkbox"
+                name="admin"
+                checked={formData.admin}
+                onChange={handleCheckboxChange}
+              />
               Is Admin
-            </label>
+            </label><br /><br />
 
-            <button type="submit">Save Changes</button>
+            <button type="submit" disabled={loading}>
+              {loading ? "Saving..." : "Save Changes"}
+            </button>
+            <button type="button" onClick={() => setEditUser(null)} disabled={loading} style={{ marginLeft: 10 }}>
+              Cancel
+            </button>
           </form>
         </div>
       )}
@@ -124,4 +142,4 @@ const ManageUsers = () => {
   );
 };
 
-export default ManageUsers;
+export default ManageUser;

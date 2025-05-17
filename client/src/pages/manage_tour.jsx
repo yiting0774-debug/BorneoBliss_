@@ -4,13 +4,13 @@ import { FaChartColumn } from 'react-icons/fa6';
 
 const ManageTours = () => {
     const [tours, setTours] = useState([]);
-    const [message, setMessage] = useState(""); // For displaying success/error messages
+    const [message, setMessage] = useState(""); 
     const navigate = useNavigate(); // React Router's navigate function
 
     useEffect(() => {
         const fetchTours = async () => {
             try {
-                const response = await fetch('http://localhost:5174/api/manage_tour'); 
+                const response = await fetch('http://localhost:5174/manage_tour'); 
                 const data = await response.json();
                 setTours(data);
             } catch (error) {

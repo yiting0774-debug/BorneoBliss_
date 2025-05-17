@@ -47,7 +47,7 @@ const BookConfirmation = () => {
 
   const handleProceed = (e) => {
     e.preventDefault();
-    navigate('/payment_confirmation', {
+    navigate(`/payment_confirmation/${booking.booking_id}`, {
       state: {
         tour_id: booking.tour_id,
         ticket_count,

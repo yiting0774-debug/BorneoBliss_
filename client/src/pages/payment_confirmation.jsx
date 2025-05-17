@@ -10,56 +10,53 @@ const PaymentConfirmation = () => {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!booking_id) {
-      setError('No booking ID found in URL.');
-      return;
-    }
+  if (!booking_id) {
+    setError('No booking ID found in URL.');
+    return;
+  }
 
-    axios.get(`http://localhost:5174/payment_confirmation/${booking_id}`)
-      .then(res => {
-        console.log('API response:', res.data);
-        if (res.data && res.data.booking) {
-          setAmount(res.data.booking.tour_price);
-          setError('');
-        } else {
-          setError('Information not found.');
-        }
-      })
-      .catch(() => {
-        setError('Failed to load payment confirmation.');
-      });
-  }, [booking_id]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!paymentProof) {
-      setError("Please upload a payment proof.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('booking_id', booking_id);
-    formData.append('total_cost', amount);
-    formData.append('payment_proof', paymentProof);
-
-    try {
-      const response = await axios.post(
-        `http://localhost:5174/payment_confirmation/${booking_id}`, 
-        formData,
-        { withCredentials: true }
-      );
-
-      if (response.data.success) {
-        setSuccess("Payment submitted successfully.");
+  axios.get(`http://localhost:5174/payment_confirmation/${booking_id}`)
+    .then(res => {
+      if (res.data && res.data.booking) {
+        setAmount(res.data.booking.tour_price);
         setError('');
       } else {
-        setError("Submission failed. Try again.");
+        setError('Information not found.');
       }
-    } catch (err) {
-      setError("Failed to submit payment.");
+    })
+    .catch(() => {
+      setError('Failed to load payment confirmation.');
+    });
+}, [booking_id]);
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!paymentProof) {
+    setError("Please upload a payment proof.");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append('booking_id', booking_id);
+  formData.append('amount', amount); 
+  formData.append('payment_proof', paymentProof);
+
+  try {
+    const response = await axios.post(`http://localhost:5174/payment_confirmation/${booking_id}`, formData);
+
+    if (response.data.success) {
+      setSuccess("Payment submitted successfully.");
+      setError('');
+    } else {
+      setError("Submission failed. Try again.");
+      setSuccess('');
     }
-  };
+  } catch (err) {
+    setError("Failed to submit payment.");
+    setSuccess('');
+  }
+};
 
   return (
     <div>

@@ -36,7 +36,7 @@ const BookTour = () => {
         return;
       }
       try {
-        const toursRes = await axios.get('http://localhost:5174/api/manage_tour');
+        const toursRes = await axios.get('http://localhost:5174/manage_tour');
         if (Array.isArray(toursRes.data)) {
           setTours(toursRes.data);
         } else if (toursRes.data.success && toursRes.data.tours) {

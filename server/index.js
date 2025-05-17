@@ -42,44 +42,31 @@ db.connect((err) => {
   }
   console.log('Connected to the database with ID ' + db.threadId);
 });
-/*
+
 const storage = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, './uploads');
-  },
-  filename: function (req, file, cb) {
-    cb(null, Date.now() + '-' + file.originalname);
-  },
+  destination: (req, file, cb) => cb(null, './uploads'),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname),
 });
-const upload = multer({ storage }).single('image');
-*/
-// Multer setup for handling image uploads (using memory storage)
-const storage = multer.memoryStorage();
-const upload = multer({ storage }).single('image'); // 'image' is the name in FormData
 
-/*
+const upload = multer({ storage }).any(); // Accept any files (multiple)
+
+
 //Admin dashboard
-//example temporary
-const adminData = {
-  admin: {
-    name:  "Admin Name",
-    email: "admin@example.com"
-},
-tourCount: "" ,
-bookingCount: "",
-paymentCount: "",
-feedbackCount:"",
-userCount: "",
-businessCount: ""
-};
-
-app.get('/', (req,res) => {
-  res.send('Admin Dashboard is running successfully.');
+app.post('/admin/dashboard', (req, res) => {
+  // Could validate req.body if needed
+  const data = getAdminDashboardData();
+  res.json(data);
 });
-*/
+
+// GET route example that also returns dynamic data
+app.get('/admin/dashboard', (req, res) => {
+  const data = getAdminDashboardData();
+  res.json(data);
+});
+
 
 // GET users
-app.get('/api/personal/user_management', (req, res) => {
+app.get('/personal/user_management', (req, res) => {
   const query = `SELECT user_id, name, phone, email, country, admin_id FROM users WHERE account_type = '1'`;
   db.query(query, (err, results) => {
     if (err) {
@@ -91,7 +78,7 @@ app.get('/api/personal/user_management', (req, res) => {
 });
 
 // POST update user
-app.post('/api/personal/user_management', (req, res) => {
+app.post('/personal/user_management', (req, res) => {
   const { user_id, name, phone, email, country, admin_id } = req.body;  // match admin
 
   if (!user_id || !name || !email) {
@@ -119,7 +106,7 @@ app.post('/api/personal/user_management', (req, res) => {
 
 
 // Business Management API
-app.get('/api/business/management', (req, res) => {
+app.get('/business/management', (req, res) => {
   const query = `SELECT user_id, company_name, business_reg_number, email, phone, account_manager FROM users WHERE account_type = '2'`;
   db.query(query, (err, results) => {
     if (err) {
@@ -191,6 +178,10 @@ app.post("/admin/registration", async (req, res) => {
 });
 
 //Personal_registration
+app.get('/personal/registration', (req, res) => {
+  res.send('This is the personal registration endpoint. Please send a POST request to register.');
+});
+
 app.post('/personal/registration', async (req, res) => {
   console.log(req.body); // Log the request body for debugging
 
@@ -418,7 +409,7 @@ app.delete('/api/delete_tours', (req, res) => {
 
 
 //Add tour
-app.post('/api/add_tour', upload, (req, res) => {
+app.post('/add_tour', upload, (req, res) => {
   const { name, description, price, place_type } = req.body;
 
   if (!req.file) {
@@ -565,7 +556,7 @@ app.post("/update_tour", (req, res) => {
 //  Book Tour
 app.get('/book_tour/:id', (req, res) => {
   const user_id = req.params.id;
-  const query = 'SELECT account_type FROM users WHERE id = ?';
+  const query = 'SELECT account_type FROM users WHERE user_id = ?';
 
   db.query(query, [user_id], (err, results) => {
     if (err) {
@@ -579,13 +570,13 @@ app.get('/book_tour/:id', (req, res) => {
 
     return res.json({
       success: true,
-      account_type: results[0].account_type,  // e.g. 1 or 2
+      account_type: results[0].account_type, 
     });
   });
 });
 
 app.post('/book_tour/:id', (req, res) => {
-  const user_id = req.params.id; // Fixed: correctly retrieve user_id from params
+  const user_id = req.params.id; 
 
   const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
 
@@ -764,36 +755,6 @@ app.post('/api/feedback_form', (req, res) => {
   }
 });
 
-/*
-//Payment_confirmation
-app.post("/api/payment_confirmation",  async (req, res) => {
-  const { booking_id, total_cost } = req.body;
-  const payment_proof = req.file ? req.file.path : null;
-
-  if (!booking_id || !total_cost || !payment_proof) {
-    return res.json({ error: "Missing required payment fields or file." });
-  }
-
-  try {
-    await pool.execute(
-      `INSERT INTO payments (user_id, booking_id, amount, status, transaction_date, payment_proof, payment_date)
-       VALUES (?, ?, ?, 'Pending', NOW(), ?, NOW())`,
-      [req.user_id, booking_id, total_cost, payment_proof]
-    );
-
-    await pool.execute(
-      `UPDATE bookings SET status = 'Payment Submitted' WHERE booking_id = ?`,
-      [booking_id]
-    );
-
-    res.json({ success: true });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: "Failed to insert payment." });
-  }
-});
-*/
-
 //Payment Confirmation
 app.get('/payment_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
@@ -819,28 +780,25 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    console.log('Booking data:', result[0]); // << Add this
+    console.log('Booking data:', result[0]);
 
     res.json({ success: true, booking: result[0] });
   });
 });
 
-app.post('/payment_confirmation/:booking_id', (req, res) => {  try {
-    const bookingId = req.params.booking_id;
-    const file = req.file;
-
-    if (!file) return res.status(400).json({ error: 'No payment proof uploaded.' });
-
-    res.json({ success: true, message: 'Payment proof uploaded.' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'Internal Server Error' });
+app.post('/payment_confirmation/:booking_id', upload, (req, res) => {
+  const file = req.files.find(f => f.fieldname === 'payment_proof');
+  if (!file) {
+    return res.status(400).json({ success: false, message: 'No file uploaded' });
   }
+  console.log('File received:', file.filename);
+  res.json({ success: true });
 });
 
 
 //Verify Payment
-app.get("/api/verify_payment", (req, res) => {
+// GET route
+app.get("/verify_payment", (req, res) => {
   const query = `
     SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
            p.payment_proof, p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
@@ -855,8 +813,8 @@ app.get("/api/verify_payment", (req, res) => {
   });
 });
 
-// POST to update payment status
-app.post("/api/payments/update", (req, res) => {
+// POST route
+app.post("/verify_payment", (req, res) => {
   const { payment_id, status } = req.body;
   const allowedStatuses = ["paid", "pending", "failed"];
 

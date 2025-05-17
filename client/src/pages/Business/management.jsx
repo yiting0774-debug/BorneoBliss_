@@ -8,7 +8,7 @@ const BusinessManagement = () => {
   useEffect(() => {
     const fetchBusiness = async () => {
       try {
-      const response = await axios.get('http://localhost:5174/api/business/management');
+      const response = await axios.get('http://localhost:5174/business/management');
         setAccounts(response.data);
       } catch (error) {
         console.error('Error fetching business accounts:', error);

@@ -396,7 +396,7 @@ app.post('/login', async (req, res) => {
 
 
 //Mange tour
-app.get('/api/manage_tour', (req, res) => {
+app.get('/manage_tour', (req, res) => {
   db.query('SELECT * FROM tours', (err, results) => {
     if (err) {
       return res.json({ message: 'Error fetching tours' });
@@ -924,4 +924,8 @@ app.get("/view_tours", (req, res) => {
     console.log("Tours fetched:", results);
     res.json(results);
   });
+});
+
+app.listen(port, () => {
+  console.log(`Server is running at http://localhost:${port}`);
 });

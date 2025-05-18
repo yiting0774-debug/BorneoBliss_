@@ -32,7 +32,7 @@ export default function ForgotPassword() {
                     type="submit"
                     className="w-full bg-black text-white py-2 px-4 font-semibold rounded mb-3"
                 >
-                    Send E-mail
+                    {t("send_mail")}
                 </button>
 
                 <button
@@ -40,7 +40,7 @@ export default function ForgotPassword() {
                     onClick={() => navigate('/login')}
                     className="w-full bg-white text-black py-2 px-4 font-semibold rounded border border-black"
                 >
-                    Back to Login
+                    {t("back2home")}
                 </button>
             </form>
         </div>

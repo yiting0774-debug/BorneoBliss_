@@ -612,6 +612,25 @@ app.post('/book_tour/:id', (req, res) => {
   );
 });
 
+// Dynamic ENUM reader for place_type
+app.get('/place-types', (req, res) => {
+  const sql = `SHOW COLUMNS FROM tours LIKE 'place_type'`;
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error('Error fetching ENUM from DB:', err);
+      return res.status(500).json({ message: 'Failed to load place types' });
+    }
+
+    const enumRaw = results[0].Type; // e.g. enum('culture','adventure','nature')
+
+    const placeTypes = enumRaw
+      .match(/enum\((.*)\)/)[1]
+      .split(",")
+      .map(val => val.trim().replace(/^'(.*)'$/, "$1"));
+
+    res.json(placeTypes);
+  });
+});
 
 // Book Confirmation
 app.get('/book_confirmation/:booking_id', (req, res) => {
@@ -873,16 +892,16 @@ app.post("/api/bookings/update", (req, res) => {
 
 //View Tour
 app.get("/view_tours", (req, res) => {
-  const query = "SELECT name, description, price, image_path FROM tours";
+  const query = "SELECT tour_id, name, description, price, image_path FROM tours";
   db.query(query, (err, results) => {
     if (err) {
       console.error("Error fetching tours:", err);
       return res.status(500).json({ message: "Server error" });
     }
-    console.log("Tours fetched:", results);
     res.json(results);
   });
 });
+
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);

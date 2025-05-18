@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import axios from "axios";
+import React from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import SubscribeNewsletter from "../components/subscribtion";
@@ -9,17 +8,10 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
+import { useTranslation } from "react-i18next";
 
 export default function Home() {
-    useEffect(() => {
-        axios.get('http://localhost:5174/')
-            .then((res) => {
-            console.log(res.data.message);
-            })
-            .catch((err) => {
-            console.error("Backend error:", err);
-            });
-    }, []);
+    const { t } = useTranslation();
 
   const Card = ({ title, subtitle }) => (
     <div className="rounded overflow-hidden shadow border text-center p-4 bg-white">
@@ -51,7 +43,7 @@ export default function Home() {
                 <button 
                     className="bg-[#F47700] hover:bg-transparent hover:border-2 border-amber-600 hover:text-[#f47700] text-white font-semibold py-2 px-6 rounded inline-flex items-center shadow-md"
                 >
-                    Discover More
+                    {t("discover_more")}
                     <FaChevronRight className="ml-2" />
                 </button>
             </div>
@@ -131,7 +123,7 @@ export default function Home() {
             {/* View All Button */}
             <div className="flex justify-center mt-10">
                 <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">
-                View All Destinations
+                {t("view_destinations")}
                 </button>
             </div>
         </div>
@@ -168,7 +160,7 @@ export default function Home() {
             {/* Show All Button */}
             <div className="flex justify-center mt-10">
                 <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">
-                Show All
+                    {t("show_all")}
                 </button>
             </div>
         </div>
@@ -195,7 +187,7 @@ export default function Home() {
 
                     <a href="/deals-packages">
                         <button className="bg-black text-white px-6 py-3 rounded hover:bg-gray-800 transition flex items-center gap-2">
-                            Show All Deals & Packages
+                            {t("show_all")} Deals & Packages
                             <span className="text-lg"><FaChevronRight /></span>
                         </button>
                     </a>

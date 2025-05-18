@@ -7,11 +7,13 @@ import Personal from "../assets/personal.png";
 import Business from "../assets/business.png";
 import { IoClose } from "react-icons/io5";
 import Background from "../assets/travel.jpg";
+import { useTranslation } from "react-i18next";
 
 export default function Register() {
   const navigate = useNavigate();
   const fogRef = useRef(null);
   const [vantaEffect, setVantaEffect] = useState(null);
+  const { t } = useTranslation();
 
   useEffect(() => {
     if (!vantaEffect) {
@@ -78,7 +80,7 @@ export default function Register() {
 
             {/* Form Section */}
             <div className="py-20 w-full max-w-md">
-                <h3 className="text-4xl font-bold mb-4">Register</h3>
+                <h3 className="text-4xl font-bold mb-4">{t("register")}</h3>
                 <p className="text-gray-600 text-sm mb-4">
                     Ready to explore Borneo? Whether you are planning a personal
                     getaway or organizing a group trip, we have everything you need to
@@ -86,12 +88,12 @@ export default function Register() {
                 </p>
 
                 <div className="text-sm mb-6 text-center">
-                    Already registered?{" "}
+                    {t("alrdy_register")}{" "}
                     <a
                         href="/login"
                         className="text-blue-600 font-semibold hover:underline"
                     >
-                    LOGIN
+                     {t("login").toUpperCase()}
                     </a>
                 </div>
 
@@ -117,7 +119,7 @@ export default function Register() {
                                 className="mx-auto mt-2 mb-2 h-[100px] object-contain"
                             />
                             <p className="font-semibold text-sm pt-20 relative">
-                                Personal Account Registration
+                                {t("personal_register")}
                                 {/* Tooltip */}
                                 <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                                 <span className="relative bg-gray-800 text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[220px] text-center block">
@@ -145,7 +147,7 @@ export default function Register() {
                                 />
 
                                 <p className="font-semibold text-sm pt-20 relative">
-                                    Business Account Registration
+                                    {t("business_register")}
                                     {/* Tooltip */}
                                     <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                                         <span className="relative bg-gray-800 text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[220px] text-center block">

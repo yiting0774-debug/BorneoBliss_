@@ -1,13 +1,15 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 
 export default function SubscribeNewsletter() {
+  const { t } = useTranslation();
   return (
     <div className="w-full px-4 md:px-24 py-16">
         <div className="flex flex-col md:flex-row items-center justify-between p-6 md:p-10 gap-6">
             {/* Left Heading */}
             <div className="text-left w-full md:w-1/3">
                 <h3 className="text-xl font-bold">
-                    Subscribe<br />Newsletter
+                    {t("subscribe")}<br />{t("newsletter")}
                 </h3>
             </div>
 
@@ -26,7 +28,7 @@ export default function SubscribeNewsletter() {
                         type="submit" 
                         className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition"
                     >
-                        SUBSCRIBE
+                        {t("subscribe").toUpperCase()}
                     </button>
                 </form>
             </div>

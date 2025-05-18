@@ -3,8 +3,13 @@ import './i18n';
 import Home from "./pages/home";
 import Login from "./pages/login";
 import Register from "./pages/registration";
-import PageNotFound from "./pages/PageNotFound.jsx";
-import DealsPackagesPage from "./pages/DealsPackages.jsx";
+import PageNotFound from "./pages/PageNotFound";
+import AboutBorneoPage from "./pages/aboutBorneo";
+import DealsPackagesPage from "./pages/DealsPackages";
+import ExperiencePage from "./pages/experience";
+import TravelIdeasPage from "./pages/ideas";
+import PackageDetails from "./pages/packageDetails";
+import EventsPage from "./pages/events";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -44,8 +49,13 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
-          <Route path="/deals-packages" element={<DealsPackagesPage/>} />
-          <Route path="/personal/user_management" element={<ManageUser />} />
+          <Route path="/borneo" element={<AboutBorneoPage />} />
+          <Route path="/deals-packages" element={<DealsPackagesPage />} />
+          <Route path="/experience" element={<ExperiencePage />} />
+          <Route path="/travel-ideas" element={<TravelIdeasPage />} />
+          <Route path="/details" element={<PackageDetails />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
           <Route path="/book_tour/:id" element={<BookTour />} />

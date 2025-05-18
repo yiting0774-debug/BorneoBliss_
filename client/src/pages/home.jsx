@@ -1,5 +1,4 @@
-import React, { useEffect } from "react";
-import axios from "axios";
+import React from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import SubscribeNewsletter from "../components/subscribtion";
@@ -13,15 +12,6 @@ import { useTranslation } from "react-i18next";
 
 export default function Home() {
     const { t } = useTranslation();
-    useEffect(() => {
-        axios.get('http://localhost:5174/')
-            .then((res) => {
-            console.log(res.data.message);
-            })
-            .catch((err) => {
-            console.error("Server error:", err);
-            });
-    }, []);
 
   const Card = ({ title, subtitle }) => (
     <div className="rounded overflow-hidden shadow border text-center p-4 bg-white">

@@ -27,11 +27,11 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Connect to the database
 const db = mysql.createConnection({
-  host: 'hopper.proxy.rlwy.net', 
-  port: 34492,
-  user: 'root', 
-  password: 'bScflNnBOXzuePoyAydVKuUczVGJpaPL', 
-  database: 'railway' 
+  host: process.env.DB_HOST, 
+  port: process.env.DB_PORT,
+  user: process.env.DB_USER, 
+  password: process.env.DB_PASS, 
+  database: process.env.DB_NAME 
 });
 
 // Connect to the database

@@ -43,25 +43,83 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, './uploads'),
-  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname),
-});
-
-const upload = multer({ storage }).any(); // Accept any files (multiple)
-
+const storage = multer.memoryStorage();
+const upload = multer({ storage }).single('image'); // 'image' is the name in FormData
 
 //Admin dashboard
-app.post('/admin/dashboard', (req, res) => {
-  // Could validate req.body if needed
-  const data = getAdminDashboardData();
-  res.json(data);
+
+// GET admin dashboard data by admin_id
+app.get('/admin/dashboard/:admin_id', (req, res) => {
+  const adminId = req.params.admin_id;
+
+  db.query('SELECT * FROM admins WHERE id = ?', [adminId], (err, adminResults) => {
+    if (err) {
+      console.error('Admin query error:', err);
+      return res.status(500).json({ success: false, message: 'Server error' });
+    }
+
+    if (adminResults.length === 0) {
+      return res.status(404).json({ success: false, message: 'Admin not found' });
+    }
+
+    const admin = adminResults[0];
+    const dashboardData = { admin };
+
+    const countQueries = {
+      tourCount: 'SELECT COUNT(*) AS count FROM tours',
+      bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
+      paymentCount: 'SELECT COUNT(*) AS count FROM payments',
+      feedbackCount: 'SELECT COUNT(*) AS count FROM feedback',
+      userCount: 'SELECT COUNT(*) AS count FROM users',
+      businessCount: 'SELECT COUNT(*) AS count FROM businesses'
+    };
+
+    const keys = Object.keys(countQueries);
+    let completed = 0;
+
+    keys.forEach(key => {
+      db.query(countQueries[key], (err, result) => {
+        if (err) {
+          console.error(`Error fetching ${key}:`, err);
+          dashboardData[key] = 0;
+        } else {
+          dashboardData[key] = result[0].count;
+        }
+        completed++;
+        if (completed === keys.length) {
+          res.json({
+            success: true,
+            admin: dashboardData.admin,
+            tourCount: dashboardData.tourCount,
+            bookingCount: dashboardData.bookingCount,
+            paymentCount: dashboardData.paymentCount,
+            feedbackCount: dashboardData.feedbackCount,
+            userCount: dashboardData.userCount,
+            businessCount: dashboardData.businessCount
+          });
+        }
+      });
+    });
+  });
 });
 
-// GET route example that also returns dynamic data
-app.get('/admin/dashboard', (req, res) => {
-  const data = getAdminDashboardData();
-  res.json(data);
+// POST update admin name and email
+app.post('/admin/dashboard/:admin_id', (req, res) => {
+  const adminId = req.params.admin_id;
+  const { name, email } = req.body;
+
+  if (!name || !email) {
+    return res.status(400).json({ success: false, message: 'Name and email required' });
+  }
+
+  const updateQuery = 'UPDATE admins SET name = ?, email = ? WHERE id = ?';
+  db.query(updateQuery, [name, email, adminId], err => {
+    if (err) {
+      console.error('Update error:', err);
+      return res.status(500).json({ success: false, message: 'Update failed' });
+    }
+    res.json({ success: true, message: 'Dashboard updated' });
+  });
 });
 
 
@@ -226,6 +284,9 @@ app.post('/personal/registration', async (req, res) => {
 });
 
 //Business registration
+app.get('/business/registration', (req, res) => {
+  res.send('This is the personal registration endpoint. Please send a POST request to register.');
+});
 app.post('/business/registration', async (req, res) => {
   try {
     const {
@@ -406,7 +467,6 @@ app.delete('/api/delete_tours', (req, res) => {
     res.json({ message: 'Tour deleted successfully' });
   });
 });
-
 
 //Add tour
 app.post('/add_tour', upload, (req, res) => {
@@ -783,11 +843,7 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
   }
 
   const query = `
-    SELECT b.*, t.price AS tour_price 
-    FROM bookings b 
-    JOIN tours t ON b.tour_id = t.tour_id 
-    WHERE b.booking_id = ?
-  `;
+    SELECT b.*, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ? `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
@@ -804,16 +860,22 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
     res.json({ success: true, booking: result[0] });
   });
 });
-
 app.post('/payment_confirmation/:booking_id', upload, (req, res) => {
-  const file = req.files.find(f => f.fieldname === 'payment_proof');
-  if (!file) {
-    return res.status(400).json({ success: false, message: 'No file uploaded' });
+  const { booking_id } = req.params;
+  const { amount } = req.body;
+  
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: 'No payment proof uploaded' });
   }
-  console.log('File received:', file.filename);
+
+  console.log('Booking ID:', booking_id);
+  console.log('Amount:', amount);
+  console.log('Uploaded file:', req.file); // contains info like filename, buffer (if memoryStorage), mimetype etc.
+
+  // TODO: Save file or process as needed
+
   res.json({ success: true });
 });
-
 
 //Verify Payment
 // GET route

@@ -59,10 +59,10 @@ export default function AdminDashboard() {
       <a href="/logout" style={styles.logout}>Logout</a>
 
       <div style={styles.dashboardContainer}>
-        <Card title="Tours" count={tourCount} link="http://localhost:5174/manage_tours" />
-        <Card title="Bookings" count={bookingCount} link="http://localhost:5174/view_booking" />
-        <Card title="Payments" count={paymentCount} link="http://localhost:5174/verify_payment" />
-        <Card title="Feedback" count={feedbackCount} link="http://localhost:5174/feedback_management" />
+        <Card title="Tours" count={tourCount} link="/manage_tour" />
+        <Card title="Bookings" count={bookingCount} link="/view_booking" />
+        <Card title="Payments" count={paymentCount} link="/verify_payment" />
+        <Card title="Feedback" count={feedbackCount} link="/feedback_management" />
         <Card title="Users" count={userCount} link="/user_management" />
         <Card title="Business Accounts" count={businessCount} link="/business/management" />
       </div>

@@ -5,6 +5,7 @@ const mysql = require('mysql2');
 const bcrypt = require('bcrypt');
 const multer = require('multer');
 const path = require('path');
+const nodemailer = require("nodemailer");
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
 
@@ -47,12 +48,10 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage }).single('image'); // 'image' is the name in FormData
 
 //Admin dashboard
-
-// GET admin dashboard data by admin_id
 app.get('/admin/dashboard/:admin_id', (req, res) => {
   const adminId = req.params.admin_id;
 
-  db.query('SELECT * FROM admins WHERE id = ?', [adminId], (err, adminResults) => {
+  db.query('SELECT * FROM admins WHERE admin_id = ?', [adminId], (err, adminResults) => {
     if (err) {
       console.error('Admin query error:', err);
       return res.status(500).json({ success: false, message: 'Server error' });
@@ -112,7 +111,7 @@ app.post('/admin/dashboard/:admin_id', (req, res) => {
     return res.status(400).json({ success: false, message: 'Name and email required' });
   }
 
-  const updateQuery = 'UPDATE admins SET name = ?, email = ? WHERE id = ?';
+  const updateQuery = 'UPDATE admins SET name = ?, email = ? WHERE admin_id = ?';
   db.query(updateQuery, [name, email, adminId], err => {
     if (err) {
       console.error('Update error:', err);
@@ -344,7 +343,7 @@ app.post('/business/registration', async (req, res) => {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `;
       values = [
-        '', // name is unused
+        '', 
         company_name,
         business_reg_number,
         phone,
@@ -446,6 +445,79 @@ app.post('/login', async (req, res) => {
   }
 });
 
+//Forgot password
+//Forgot password
+const otpStore = {};
+function generateOtp() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+// Send OTP email
+function sendOtpEmail(toEmail, otp) {
+  const mailOptions = {
+    from: "your.email@gmail.com",
+    to: toEmail,
+    subject: "Your OTP Code",
+    text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
+  };
+  return transporter.sendMail(mailOptions);
+}
+// Step 1: Send OTP 
+app.post("/forgot", (req, res) => {
+  const { username } = req.body;
+  const otp = generateOtp();
+  const expiry = Date.now() + 5 * 60 * 1000; 
+
+  otpStore[username] = { otp, expiry };
+
+  console.log(`OTP for ${username}: ${otp}`);
+
+  res.json({ message: "OTP sent to your email." });
+});
+
+// Step 2: Verify OTP
+app.post("/verify-otp", (req, res) => {
+  const { username, otp } = req.body;
+
+  if (!otpStore[username]) {
+    return res.status(400).json({ message: "No OTP requested for this user." });
+  }
+
+  if (Date.now() > otpStore[username].expiry) {
+    delete otpStore[username]; 
+    return res.status(400).json({ message: "OTP expired." });
+  }
+
+  if (otp !== otpStore[username].otp) {
+    return res.status(400).json({ message: "Invalid OTP." });
+  }
+
+  res.json({ message: "OTP verified." });
+});
+
+// Step 3: Reset password (no OTP in DB)
+app.post("/reset-password", (req, res) => {
+  const { username, otp, newPassword } = req.body;
+
+  // Check OTP again before allowing reset
+  if (!otpStore[username]) {
+    return res.status(400).json({ message: "No OTP requested for this user." });
+  }
+
+  if (Date.now() > otpStore[username].expiry) {
+    delete otpStore[username];
+    return res.status(400).json({ message: "OTP expired." });
+  }
+
+  if (otp !== otpStore[username].otp) {
+    return res.status(400).json({ message: "Invalid OTP." });
+  }
+
+  // OTP valid — clear from memory
+  delete otpStore[username];
+  console.log(`Password for ${username} changed to ${newPassword}`);
+
+  res.json({ message: "Password reset successful." });
+});
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {

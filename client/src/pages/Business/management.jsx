@@ -54,8 +54,7 @@ const BusinessManagement = () => {
           )}
         </tbody>
       </table>
-
-      <a href="admin_dashboard.php" style={styles.backLink}>← Back to Dashboard</a>
+      <a href="http://localhost:5174/admin/dashboard" style={styles.backLink}>← Back to Dashboard</a>
     </div>
   );
 };

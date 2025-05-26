@@ -1,42 +1,52 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 export default function AdminDashboard() {
-  const navigate = useNavigate();
+  const { admin_id } = useParams();
+
   const [adminData, setAdminData] = useState(null);
-  const [tourCount, setTourCount] = useState('');
-  const [bookingCount, setBookingCount] = useState('');
-  const [paymentCount, setPaymentCount] = useState('');
-  const [feedbackCount, setFeedbackCount] = useState('');
-  const [userCount, setUserCount] = useState('');
-  const [businessCount, setBusinessCount] = useState('');
+  const [tourCount, setTourCount] = useState(0);
+  const [bookingCount, setBookingCount] = useState(0);
+  const [paymentCount, setPaymentCount] = useState(0);
+  const [feedbackCount, setFeedbackCount] = useState(0);
+  const [userCount, setUserCount] = useState(0);
+  const [businessCount, setBusinessCount] = useState(0);
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    const fetchData = async () => {
+    if (!admin_id) {
+      setError('No admin ID provided in the URL.');
+      return;
+    }
+
+    async function fetchData() {
       try {
-        const response = await axios.post('http://localhost:5174/admin_dashboard');
-        if (response.data && response.data.admin) {
-        const data = response.data;
-        setAdminData(data.admin);
-        setTourCount(data.tourCount);
-        setBookingCount(data.bookingCount);
-        setPaymentCount(data.paymentCount);
-        setFeedbackCount(data.feedbackCount);
-        setUserCount(data.userCount);
-        setBusinessCount(data.businessCount);
-      } else {
-        setError('Invalid email or password');
+        const response = await axios.get(`http://localhost:5174/admin/dashboard/${admin_id}`);
+        if (response.data && response.data.success && response.data.admin) {
+          const data = response.data;
+          setAdminData(data.admin);
+          setTourCount(data.tourCount);
+          setBookingCount(data.bookingCount);
+          setPaymentCount(data.paymentCount);
+          setFeedbackCount(data.feedbackCount);
+          setUserCount(data.userCount);
+          setBusinessCount(data.businessCount);
+          setError('');
+        } else {
+          setError('Invalid admin data received.');
+        }
+      } catch (error) {
+        setError('Failed to load admin data. Please login.');
       }
-      }catch (error) {
-        console.error('Error fetching admin data:', error);
-        setIsAuthenticated(false);
-        setError('Please try again');
-      }
-    };
+    }
 
     fetchData();
-  }, [navigate]);
+  }, [admin_id]);
+
+  if (error) {
+    return <p style={{ color: 'red' }}>{error}</p>;
+  }
 
   if (!adminData) {
     return <div>Loading...</div>;
@@ -49,46 +59,48 @@ export default function AdminDashboard() {
       <a href="/logout" style={styles.logout}>Logout</a>
 
       <div style={styles.dashboardContainer}>
-        <Card title="Tours" count={tourCount} link="/manage_tours" />
+        <Card title="Tours" count={tourCount} link="/manage_tour" />
         <Card title="Bookings" count={bookingCount} link="/view_booking" />
         <Card title="Payments" count={paymentCount} link="/verify_payment" />
         <Card title="Feedback" count={feedbackCount} link="/feedback_management" />
         <Card title="Users" count={userCount} link="/user_management" />
-        <Card title="Business Accounts" count={businessCount} link="/business_management" />
+        <Card title="Business Accounts" count={businessCount} link="/business/management" />
       </div>
     </div>
   );
 }
 
-const Card = ({ title, count, link }) => (
-  <div style={styles.card}>
-    <h3>{title}</h3>
-    <p>Total: {count}</p>
-    <a href={link}>Manage {title}</a>
-  </div>
-);
+function Card({ title, count, link }) {
+  return (
+    <div style={styles.card}>
+      <h3>{title}</h3>
+      <p>Total: {count}</p>
+      <a href={link}>Manage {title}</a>
+    </div>
+  );
+}
 
 const styles = {
   body: {
     fontFamily: 'Arial',
     padding: '20px',
-    backgroundColor: '#f4f4f4'
+    backgroundColor: '#f4f4f4',
   },
   subheading: {
     marginBottom: '20px',
-    color: '#555'
+    color: '#555',
   },
   logout: {
     float: 'right',
     marginTop: '-60px',
     textDecoration: 'none',
     color: '#007BFF',
-    fontWeight: 'bold'
+    fontWeight: 'bold',
   },
   dashboardContainer: {
     display: 'flex',
     flexWrap: 'wrap',
-    gap: '20px'
+    gap: '20px',
   },
   card: {
     backgroundColor: '#fff',
@@ -96,6 +108,6 @@ const styles = {
     padding: '20px',
     borderRadius: '10px',
     width: '250px',
-    boxShadow: '2px 2px 10px rgba(0,0,0,0.1)'
-  }
+    boxShadow: '2px 2px 10px rgba(0,0,0,0.1)',
+  },
 };

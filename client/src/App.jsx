@@ -65,7 +65,7 @@ export default function App() {
           <Route path="/view_tours" element={<ViewTour />} />
 
           {/* Admin */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
+          <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} />
           <Route path="/admin/registration" element={<AdminRegister />} />
 
           {/* Personal */}

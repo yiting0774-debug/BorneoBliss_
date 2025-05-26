@@ -1,4 +1,5 @@
 {
+    "sys": "Admin",
     "welcome": "Welcome",
     "welcome_back": "Welcome Back !",
     "welcome2bb": "Welcome to Borneo Bliss",
@@ -46,6 +47,7 @@
     "security_info": "Security Information",
     "search": "Search",
     "filter": "Filter",
+    "total": "Total",
     "categories": "Categories",
     "discover_more": "Discover More",
     "learn_more": "Learn More",
@@ -85,13 +87,18 @@
         "ans": "Security Answer",
         "create": "Create Account"
     },
+    "admin": {
+        "email": "Email",
+        "manage": "Manage"
+    },
     "error": {
         "server": "Server error: ",
+        "try_again": "Please try again.",
         "not_found": "Whoops! It looks like you are lost!",
-        "location": "Geolocation failed",
+        "location": "Geolocation failed.",
         "business_register": "Business registration failed.",
         "password_not_match": "Password do not match.",
-        "email_format": "Invalid email format",
+        "email_format": "Invalid email format.",
         "password_format": "Password must be at least 8 characters."
     }
 }

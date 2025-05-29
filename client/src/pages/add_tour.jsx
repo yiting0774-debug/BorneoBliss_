@@ -22,7 +22,6 @@ const handleFileChange = (e) => {
     setFormData({ ...formData, image: file });
   }
 };
-
 const handleSubmit = async (e) => {
   e.preventDefault();
 
@@ -33,18 +32,17 @@ const handleSubmit = async (e) => {
     return;
   }
 
-  // Create FormData to send to the server
   const data = new FormData();
   data.append('name', name);
   data.append('description', description);
   data.append('price', price);
   data.append('place_type', place_type);
-  data.append('image', image); // Send the file
+  data.append('tour_image', image);  // <-- use image from state, NOT file
 
   try {
     const res = await axios.post("http://localhost:5174/add_tour", data, {
       headers: {
-        'Content-Type': 'multipart/form-data',  // Ensure the correct header is set
+        'Content-Type': 'multipart/form-data',
       },
     });
     setMessage(res.data.message);
@@ -106,7 +104,7 @@ const handleSubmit = async (e) => {
         <input
           id="image"
           type="file"
-          name="image"
+          name="tour_image"
           accept="image/*"
           onChange={handleFileChange}
           required

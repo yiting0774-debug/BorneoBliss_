@@ -9,7 +9,6 @@ const PaymentConfirmation = () => {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
-  // Fetch booking data on mount
   useEffect(() => {
     if (!booking_id) {
       setError('No booking ID found in URL.');
@@ -30,14 +29,12 @@ const PaymentConfirmation = () => {
       });
   }, [booking_id]);
 
-  // Handle file selection
   const handleFileChange = (e) => {
     if (e.target.files && e.target.files.length > 0) {
       setPaymentProof(e.target.files[0]);
     }
   };
 
-  // Handle form submit
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -47,7 +44,6 @@ const PaymentConfirmation = () => {
     }
 
     const formData = new FormData();
-    formData.append('booking_id', booking_id);
     formData.append('amount', amount);
     formData.append('payment_proof', paymentProof); // the file
 

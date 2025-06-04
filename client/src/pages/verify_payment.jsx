@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+// Create axios instance with your backend URL
 const api = axios.create({
   baseURL: "http://localhost:5174",
 });

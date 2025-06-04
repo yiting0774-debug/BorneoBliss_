@@ -5,6 +5,7 @@ const mysql = require('mysql2');
 const bcrypt = require('bcrypt');
 const multer = require('multer');
 const path = require('path');
+const fs = require('fs');
 const nodemailer = require("nodemailer");
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
@@ -44,8 +45,37 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
-const storage = multer.memoryStorage();
-const upload = multer({ storage }).single('image'); // 'image' is the name in FormData
+
+// Ensure 'uploads/' directory exists
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) {
+  fs.mkdirSync(uploadDir, { recursive: true });
+}
+// Multer storage setup
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, 'uploads/'),
+  filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
+});
+
+// Different upload handlers
+const uploadTourImage = multer({ storage }).single('tour_image');
+const uploadTourEdit = multer({ storage }).single('tour_image');
+const uploadPaymentProof = multer({ storage }).fields([
+  { name: 'payment_proof', maxCount: 1 }
+]);
+
+// const storage = multer.diskStorage({
+//   destination: function (req, file, cb) {
+//     cb(null, 'uploads/'); // Make sure this folder exists
+//   },
+//   filename: function (req, file, cb) {
+//     const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9);
+//     cb(null, uniqueName + path.extname(file.originalname));
+//   }
+// });
+//const upload = multer({storage});
+
+
 
 //Admin dashboard
 app.get('/admin/dashboard/:admin_id', (req, res) => {
@@ -445,79 +475,79 @@ app.post('/login', async (req, res) => {
   }
 });
 
-//Forgot password
-//Forgot password
-const otpStore = {};
-function generateOtp() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
-}
-// Send OTP email
-function sendOtpEmail(toEmail, otp) {
-  const mailOptions = {
-    from: "your.email@gmail.com",
-    to: toEmail,
-    subject: "Your OTP Code",
-    text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
-  };
-  return transporter.sendMail(mailOptions);
-}
-// Step 1: Send OTP 
-app.post("/forgot", (req, res) => {
-  const { username } = req.body;
-  const otp = generateOtp();
-  const expiry = Date.now() + 5 * 60 * 1000; 
+// //Forgot password
+// //Forgot password
+// const otpStore = {};
+// function generateOtp() {
+//   return Math.floor(100000 + Math.random() * 900000).toString();
+// }
+// // Send OTP email
+// function sendOtpEmail(toEmail, otp) {
+//   const mailOptions = {
+//     from: "your.email@gmail.com",
+//     to: toEmail,
+//     subject: "Your OTP Code",
+//     text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
+//   };
+//   return transporter.sendMail(mailOptions);
+// }
+// // Step 1: Send OTP 
+// app.post("/forgot", (req, res) => {
+//   const { username } = req.body;
+//   const otp = generateOtp();
+//   const expiry = Date.now() + 5 * 60 * 1000; 
 
-  otpStore[username] = { otp, expiry };
+//   otpStore[username] = { otp, expiry };
 
-  console.log(`OTP for ${username}: ${otp}`);
+//   console.log(`OTP for ${username}: ${otp}`);
 
-  res.json({ message: "OTP sent to your email." });
-});
+//   res.json({ message: "OTP sent to your email." });
+// });
 
-// Step 2: Verify OTP
-app.post("/verify-otp", (req, res) => {
-  const { username, otp } = req.body;
+// // Step 2: Verify OTP
+// app.post("/verify-otp", (req, res) => {
+//   const { username, otp } = req.body;
 
-  if (!otpStore[username]) {
-    return res.status(400).json({ message: "No OTP requested for this user." });
-  }
+//   if (!otpStore[username]) {
+//     return res.status(400).json({ message: "No OTP requested for this user." });
+//   }
 
-  if (Date.now() > otpStore[username].expiry) {
-    delete otpStore[username]; 
-    return res.status(400).json({ message: "OTP expired." });
-  }
+//   if (Date.now() > otpStore[username].expiry) {
+//     delete otpStore[username]; 
+//     return res.status(400).json({ message: "OTP expired." });
+//   }
 
-  if (otp !== otpStore[username].otp) {
-    return res.status(400).json({ message: "Invalid OTP." });
-  }
+//   if (otp !== otpStore[username].otp) {
+//     return res.status(400).json({ message: "Invalid OTP." });
+//   }
 
-  res.json({ message: "OTP verified." });
-});
+//   res.json({ message: "OTP verified." });
+// });
 
-// Step 3: Reset password (no OTP in DB)
-app.post("/reset-password", (req, res) => {
-  const { username, otp, newPassword } = req.body;
+// // Step 3: Reset password (no OTP in DB)
+// app.post("/reset-password", (req, res) => {
+//   const { username, otp, newPassword } = req.body;
 
-  // Check OTP again before allowing reset
-  if (!otpStore[username]) {
-    return res.status(400).json({ message: "No OTP requested for this user." });
-  }
+//   // Check OTP again before allowing reset
+//   if (!otpStore[username]) {
+//     return res.status(400).json({ message: "No OTP requested for this user." });
+//   }
 
-  if (Date.now() > otpStore[username].expiry) {
-    delete otpStore[username];
-    return res.status(400).json({ message: "OTP expired." });
-  }
+//   if (Date.now() > otpStore[username].expiry) {
+//     delete otpStore[username];
+//     return res.status(400).json({ message: "OTP expired." });
+//   }
 
-  if (otp !== otpStore[username].otp) {
-    return res.status(400).json({ message: "Invalid OTP." });
-  }
+//   if (otp !== otpStore[username].otp) {
+//     return res.status(400).json({ message: "Invalid OTP." });
+//   }
 
-  // OTP valid — clear from memory
-  delete otpStore[username];
-  console.log(`Password for ${username} changed to ${newPassword}`);
+//   // OTP valid — clear from memory
+//   delete otpStore[username];
+//   console.log(`Password for ${username} changed to ${newPassword}`);
 
-  res.json({ message: "Password reset successful." });
-});
+//   res.json({ message: "Password reset successful." });
+// });
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {
@@ -541,23 +571,21 @@ app.delete('/api/delete_tours', (req, res) => {
 });
 
 //Add tour
-app.post('/add_tour', upload, (req, res) => {
+app.post('/add_tour', uploadTourImage, (req, res) => {
   const { name, description, price, place_type } = req.body;
 
   if (!req.file) {
-    return res.json({ success: false, message: 'Image file is required.' });
+    return res.status(400).json({ success: false, message: 'Image file is required.' });
   }
 
-  const imageBuffer = req.file.buffer;
-
-  const imagePath = '/uploads/yourImage.jpg'; 
+  const imagePath = '/uploads/' + req.file.filename;
 
   const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
 
   db.query(sql, [name, description, price, imagePath, place_type], (err, result) => {
     if (err) {
       console.error('Database error:', err);
-      return res.json({ success: false, message: 'Database error' });
+      return res.status(500).json({ success: false, message: 'Database error' });
     }
 
     res.json({
@@ -568,7 +596,7 @@ app.post('/add_tour', upload, (req, res) => {
         description,
         price,
         place_type,
-        image_path: imagePath, // The path or URL to the uploaded image
+        image_path: imagePath,
       },
     });
   });
@@ -592,37 +620,27 @@ app.get('/edit_tour/:tour_id', (req, res) => {
 });
 
 // Update the tour
-app.post('/edit_tour/:tour_id', upload, async (req, res) => {
+app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id } = req.params;
     const { name, description, price } = req.body;
     const imageFile = req.file;
 
-    // Validate input fields
     if (!name || !description || !price) {
       return res.status(400).json({ success: false, message: 'All fields are required.' });
     }
 
     let query, params;
 
-    // If an image file is provided, update the tour with the new image
     if (imageFile) {
-      query = `
-        UPDATE tours 
-        SET name = ?, description = ?, price = ?, image = ? 
-        WHERE tour_id = ?
-      `;
-      params = [name, description, price, imageFile.buffer, tour_id];
+      const imagePath = '/uploads/' + imageFile.filename;
+      query = `UPDATE tours SET name = ?, description = ?, price = ?, image_path = ? WHERE tour_id = ?`;
+      params = [name, description, price, imagePath, tour_id];
     } else {
-      query = `
-        UPDATE tours 
-        SET name = ?, description = ?, price = ? 
-        WHERE tour_id = ?
-      `;
+      query = `UPDATE tours SET name = ?, description = ?, price = ? WHERE tour_id = ?`;
       params = [name, description, price, tour_id];
     }
 
-    // Execute the update query
     const [result] = await db.promise().query(query, params);
 
     if (result.affectedRows > 0) {
@@ -914,8 +932,7 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
     return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `
-    SELECT b.*, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ? `;
+  const query = `SELECT b.*, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
@@ -927,30 +944,63 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    console.log('Booking data:', result[0]);
-
     res.json({ success: true, booking: result[0] });
   });
 });
-app.post('/payment_confirmation/:booking_id', upload, (req, res) => {
+// Submit payment
+app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => {
   const { booking_id } = req.params;
-  const { amount } = req.body;
-  
-  if (!req.file) {
+  const amount = parseFloat(req.body.amount);
+  const file = req.files?.payment_proof?.[0];
+
+  if (!file) {
     return res.status(400).json({ success: false, message: 'No payment proof uploaded' });
   }
 
-  console.log('Booking ID:', booking_id);
-  console.log('Amount:', amount);
-  console.log('Uploaded file:', req.file); // contains info like filename, buffer (if memoryStorage), mimetype etc.
+  // Step 1: Find user_id from the booking
+  db.query('SELECT user_id FROM bookings WHERE booking_id = ?', [booking_id], (err, results) => {
+    if (err || results.length === 0) {
+      return res.status(400).json({ success: false, message: 'Invalid booking ID' });
+    }
 
-  // TODO: Save file or process as needed
+    const user_id = results[0].user_id;
+    const paymentProofPath = '/uploads/' + file.filename;
+    const status = 'pending';
+    const transaction_date = new Date();
+    const payment_date = new Date();
+    const admin_id = 1; // static or fetched dynamically if needed
 
-  res.json({ success: true });
+    // Step 2: Insert payment record into database including admin_id
+    const sql = `
+      INSERT INTO payments 
+        (user_id, booking_id, amount, status, transaction_date, payment_date, payment_proof, admin_id) 
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    `;
+
+    const values = [
+      user_id,
+      booking_id,
+      amount,
+      status,
+      transaction_date,
+      payment_date,
+      paymentProofPath,
+      admin_id
+    ];
+
+    db.query(sql, values, (err, result) => {
+      if (err) {
+        console.error('Database error:', err);
+        return res.status(500).json({ success: false, message: 'Database error' });
+      }
+
+      res.json({ success: true, message: 'Payment uploaded successfully.' });
+    });
+  });
 });
 
 //Verify Payment
-// GET route
+// GET route to fetch payments
 app.get("/verify_payment", (req, res) => {
   const query = `
     SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
@@ -961,12 +1011,15 @@ app.get("/verify_payment", (req, res) => {
     JOIN tours t ON b.tour_id = t.tour_id
   `;
   db.query(query, (err, results) => {
-    if (err) return res.status(500).json({ message: "Failed to fetch payments" });
+    if (err) {
+      console.error("DB query error:", err);
+      return res.status(500).json({ message: "Failed to fetch payments" });
+    }
     res.json(results);
   });
 });
 
-// POST route
+// POST route to update payment status
 app.post("/verify_payment", (req, res) => {
   const { payment_id, status } = req.body;
   const allowedStatuses = ["paid", "pending", "failed"];
@@ -977,7 +1030,10 @@ app.post("/verify_payment", (req, res) => {
 
   const sql = "UPDATE payments SET status = ? WHERE payment_id = ?";
   db.query(sql, [status, payment_id], (err, result) => {
-    if (err) return res.status(500).json({ message: "Failed to update status." });
+    if (err) {
+      console.error("DB update error:", err);
+      return res.status(500).json({ message: "Failed to update status." });
+    }
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: "Payment not found." });
     }

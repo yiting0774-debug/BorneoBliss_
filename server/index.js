@@ -99,8 +99,8 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
       bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
       paymentCount: 'SELECT COUNT(*) AS count FROM payments',
       feedbackCount: 'SELECT COUNT(*) AS count FROM feedback',
-      userCount: 'SELECT COUNT(*) AS count FROM users',
-      businessCount: 'SELECT COUNT(*) AS count FROM businesses'
+      userCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 1',
+      businessCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 2'
     };
 
     const keys = Object.keys(countQueries);

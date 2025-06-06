@@ -98,7 +98,7 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
       tourCount: 'SELECT COUNT(*) AS count FROM tours',
       bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
       paymentCount: 'SELECT COUNT(*) AS count FROM payments',
-      feedbackCount: 'SELECT COUNT(*) AS count FROM feedback',
+      feedbackCount: 'SELECT COUNT(*) AS count FROM feedbacks',
       userCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 1',
       businessCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 2'
     };

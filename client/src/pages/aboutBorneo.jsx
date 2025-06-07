@@ -37,8 +37,7 @@ export default function AboutBorneoPage() {
             <div className="md:w-2/3">
                 <h2 className="font-bold text-lg">Geography</h2>
                 <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam...
-                </p>
+                    Borneo is the third-largest island in the world and lies at the heart of maritime Southeast Asia. Surrounded by the South China Sea, Sulu Sea, Celebes Sea, and Java Sea, the island spans about 830 miles (1,336 km) in length and 600 miles (960 km) in width. It straddles the Equator and is largely mountainous, with lowland rainforests and swampy coastal areas. Mount Kinabalu in Sabah is the island’s highest point, standing at 13,455 feet (4,101 meters).                </p>
             </div>
             <div className="w-[160px] h-[120px] bg-[#d9d9d9] rounded-lg"></div>
             </div>
@@ -47,8 +46,7 @@ export default function AboutBorneoPage() {
             <div>
             <h2 className="font-bold text-lg">Region and Weather</h2>
             <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua...
-            </p>
+                Borneo’s climate is equatorial—hot, humid, and rainy throughout the year. It experiences a tropical rainforest climate with little seasonal temperature variation. The island receives heavy rainfall, especially during the monsoon season, which supports its dense rainforests and rich biodiversity. The region is known for its lush ecosystems and frequent afternoon thunderstorms.            </p>
             </div>
 
             {/* Origins and Industry */}
@@ -57,12 +55,12 @@ export default function AboutBorneoPage() {
             <div className="md:w-2/3">
                 <h2 className="font-bold text-lg">Origins and Industry</h2>
                 <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua...
+                Borneo has a long history of indigenous cultures, early trade with Chinese and Indian merchants, and later European colonial influence. Today, its economy is driven by natural resources such as timber, oil, gas, coal, and palm oil plantations. Ecotourism is also a growing sector, fueled by the island’s unique wildlife and ancient rainforests.
                 </p>
 
                 <h2 className="font-bold text-lg mt-4">Citizens and Lifestyle</h2>
                 <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris...
+                The people of Borneo are ethnically diverse, comprising indigenous Dayak communities, Malays, Chinese, and other groups. Life in rural areas is often centered around traditional customs and community-based living, while urban centers such as Kuching, Kota Kinabalu, and Balikpapan reflect modern lifestyles. Local culture is rich in crafts, dance, and festivals that celebrate nature and heritage.
                 </p>
             </div>
             </div>
@@ -72,12 +70,12 @@ export default function AboutBorneoPage() {
             <div className="md:w-2/3">
                 <h2 className="font-bold text-lg">Established religion</h2>
                 <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua...
+                Islam is the dominant religion in the Indonesian and Malaysian parts of Borneo, while Brunei is a strictly Islamic sultanate. However, the island is also home to Christians, Buddhists, and followers of indigenous animist beliefs, especially among the Dayak people in the interior regions.
                 </p>
 
                 <h2 className="font-bold text-lg mt-4">Mother tongue</h2>
                 <p>
-                Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris...
+                Borneo’s linguistic landscape is diverse. Malay is the official language in Malaysia and Brunei, while Indonesian is used in Kalimantan. Indigenous languages such as Iban, Kadazan-Dusun, and various Dayak dialects are still widely spoken, preserving the island’s rich cultural heritage.
                 </p>
             </div>
             <div className="w-[160px] h-[140px] bg-[#d9d9d9] rounded-lg"></div>

@@ -83,7 +83,7 @@ export default function AboutBorneoPage() {
         </div>
         </div>
 
-        <SubscribeNewsletter />
+  <script type="text/javascript" id="hs-script-loader" async defer src="//js-na2.hs-scripts.com/243043375.js"></script>
 
         <Footer />
     </div>

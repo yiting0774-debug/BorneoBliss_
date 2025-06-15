@@ -54,6 +54,7 @@ const BookConfirmation = () => {
         check_in_date,
         check_out_date,
         bulk_order,
+        totalCost,
       },
     });
   };
@@ -67,9 +68,9 @@ const BookConfirmation = () => {
       <p><strong>Check-In Date:</strong> {formatDate(check_in_date)}</p>
       <p><strong>Check-Out Date:</strong> {formatDate(check_out_date)}</p>
 
-      {bulk_order > 0 && <p>Bulk Order Quantity: {bulk_order}</p>}
+      {bulk_order > 0 && <span>{bulk_order}</span>}
 
-      <h3>Total Cost: ${totalCost.toFixed(2)}</h3>
+      <h3>Total Cost: RM{totalCost.toFixed(2)}</h3>
 
       <p>
         Payment Instructions: Please make the payment to the bank account provided and upload the payment proof once done.

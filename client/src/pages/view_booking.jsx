@@ -6,19 +6,21 @@ const ViewBookings = () => {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Fetch bookings on component mount
+  // Fetch booking data
   useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const response = await axios.get("http://localhost:5174/view_bookings");
-        setBookings(response.data);
-        setError("");
-      } catch (err) {
-        setError("Failed to load bookings.");
-      }
-    };
     fetchBookings();
   }, []);
+
+  const fetchBookings = async () => {
+    try {
+      const response = await axios.get("http://localhost:5174/view_booking");
+
+      setBookings(response.data);
+      setError('');
+    } catch (err) {
+      setError("Failed to load bookings.");
+    }
+  };
 
   // Update booking status
   const handleStatusChange = async (booking_id, new_status) => {
@@ -28,19 +30,16 @@ const ViewBookings = () => {
         new_status,
       });
       setMessage(response.data.message);
-      setError("");
-      
-      // Refresh bookings after update
-      const refreshed = await axios.get("http://localhost:5174/view_bookings");
-      setBookings(refreshed.data);
+      setError('');
+      fetchBookings();
     } catch (err) {
-      setMessage("");
+      setMessage('');
       setError("Failed to update booking status.");
     }
   };
 
   return (
-    <div>
+    <div style={{ padding: "20px" }}>
       <h2>View & Manage Bookings</h2>
 
       {error && <p style={{ color: "red" }}>{error}</p>}
@@ -63,17 +62,17 @@ const ViewBookings = () => {
               <td>{row.booking_id}</td>
               <td>{row.user_name}</td>
               <td>{row.tour_name}</td>
-              <td>{row.booking_date}</td>
+              <td>{new Date(row.booking_date).toLocaleString()}</td>
               <td>{row.status.charAt(0).toUpperCase() + row.status.slice(1)}</td>
               <td>
                 <select
-                  value={row.status}
-                  onChange={(e) => handleStatusChange(row.booking_id, e.target.value)}
+                    value={row.status}
+                    onChange={(e) => handleStatusChange(row.booking_id, e.target.value)}
                 >
-                  <option value="pending">Pending</option>
-                  <option value="confirmed">Confirmed</option>
-                  <option value="completed">Completed</option>
-                  <option value="cancelled">Cancelled</option>
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
                 </select>
               </td>
             </tr>

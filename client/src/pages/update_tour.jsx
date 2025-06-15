@@ -20,7 +20,7 @@ const UpdateTour = () => {
     // Fetch tour data from backend
     const fetchTour = async () => {
       try {
-        const res = await axios.get(`http://localhost:5174/api/book_comfirmation/${id}`);
+        const res = await axios.get(`http://localhost:5174/book_confirmation/${id}`);
         const tour = res.data;
         setFormData({
           tour_id: tour.tour_id,
@@ -49,7 +49,7 @@ const UpdateTour = () => {
     e.preventDefault();
 
     try {
-      const res = await axios.post("http://localhost:3001/api/update_tour", formData);
+      const res = await axios.post("http://localhost:5174/update_tour", formData);
       setMessage("Tour updated successfully!");
       setTimeout(() => navigate("/manage_tour"), 2000); // Redirect after success
     } catch (err) {

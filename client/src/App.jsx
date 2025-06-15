@@ -38,12 +38,20 @@ import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
 import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
+import CreateCheckoutSession from './pages/create-checkout-session.jsx';
+import PaymentMethod from './pages/payment_method.jsx';
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
+import Success from "./pages/success";
+import Cancel from "./pages/cancel";
+
+
+{/*Paypal*/}
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 export default function App() {
   return (
-    <>
+    <PayPalScriptProvider options={{ clientId: "test" }}>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -75,20 +83,27 @@ export default function App() {
           <Route path="/business/registration" element={<BusinessRegister />} />
           <Route path="/business/management" element={<BusinessManagement />} />
 
+          {/* Booking & Payment */}
           <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
           <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
+          <Route path="/create-checkout-session" element={<CreateCheckoutSession />} />
+          <Route path="/payment_method/:methodId" element={<PaymentMethod />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 
-          <Route path="*" element={<PageNotFound />} />
+          <Route path="/success" element={<Success />} />
+          <Route path="/cancel" element={<Cancel />} />
+
+          {/* Other */}
           <Route path="/map" element={<Map />} />
           <Route path="/forgot" element={<ForgotPassword />} />
 
+          {/* 404 fallback */}
           <Route path="*" element={<PageNotFound />} />
         </Routes>
       </BrowserRouter>
-    </>
+    </PayPalScriptProvider>
   );
 }

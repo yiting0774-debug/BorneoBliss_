@@ -1150,6 +1150,22 @@ app.get("/view_tours", (req, res) => {
   });
 });
 
+// Tour details by ID
+app.get("/tour/:id", (req, res) => {
+  const tourId = req.params.id;
+
+  const query = "SELECT * FROM tours WHERE tour_id = ?";
+  db.query(query, [tourId], (err, results) => {
+    if (err) {
+      console.error("Error fetching tour details:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Tour not found" });
+    }
+    res.json(results[0]);
+  });
+});
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);

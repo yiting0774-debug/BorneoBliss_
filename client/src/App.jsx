@@ -8,7 +8,7 @@ import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPackagesPage from "./pages/DealsPackages";
 import ExperiencePage from "./pages/experience";
 import TravelIdeasPage from "./pages/ideas";
-import PackageDetails from "./pages/packageDetails";
+import TourDetailsPage from "./pages/TourDetails";
 import EventsPage from "./pages/events";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
@@ -61,9 +61,9 @@ export default function App() {
           <Route path="/deals-packages" element={<DealsPackagesPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
           <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-          <Route path="/details" element={<PackageDetails />} />
+          <Route path="/tour/:id" element={<TourDetailsPage />} />
           <Route path="/events" element={<EventsPage />} />
-          <Route path="/user_management" element={<ManageUser />} />
+          <Route path="/user/management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
           <Route path="/book_tour/:id" element={<BookTour />} />
@@ -87,11 +87,11 @@ export default function App() {
           <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
           <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
-          <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/create-checkout-session" element={<CreateCheckoutSession />} />
           <Route path="/payment_method/:methodId" element={<PaymentMethod />} />
-          <Route path="/verify_payment" element={<VerifyPayment />} />
-          <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/feedback/management" element={<ManageFeedback />} />
+          <Route path="/verify/payment" element={<VerifyPayment />} />
+          <Route path="/view/booking" element={<ViewBookings />} />
 
           <Route path="/success" element={<Success />} />
           <Route path="/cancel" element={<Cancel />} />

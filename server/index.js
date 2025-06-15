@@ -53,6 +53,9 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
+app.get('/', (req, res) => {
+  res.send(`🌴 Welcome to the Borneo Bliss API<br/>Server is up and running smoothly, ready to handle requests.`);
+});
 
 // Ensure 'uploads/' directory exists
 const uploadDir = path.join(__dirname, 'uploads');

@@ -44,71 +44,90 @@ function PaymentConfirmation() {
 
 
   return (
-    <div className="max-w-md m-auto p-6 rounded-md shadow-md bg-gray-50 mt-10">
-      <h2 className="text-2xl font-semibold mb-4">Payment Confirmation</h2>
+    <div className="flex items-center justify-center min-h-screen bg-blue-50">
+      <div className="w-full max-w-md p-6 rounded-2xl shadow-2xl bg-blue-100 transform hover:shadow-3xl transition transform ease-in-out duration-500">
+        <h2 className="text-3xl font-semibold mb-6 text-blue-900">Payment Confirmation</h2>
 
-      {loading && <p>Loading...</p>}
+        {loading && <p className="text-blue-500 font-semibold">Processing...</p>}
 
-      {error && <p className="text-red-500 mb-4">{error}</p>}
+        {error && <p className="text-red-500 font-semibold mb-4">{error}</p>}
 
-      {!loading && !error && (
-        <div>
-          {/* Booking info */}
-          <div className="mb-4">
-            <label className="block font-semibold">Booking ID</label>
-            <input disabled className="w-full p-2 rounded border border-gray-300 bg-gray-100" value={booking_id} />
+        {!loading && !error && (
+          <div>
+            {/* Booking info */}
+            <div className="mb-5 p-4 rounded-md bg-blue-50 border border-blue-300">
+              <label className="block font-semibold text-blue-900">Booking ID</label>
+              <input disabled className="w-full p-2 rounded-md border border-blue-300 bg-blue-50" value={booking_id} />
+
+              <label className="block font-semibold text-blue-900 mt-4">Total Amount</label>
+              <input disabled className="w-full p-2 rounded-md border border-blue-300 bg-blue-50" value={`RM${parseFloat(totalCost).toFixed(2)}`} />
+            </div>
+
+            {/* Select Payment Method */}
+            <h4 className="font-semibold text-blue-900 mb-4">Select Payment Method</h4>
+            <div className="flex space-x-4 mb-6">
+              {/* PayPal */}
+              <div
+                onClick={() => setPaymentMethod('paypal')}
+                className={`flex-1 p-4 rounded-md shadow-md transform hover:shadow-2xl hover:scale-105 transition transform ease-in-out cursor-pointer text-center ${
+                    paymentMethod === 'paypal' ? 'bg-blue-500 text-gray-50' : 'bg-blue-50 text-blue-900'
+                }`}
+              >
+              {/* icon can be a local PNG/SVG placed in your public/images folder*/}
+                <img src="/images/paypal.png" alt="PayPal Logo" className="mb-3 w-20 m-auto" />
+                <p className="text-lg font-semibold">PayPal</p>
+              </div>
+
+              {/* Credit Card or FPX */}
+              <div
+                onClick={() => setPaymentMethod('stripe')}
+                className={`flex-1 p-4 rounded-md shadow-md transform hover:shadow-2xl hover:scale-105 transition transform ease-in-out cursor-pointer ${
+                  paymentMethod === 'stripe' ? 'bg-blue-500 text-gray-50' : 'bg-blue-50 text-blue-900'
+                }`}
+              >
+                {/* icon can be a local PNG/SVG placed in your public/images folder*/}
+                <img src="/images/stripe.png" alt="Card or FPX Logo" className="mb-3 w-20 m-auto" />
+                <p className="text-lg font-semibold">Card or FPX</p>
+              </div>
+            </div>
+
+            {/* PayPal or Stripe button */}
+            {paymentMethod === 'paypal' && (
+              <div className="bg-blue-50 p-4 rounded-md shadow-inner">
+                <PayPalButtons
+                    style={{ layout: "horizontal" }}
+                    createOrder={(data, actions) => {
+                        return actions.order.create({ 
+                            purchase_units: [{ amount: { value: parseFloat(totalCost).toFixed(2) } }] 
+                        });
+                    }}
+                    onApprove={(data, actions) => {
+                        return actions.order.capture().then((details) => {
+                            console.log("Transaction completed by " + details.payer.name.given_name);
+                            navigate('/payment_proceed', { state: { booking_id, totalCost } });
+                        });
+                    }}
+                    onError={(err) => {
+                        console.error(err);
+                        setError("An error occurred during payments.");
+                    }}
+                />
+              </div>
+            )}
+
+            {paymentMethod === 'stripe' && (
+              <button
+                disabled={loading}
+                onClick={handleStripe}
+                className="w-full p-2 rounded-md bg-blue-500 text-gray-50 font-semibold transform hover:bg-blue-600 hover:shadow-2xl hover:scale-105 transition transform ease-in-out">
+                Pay with Card or FPX
+              </button>
+            )}
+
           </div>
+        )}
 
-          <div className="mb-4">
-            <label className="block font-semibold">Total Amount</label>
-            <input disabled className="w-full p-2 rounded border border-gray-300 bg-gray-100" value={`RM${parseFloat(totalCost).toFixed(2)}`} />
-          </div>
-
-          {/* Select Payment Method */}
-          <h4 className="font-semibold">Select Payment Method</h4>
-          <select
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value)}
-            className="w-full p-2 rounded border border-gray-300 mb-4">
-            <option value="">Select</option>
-            <option value="paypal">PayPal</option>
-            <option value="stripe">Card or FPX</option>
-          </select>
-
-          {/* PayPal or Stripe button */}
-          {paymentMethod === 'paypal' && (
-            <PayPalButtons
-              style={{ layout: "horizontal" }}
-              createOrder={(data, actions) => {
-                return actions.order.create({ 
-                    purchase_units: [{ amount: { value: parseFloat(totalCost).toFixed(2) } }] 
-                });
-              }}
-              onApprove={(data, actions) => {
-                return actions.order.capture().then((details) => {
-                    console.log("Transaction completed by " + details.payer.name.given_name);
-                    navigate('/payment_proceed', { state: { booking_id, totalCost } });
-                });
-              }}
-              onError={(err) => {
-                console.error(err);
-                setError("An error occurred during payments.");
-              }}
-            />
-          )}
-
-          {paymentMethod === 'stripe' && (
-            <button
-              disabled={loading}
-              onClick={handleStripe}
-              className="w-full p-2 rounded-md bg-blue-500 text-gray-50 font-semibold hover:bg-blue-600">
-              Pay with Card or FPX
-            </button>
-          )}
-
-        </div>
-      )}
-
+      </div>
     </div>
   );
 }

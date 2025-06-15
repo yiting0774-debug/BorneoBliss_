@@ -55,12 +55,11 @@ const EditTour = () => {
     }
 
     try {
-      const response = await axios.post(`http://localhost:5174/edit_tour`, formData, {
+      const response = await axios.post(`http://localhost:5174/edit_tour/${id}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       setMessage(response.data.message || 'Tour updated!');
     } catch (error) {
-      console.error('Submit error:', error);
       setMessage('Error updating tour.');
     }
   };

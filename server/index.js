@@ -7,6 +7,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const nodemailer = require("nodemailer");
+const cookieParser = require("cookie-parser");
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
 
@@ -27,13 +28,14 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type'],  
 };
+app.use(cors({ origin:'http://localhost:5173', credentials: true }));
 
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
+app.use(cookieParser()); // for accessing cookies
 
 // Connect to the database
 const db = mysql.createConnection({
@@ -511,79 +513,98 @@ app.post('/login', async (req, res) => {
   }
 });
 
-// //Forgot password
-// //Forgot password
-// const otpStore = {};
-// function generateOtp() {
-//   return Math.floor(100000 + Math.random() * 900000).toString();
-// }
-// // Send OTP email
-// function sendOtpEmail(toEmail, otp) {
-//   const mailOptions = {
-//     from: "your.email@gmail.com",
-//     to: toEmail,
-//     subject: "Your OTP Code",
-//     text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
-//   };
-//   return transporter.sendMail(mailOptions);
-// }
-// // Step 1: Send OTP 
-// app.post("/forgot", (req, res) => {
-//   const { username } = req.body;
-//   const otp = generateOtp();
-//   const expiry = Date.now() + 5 * 60 * 1000; 
+//Forgot password
+const otpCache = {};
 
-//   otpStore[username] = { otp, expiry };
+function generateOtp() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
 
-//   console.log(`OTP for ${username}: ${otp}`);
+function sendOtpEmail(email, otp) {
+  const transporter = nodemailer.createTransport({ 
+    service: "Gmail",
+    auth: {
+      user: "your.email@example.com",
+      pass: "yourgeneratedapppassword",
+    },
+    tls: { rejectUnauthorized: false },
+  });
 
-//   res.json({ message: "OTP sent to your email." });
-// });
+  const mailOptions = {
+    from: "your.email@example.com",
+    to: email,
+    subject: "Your OTP Code",
+    text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
+  };
+  
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.error("Error sending OTP.", error);
+    } else {
+      console.log("OTP sent.", info.response);
+    }
+  });
+}
+app.post('/reqOTP', (req, res) => {
+  const email = req.body.email.trim();
 
-// // Step 2: Verify OTP
-// app.post("/verify-otp", (req, res) => {
-//   const { username, otp } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: "Email is required." });
+  }
 
-//   if (!otpStore[username]) {
-//     return res.status(400).json({ message: "No OTP requested for this user." });
-//   }
+  // Check if the email exists in the database first
+  db.query("SELECT * FROM users WHERE email = ?", [email], (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Database Error." });
+    }
 
-//   if (Date.now() > otpStore[username].expiry) {
-//     delete otpStore[username]; 
-//     return res.status(400).json({ message: "OTP expired." });
-//   }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
 
-//   if (otp !== otpStore[username].otp) {
-//     return res.status(400).json({ message: "Invalid OTP." });
-//   }
+    // User exists — proceed with generating and sending OTP
+    const otp = generateOtp();
 
-//   res.json({ message: "OTP verified." });
-// });
+    otpCache[email] = otp;
 
-// // Step 3: Reset password (no OTP in DB)
-// app.post("/reset-password", (req, res) => {
-//   const { username, otp, newPassword } = req.body;
+    sendOtpEmail(email, otp);
+  
+    res.cookie('otpCache', JSON.stringify(otpCache), { maxAge: 5 * 60 * 1000, httpOnly: true });
+  
+    res.status(200).json({ message: 'OTP sent successfully' });
+  });
+});
 
-//   // Check OTP again before allowing reset
-//   if (!otpStore[username]) {
-//     return res.status(400).json({ message: "No OTP requested for this user." });
-//   }
+// Verify OTP
+app.post('/verifyOTP', (req, res) => {
+  const { email, otp } = req.body;
 
-//   if (Date.now() > otpStore[username].expiry) {
-//     delete otpStore[username];
-//     return res.status(400).json({ message: "OTP expired." });
-//   }
+  if (!email) {
+    return res.status(400).json({ message: "Email is required." });
+  }
 
-//   if (otp !== otpStore[username].otp) {
-//     return res.status(400).json({ message: "Invalid OTP." });
-//   }
+  if (otpCache[email] && otpCache[email] === otp.trim()) {
+    delete otpCache[email];
+    res.status(200).json({ message: "OTP verified successfully." });
+  } else {
+    res.status(400).json({ message: "Invalid OTP." });
+  }
+});
 
-//   // OTP valid — clear from memory
-//   delete otpStore[username];
-//   console.log(`Password for ${username} changed to ${newPassword}`);
+// Reset password (just for demonstration)
+app.post('/resetPassword', (req, res) => {
+  const { email, newPassword } = req.body;
 
-//   res.json({ message: "Password reset successful." });
-// });
+  if (!email || !newPassword) {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
+  // Here you would normally update password in your db
+  console.log(`Reset password for ${email} to ${newPassword}.`);
+
+  res.status(200).json({ message: "Password reset successfully!" });
+});
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {
@@ -656,7 +677,7 @@ app.get('/edit_tour/:tour_id', (req, res) => {
 });
 
 // Update the tour
-app.post('/edit_tour', uploadTourEdit, async (req, res) => {
+app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id } = req.params;
     const { name, description, price } = req.body;
@@ -822,15 +843,22 @@ app.get('/place-types', (req, res) => {
 app.get('/book_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
+  // Validate booking_id is a number
   if (isNaN(booking_id)) {
     return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `SELECT b.*, t.name AS tour_name, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
+  // Query to fetch booking with related tour details
+  const query = `
+    SELECT b.ticket_count, b.check_in_date, b.check_out_date, t.name AS tour_name, t.price AS tour_price
+    FROM bookings b
+    JOIN tours t ON b.tour_id = t.tour_id
+    WHERE b.booking_id = ?
+  `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
-      console.error('Error fetching booking with tour:', err);
+      console.error('Error fetching booking with tour!', err);
       return res.json({ message: 'Failed to fetch data' });
     }
 
@@ -838,9 +866,21 @@ app.get('/book_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    res.json({ success: true, booking: result[0] });
+    // Extract booking details
+    const booking = result[0];
+    res.json({ 
+      success: true, 
+      booking: {
+        tour_name: booking.tour_name,
+        ticket_count: booking.ticket_count,
+        check_in_date: booking.check_in_date,
+        check_out_date: booking.check_out_date,
+        total_cost: booking.ticket_count * booking.tour_price
+      }
+    });
   });
 });
+
 
 // Feedback form - Get user info
 app.get('/feedback_form/:id', (req, res) => {
@@ -977,8 +1017,7 @@ app.post('/feedback_form', (req, res) => {
     return res.json({ success: false, message: 'Invalid request' });
   }
 });
-
-//Payment Confirmation
+// Payment Confirmation
 app.get('/payment_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
@@ -986,7 +1025,12 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
     return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `SELECT b.*, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
+  const query = `
+    SELECT b.*, t.name AS tour_name, t.price AS tour_price 
+    FROM bookings b 
+    JOIN tours t ON b.tour_id = t.tour_id 
+    WHERE b.booking_id = ?
+  `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
@@ -998,9 +1042,22 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    res.json({ success: true, booking: result[0] });
+    // Retrieve the booking from the result array
+    const booking = result[0 ];
+
+    res.json({ 
+      success: true, 
+      booking: {
+        tour_name: booking.tour_name,
+        ticket_count: booking.ticket_count,
+        check_in_date: booking.check_in_date,
+        check_out_date: booking.check_out_date,
+        total_cost: booking.ticket_count * booking.tour_price
+      }
+    });
   });
 });
+
 // Submit payment
 app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => {
   const { booking_id } = req.params;
@@ -1038,7 +1095,6 @@ app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => 
       status,
       transaction_date,
       payment_date,
-      paymentProofPath,
       admin_id
     ];
 

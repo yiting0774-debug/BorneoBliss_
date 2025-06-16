@@ -7,8 +7,17 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const nodemailer = require("nodemailer");
+const cookieParser = require("cookie-parser");
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
+
+//Stripe
+const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
+
+const storeItems = new Map([[
+  1,{priceInCents: 10000, name:'A'}
+  [2,{priceInCents:20000,name:'B'}],
+]])
 
 const app = express();
 const port = process.env.PORT || 5174; 
@@ -19,13 +28,14 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type'],  
 };
+app.use(cors({ origin:'http://localhost:5173', credentials: true }));
 
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
-
+app.use(cookieParser()); // for accessing cookies
 
 // Connect to the database
 const db = mysql.createConnection({
@@ -45,6 +55,9 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
+app.get('/', (req, res) => {
+  res.send(`🌴 Welcome to the Borneo Bliss API<br/>Server is up and running smoothly, ready to handle requests.`);
+});
 
 // Ensure 'uploads/' directory exists
 const uploadDir = path.join(__dirname, 'uploads');
@@ -64,18 +77,46 @@ const uploadPaymentProof = multer({ storage }).fields([
   { name: 'payment_proof', maxCount: 1 }
 ]);
 
-// const storage = multer.diskStorage({
-//   destination: function (req, file, cb) {
-//     cb(null, 'uploads/'); // Make sure this folder exists
-//   },
-//   filename: function (req, file, cb) {
-//     const uniqueName = Date.now() + '-' + Math.round(Math.random() * 1e9);
-//     cb(null, uniqueName + path.extname(file.originalname));
-//   }
-// });
-//const upload = multer({storage});
+//////////////Payment
+app.post('/create-checkout-session', async (req, res) => {
+    try {
+        const { tour_name, amount } = req.body;
 
+        // amount in cents
+        const amountInCents = Math.round(amount * 100);
 
+        // create checkout
+        const checkoutSession = await stripe.checkout.sessions.create({ 
+            payment_method_types: ['card', 'fpx'], // enable both
+            line_items: [
+                {
+                    price_data: {
+                        currency: 'MYR',
+                        product_data: { name: tour_name },
+                        unit_amount: amountInCents,
+                    },
+                    quantity: 1,
+                },
+            ],
+            mode: 'payment',
+            success_url: 'http://localhost:5174/success',
+            cancel_url: 'http://localhost:5174/cancel',
+        });
+
+        res.json({ url: checkoutSession.url });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ error: err.message });
+    }
+});
+app.get('/success', (req, res) => {
+  res.send("Payment successful!");
+});
+
+// Or for cancel
+app.get('/cancel', (req, res) => {
+  res.send("Payment was canceled.");
+});
 
 //Admin dashboard
 app.get('/admin/dashboard/:admin_id', (req, res) => {
@@ -98,9 +139,9 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
       tourCount: 'SELECT COUNT(*) AS count FROM tours',
       bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
       paymentCount: 'SELECT COUNT(*) AS count FROM payments',
-      feedbackCount: 'SELECT COUNT(*) AS count FROM feedback',
-      userCount: 'SELECT COUNT(*) AS count FROM users',
-      businessCount: 'SELECT COUNT(*) AS count FROM businesses'
+      feedbackCount: 'SELECT COUNT(*) AS count FROM feedbacks',
+      userCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 1',
+      businessCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 2'
     };
 
     const keys = Object.keys(countQueries);
@@ -153,7 +194,7 @@ app.post('/admin/dashboard/:admin_id', (req, res) => {
 
 
 // GET users
-app.get('/personal/user_management', (req, res) => {
+app.get('/user_management', (req, res) => {
   const query = `SELECT user_id, name, phone, email, country, admin_id FROM users WHERE account_type = '1'`;
   db.query(query, (err, results) => {
     if (err) {
@@ -165,7 +206,7 @@ app.get('/personal/user_management', (req, res) => {
 });
 
 // POST update user
-app.post('/personal/user_management', (req, res) => {
+app.post('/user_management', (req, res) => {
   const { user_id, name, phone, email, country, admin_id } = req.body;  // match admin
 
   if (!user_id || !name || !email) {
@@ -475,79 +516,98 @@ app.post('/login', async (req, res) => {
   }
 });
 
-// //Forgot password
-// //Forgot password
-// const otpStore = {};
-// function generateOtp() {
-//   return Math.floor(100000 + Math.random() * 900000).toString();
-// }
-// // Send OTP email
-// function sendOtpEmail(toEmail, otp) {
-//   const mailOptions = {
-//     from: "your.email@gmail.com",
-//     to: toEmail,
-//     subject: "Your OTP Code",
-//     text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
-//   };
-//   return transporter.sendMail(mailOptions);
-// }
-// // Step 1: Send OTP 
-// app.post("/forgot", (req, res) => {
-//   const { username } = req.body;
-//   const otp = generateOtp();
-//   const expiry = Date.now() + 5 * 60 * 1000; 
+//Forgot password
+const otpCache = {};
 
-//   otpStore[username] = { otp, expiry };
+function generateOtp() {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
 
-//   console.log(`OTP for ${username}: ${otp}`);
+function sendOtpEmail(email, otp) {
+  const transporter = nodemailer.createTransport({ 
+    service: "Gmail",
+    auth: {
+      user: "your.email@example.com",
+      pass: "yourgeneratedapppassword",
+    },
+    tls: { rejectUnauthorized: false },
+  });
 
-//   res.json({ message: "OTP sent to your email." });
-// });
+  const mailOptions = {
+    from: "your.email@example.com",
+    to: email,
+    subject: "Your OTP Code",
+    text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
+  };
+  
+  transporter.sendMail(mailOptions, (error, info) => {
+    if (error) {
+      console.error("Error sending OTP.", error);
+    } else {
+      console.log("OTP sent.", info.response);
+    }
+  });
+}
+app.post('/reqOTP', (req, res) => {
+  const email = req.body.email.trim();
 
-// // Step 2: Verify OTP
-// app.post("/verify-otp", (req, res) => {
-//   const { username, otp } = req.body;
+  if (!email) {
+    return res.status(400).json({ message: "Email is required." });
+  }
 
-//   if (!otpStore[username]) {
-//     return res.status(400).json({ message: "No OTP requested for this user." });
-//   }
+  // Check if the email exists in the database first
+  db.query("SELECT * FROM users WHERE email = ?", [email], (err, results) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Database Error." });
+    }
 
-//   if (Date.now() > otpStore[username].expiry) {
-//     delete otpStore[username]; 
-//     return res.status(400).json({ message: "OTP expired." });
-//   }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
 
-//   if (otp !== otpStore[username].otp) {
-//     return res.status(400).json({ message: "Invalid OTP." });
-//   }
+    // User exists — proceed with generating and sending OTP
+    const otp = generateOtp();
 
-//   res.json({ message: "OTP verified." });
-// });
+    otpCache[email] = otp;
 
-// // Step 3: Reset password (no OTP in DB)
-// app.post("/reset-password", (req, res) => {
-//   const { username, otp, newPassword } = req.body;
+    sendOtpEmail(email, otp);
+  
+    res.cookie('otpCache', JSON.stringify(otpCache), { maxAge: 5 * 60 * 1000, httpOnly: true });
+  
+    res.status(200).json({ message: 'OTP sent successfully' });
+  });
+});
 
-//   // Check OTP again before allowing reset
-//   if (!otpStore[username]) {
-//     return res.status(400).json({ message: "No OTP requested for this user." });
-//   }
+// Verify OTP
+app.post('/verifyOTP', (req, res) => {
+  const { email, otp } = req.body;
 
-//   if (Date.now() > otpStore[username].expiry) {
-//     delete otpStore[username];
-//     return res.status(400).json({ message: "OTP expired." });
-//   }
+  if (!email) {
+    return res.status(400).json({ message: "Email is required." });
+  }
 
-//   if (otp !== otpStore[username].otp) {
-//     return res.status(400).json({ message: "Invalid OTP." });
-//   }
+  if (otpCache[email] && otpCache[email] === otp.trim()) {
+    delete otpCache[email];
+    res.status(200).json({ message: "OTP verified successfully." });
+  } else {
+    res.status(400).json({ message: "Invalid OTP." });
+  }
+});
 
-//   // OTP valid — clear from memory
-//   delete otpStore[username];
-//   console.log(`Password for ${username} changed to ${newPassword}`);
+// Reset password (just for demonstration)
+app.post('/resetPassword', (req, res) => {
+  const { email, newPassword } = req.body;
 
-//   res.json({ message: "Password reset successful." });
-// });
+  if (!email || !newPassword) {
+    return res.status(400).json({ message: "All fields are required." });
+  }
+
+  // Here you would normally update password in your db
+  console.log(`Reset password for ${email} to ${newPassword}.`);
+
+  res.status(200).json({ message: "Password reset successfully!" });
+});
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {
@@ -786,15 +846,22 @@ app.get('/place-types', (req, res) => {
 app.get('/book_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
+  // Validate booking_id is a number
   if (isNaN(booking_id)) {
     return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `SELECT b.*, t.name AS tour_name, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
+  // Query to fetch booking with related tour details
+  const query = `
+    SELECT b.ticket_count, b.check_in_date, b.check_out_date, t.name AS tour_name, t.price AS tour_price
+    FROM bookings b
+    JOIN tours t ON b.tour_id = t.tour_id
+    WHERE b.booking_id = ?
+  `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
-      console.error('Error fetching booking with tour:', err);
+      console.error('Error fetching booking with tour!', err);
       return res.json({ message: 'Failed to fetch data' });
     }
 
@@ -802,9 +869,21 @@ app.get('/book_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    res.json({ success: true, booking: result[0] });
+    // Extract booking details
+    const booking = result[0];
+    res.json({ 
+      success: true, 
+      booking: {
+        tour_name: booking.tour_name,
+        ticket_count: booking.ticket_count,
+        check_in_date: booking.check_in_date,
+        check_out_date: booking.check_out_date,
+        total_cost: booking.ticket_count * booking.tour_price
+      }
+    });
   });
 });
+
 
 // Feedback form - Get user info
 app.get('/feedback_form/:id', (req, res) => {
@@ -828,7 +907,6 @@ const query = 'SELECT * FROM users WHERE user_id = ?';
     });
   });
 });
-
 // Feedback form
 app.post('/feedback_form/:id', (req, res) => {
   const user_id = req.params.id;
@@ -849,7 +927,7 @@ app.post('/feedback_form/:id', (req, res) => {
     return res.status(400).json({ success: false, message: 'Comment cannot be empty.' });
   }
 
-  // Fix SQL query string - use backticks or quotes properly
+  // Find tour for the user
   const findTourQuery = `
     SELECT tour_id 
     FROM bookings 
@@ -860,7 +938,7 @@ app.post('/feedback_form/:id', (req, res) => {
 
   db.query(findTourQuery, [user_id], (err, results) => {
     if (err) {
-      console.error('Error finding tour:', err);
+      console.error('Error finding tour!', err);
       return res.status(500).json({ success: false, message: 'Database error.' });
     }
 
@@ -870,24 +948,43 @@ app.post('/feedback_form/:id', (req, res) => {
 
     const tour_id = results[0].tour_id;
 
+    // Insert feedback
     const insertFeedbackQuery = `
       INSERT INTO feedbacks (user_id, tour_id, rating, comment, submitted_at, rating_date, status, admin_id)
       VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'pending', 1)
     `;
 
-    db.query(insertFeedbackQuery, [user_id, tour_id, ratingNum, comment.trim()], (err2) => {
+    db.query(insertFeedbackQuery, [user_id, tour_id, ratingNum, comment.trim()], (err2, result) => {
       if (err2) {
-        console.error('Error inserting feedback:', err2);
-        return res.status(500).json({ success: false, message: 'Database error.' });
+        console.error('Error inserting feedback!', err2);
+        return res.status(500).json({ success: false, message: 'Database error after insert' });
       }
 
-      res.json({ success: true, message: 'Feedback submitted successfully.' });
+      // Retrieve the newly-inserted feedback with limited fields
+      const newId = result.insertId;
+      db.query(
+        `SELECT user_id, tour_id, comment, submitted_at, rating_date, status FROM feedbacks WHERE feedback_id = ? LIMIT 1`,
+        [newId],
+        (err3, newFeedback) => {
+          if (err3) {
+            console.error('Error retrieving new feedback!', err3);
+            return res.status(500).json({ success: false, message: 'Database error after insert' });
+          }
+
+          res.json({ 
+            success: true, 
+            message: 'Feedback submitted successfully!', 
+            feedback: newFeedback[0] // only show limited fields
+          });
+        }
+      );
     });
   });
 });
 
+
 //Feedback_Management
-app.get('/api/feedback_management', (req, res) => {
+app.get('/feedback_management', (req, res) => {
   const sql = 'SELECT * FROM feedbacks ORDER BY feedback_id DESC';
   db.query(sql, (err, result) => {
     if (err) {
@@ -897,7 +994,7 @@ app.get('/api/feedback_management', (req, res) => {
     return res.json(result);
   });
 });
-app.post('/api/feedback_form', (req, res) => {
+app.post('/feedback_form', (req, res) => {
   const { feedback_id, status, update_status, delete_feedback } = req.body;
 
   if (update_status) {
@@ -923,8 +1020,7 @@ app.post('/api/feedback_form', (req, res) => {
     return res.json({ success: false, message: 'Invalid request' });
   }
 });
-
-//Payment Confirmation
+// Payment Confirmation
 app.get('/payment_confirmation/:booking_id', (req, res) => {
   const { booking_id } = req.params;
 
@@ -932,7 +1028,12 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
     return res.json({ message: 'Invalid booking ID' });
   }
 
-  const query = `SELECT b.*, t.price AS tour_price FROM bookings b JOIN tours t ON b.tour_id = t.tour_id WHERE b.booking_id = ?`;
+  const query = `
+    SELECT b.*, t.name AS tour_name, t.price AS tour_price 
+    FROM bookings b 
+    JOIN tours t ON b.tour_id = t.tour_id 
+    WHERE b.booking_id = ?
+  `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
@@ -944,9 +1045,22 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
       return res.json({ message: 'Booking not found' });
     }
 
-    res.json({ success: true, booking: result[0] });
+    // Retrieve the booking from the result array
+    const booking = result[0 ];
+
+    res.json({ 
+      success: true, 
+      booking: {
+        tour_name: booking.tour_name,
+        ticket_count: booking.ticket_count,
+        check_in_date: booking.check_in_date,
+        check_out_date: booking.check_out_date,
+        total_cost: booking.ticket_count * booking.tour_price
+      }
+    });
   });
 });
+
 // Submit payment
 app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => {
   const { booking_id } = req.params;
@@ -984,7 +1098,6 @@ app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => 
       status,
       transaction_date,
       payment_date,
-      paymentProofPath,
       admin_id
     ];
 
@@ -1042,7 +1155,7 @@ app.post("/verify_payment", (req, res) => {
 });
 
 //View Bookings
-app.get("/view_bookings", (req, res) => {
+app.get('/view_booking', (req, res) => {
   const query = `
     SELECT b.booking_id, b.status, b.booking_date, u.name AS user_name, t.name AS tour_name
     FROM bookings b
@@ -1050,34 +1163,35 @@ app.get("/view_bookings", (req, res) => {
     JOIN tours t ON b.tour_id = t.tour_id
     ORDER BY b.booking_date DESC
   `;
+  
   db.query(query, (err, results) => {
     if (err) {
-      console.error("Error fetching bookings:", err);
+      console.error("Error fetching bookings!", err);
       return res.status(500).json({ message: "Failed to fetch bookings." });
     }
     res.json(results);
   });
 });
 
-// POST update booking status
-app.post("/api/bookings/update", (req, res) => {
+// Update Booking
+app.post('/api/bookings/update', (req, res) => {
   const { booking_id, new_status } = req.body;
 
   if (!booking_id || !new_status) {
     return res.status(400).json({ message: "Missing booking_id or new_status" });
   }
 
-  const query = "UPDATE bookings SET status = ? WHERE booking_id = ?";
-  db.query(query, [new_status, booking_id], (err, result) => {
-    if (err) {
-      console.error("Error updating booking:", err);
-      return res.status(500).json({ message: "Failed to update booking status." });
-    }
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: "Booking not found." });
-    }
-    res.json({ message: "Booking status updated successfully!" });
-  });
+  db.query("UPDATE bookings SET status = ? WHERE booking_id = ?", [new_status, booking_id],
+    (err, result) => {
+      if (err) {
+        console.error("Error updating booking!", err);
+        return res.status(500).json({ message: "Failed to update booking." });
+      }
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ message: "Booking not found." });
+      }
+      res.json({ message: "Booking status updated successfully!" });
+    });
 });
 
 //View Tour
@@ -1092,6 +1206,22 @@ app.get("/view_tours", (req, res) => {
   });
 });
 
+// Tour details by ID
+app.get("/tour/:id", (req, res) => {
+  const tourId = req.params.id;
+
+  const query = "SELECT * FROM tours WHERE tour_id = ?";
+  db.query(query, [tourId], (err, results) => {
+    if (err) {
+      console.error("Error fetching tour details:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Tour not found" });
+    }
+    res.json(results[0]);
+  });
+});
 
 app.listen(port, () => {
   console.log(`Server is running at http://localhost:${port}`);

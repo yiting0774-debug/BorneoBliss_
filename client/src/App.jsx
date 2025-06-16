@@ -8,7 +8,7 @@ import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPackagesPage from "./pages/DealsPackages";
 import ExperiencePage from "./pages/experience";
 import TravelIdeasPage from "./pages/ideas";
-import PackageDetails from "./pages/packageDetails";
+import TourDetailsPage from "./pages/TourDetails";
 import EventsPage from "./pages/events";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
@@ -41,21 +41,23 @@ import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
+{/*Paypal*/}
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 export default function App() {
   return (
-    <>
+    <PayPalScriptProvider options={{ clientId: "test" }}>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/borneo" element={<AboutBorneoPage />} />
-          <Route path="/deals-packages" element={<DealsPackagesPage />} />
+          <Route path="/tours" element={<DealsPackagesPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
           <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-          <Route path="/details" element={<PackageDetails />} />
+          <Route path="/tour/:id" element={<TourDetailsPage />} />
           <Route path="/events" element={<EventsPage />} />
-          <Route path="/user_management" element={<ManageUser />} />
+          <Route path="/user/management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
           <Route path="/book_tour/:id" element={<BookTour />} />
@@ -67,6 +69,7 @@ export default function App() {
           {/* Admin */}
           <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} />
           <Route path="/admin/registration" element={<AdminRegister />} />
+          <Route path="/verify/payment" element={<VerifyPayment />} />
 
           {/* Personal */}
           <Route path="/personal/registration" element={<PersonalRegister />} />
@@ -75,20 +78,22 @@ export default function App() {
           <Route path="/business/registration" element={<BusinessRegister />} />
           <Route path="/business/management" element={<BusinessManagement />} />
 
+          {/* Booking & Payment */}
           <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
           <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
-          <Route path="/feedback_management" element={<ManageFeedback />} />
-          <Route path="/verify_payment" element={<VerifyPayment />} />
-          <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/feedback/management" element={<ManageFeedback />} />
 
-          <Route path="*" element={<PageNotFound />} />
+          <Route path="/view/booking" element={<ViewBookings />} />
+
+          {/* Other */}
           <Route path="/map" element={<Map />} />
           <Route path="/forgot" element={<ForgotPassword />} />
 
+          {/* 404 fallback */}
           <Route path="*" element={<PageNotFound />} />
         </Routes>
       </BrowserRouter>
-    </>
+    </PayPalScriptProvider>
   );
 }

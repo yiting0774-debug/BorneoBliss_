@@ -9,7 +9,7 @@ const ManageFeedback = () => {
     useEffect(() => {
         const fetchFeedbacks = async () => {
             try {
-                const response = await axios.get('http://localhost:5174/api/feedback_management');
+                const response = await axios.get('http://localhost:5174/feedback_management');
                 const data = response.data; 
                 setFeedbacks(data);
             } catch (err) {
@@ -22,7 +22,7 @@ const ManageFeedback = () => {
 
     const handleStatusUpdate = async (feedbackId, status) => {
         try {
-            const response = await axios.post('http://localhost:5174/api/feedback_form', {
+            const response = await axios.post('http://localhost:5174/feedback_form', {
                 feedback_id: feedbackId,
                 status: status,
                 update_status: true
@@ -49,7 +49,7 @@ const ManageFeedback = () => {
         const confirmDelete = window.confirm('Are you sure you want to delete this feedback?');
         if (confirmDelete) {
             try {
-                const response = await axios.post('http://localhost:5174/api/feedback_form', {
+                const response = await axios.post('http://localhost:5174/feedback_form', {
                     feedback_id: feedbackId,
                     delete_feedback: true
                 });

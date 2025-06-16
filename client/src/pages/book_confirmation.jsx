@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 const BookConfirmation = () => {
   const { booking_id } = useParams();
   const navigate = useNavigate();
+
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(null);
 
@@ -31,8 +32,8 @@ const BookConfirmation = () => {
   // Format ISO date string to YYYY-MM-DD
   const formatDate = (isoDate) => (isoDate ? isoDate.slice(0, 10) : '');
 
-  if (error) return <div>Error: {error}</div>;
-  if (!booking) return <div>Loading booking confirmation...</div>;
+  if (error) return <div className="p-4 text-red-500 font-semibold">Error: {error}</div>;
+  if (!booking) return <div className="p-4">Loading booking confirmation...</div>;
 
   const {
     tour_name,
@@ -41,43 +42,59 @@ const BookConfirmation = () => {
     check_out_date,
     tour_price,
     bulk_order = 0,
+    tour_id,
+    booking_id: id,
   } = booking;
 
   const totalCost = tour_price * ticket_count;
 
   const handleProceed = (e) => {
     e.preventDefault();
-    navigate(`/payment_confirmation/${booking.booking_id}`, {
+
+    navigate(`/payment_confirmation/${id}`, {
       state: {
-        tour_id: booking.tour_id,
+        tour_id,
         ticket_count,
         check_in_date,
         check_out_date,
         bulk_order,
+        totalCost,
       },
     });
   };
 
   return (
-    <div>
-      <h2>Booking Confirmation</h2>
+    <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="max-w-md p-6 bg-gray-100 rounded-lg shadow-md">
+        <h2 className="text-2xl font-semibold mb-4">Booking Confirmation</h2>
 
-      <p><strong>Tour:</strong> {tour_name || 'N/A'}</p>
-      <p><strong>Tickets:</strong> {ticket_count}</p>
-      <p><strong>Check-In Date:</strong> {formatDate(check_in_date)}</p>
-      <p><strong>Check-Out Date:</strong> {formatDate(check_out_date)}</p>
+        <div className="bg-gray-50 p-4 rounded-md mb-4">
+          <p className="mb-2"><strong>Tour:</strong> {tour_name || 'N/A'}</p>
+          <p className="mb-2"><strong>Tickets:</strong> {ticket_count}</p>
+          <p className="mb-2"><strong>Check-In Date:</strong> {formatDate(check_in_date)}</p>
+          <p className="mb-2"><strong>Check-Out Date:</strong> {formatDate(check_out_date)}</p>
 
-      {bulk_order > 0 && <p>Bulk Order Quantity: {bulk_order}</p>}
+          {bulk_order > 0 && (
+            <p className="mb-2"><strong>Bulk Order Quantity:</strong> {bulk_order}</p>
+          )}
 
-      <h3>Total Cost: ${totalCost.toFixed(2)}</h3>
+          <h3 className="text-lg font-semibold mt-4">
+            Total Cost: <span className="text-blue-500">RM{totalCost.toFixed(2)}</span>
+          </h3>
 
-      <p>
-        Payment Instructions: Please make the payment to the bank account provided and upload the payment proof once done.
-      </p>
+          <p className="text-gray-500 mt-4">
+            Payment Instructions: Please make the payment to the bank account.
+          </p>
+        </div>
 
-      <form onSubmit={handleProceed}>
-        <button type="submit">Proceed to Payment</button>
-      </form>
+        <form onSubmit={handleProceed}>
+          <button
+            type="submit"
+            className="w-full py-2 px-4 font-semibold text-gray-50 bg-blue-500 rounded-md hover:bg-blue-600 transition duration-300 ease-in-out transform hover:scale-105">
+            Proceed to Payment
+          </button>
+        </form>
+      </div>
     </div>
   );
 };

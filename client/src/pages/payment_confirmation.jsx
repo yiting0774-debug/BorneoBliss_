@@ -1,101 +1,135 @@
 import React, { useState, useEffect } from 'react';
+import { useParams, useLocation, useNavigate } from 'react-router-dom';
+import { PayPalButtons } from "@paypal/react-paypal-js";
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
 
-const PaymentConfirmation = () => {
+function PaymentConfirmation() {
   const { booking_id } = useParams();
-  const [amount, setAmount] = useState('');
-  const [paymentProof, setPaymentProof] = useState(null);
-  const [success, setSuccess] = useState('');
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Retrieve totalCost from state passed by BookConfirmation
+  const totalCost = location.state?.totalCost;
+
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!booking_id) {
-      setError('No booking ID found in URL.');
-      return;
-    }
-
-    axios.get(`http://localhost:5174/payment_confirmation/${booking_id}`)
-      .then(res => {
-        if (res.data && res.data.booking) {
-          setAmount(res.data.booking.tour_price);
-          setError('');
-        } else {
-          setError('Information not found.');
-        }
-      })
-      .catch(() => {
-        setError('Failed to load payment confirmation.');
-      });
-  }, [booking_id]);
-
-  const handleFileChange = (e) => {
-    if (e.target.files && e.target.files.length > 0) {
-      setPaymentProof(e.target.files[0]);
-    }
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    if (!paymentProof) {
-      setError("Please upload a payment proof.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('amount', amount);
-    formData.append('payment_proof', paymentProof); // the file
+  const [loading, setLoading] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState('');
+  
+  // Handle payments with card or fpx
+  const handleStripe = async () => {
+    if (!totalCost) return;
 
     try {
-      const response = await axios.post(
-        `http://localhost:5174/payment_confirmation/${booking_id}`,
-        formData,
-        {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        }
-      );
+      setLoading(true);
+      setError('');
+      // Here we can create a checkout with card or fpx
+      const res = await axios.post("http://localhost:5174/create-checkout-session", {
+        tour_name: "Borneo Adventure Package",
+        amount: totalCost // parsed from booking info
+      });
 
-      if (response.data.success) {
-        setSuccess("Payment submitted successfully.");
-        setError('');
+      if (res.data && res.data.url) {
+        // Redirect to checkout
+        window.location.href = res.data.url;
       } else {
-        setError("Submission failed. Try again.");
-        setSuccess('');
+        setError("Unable to create payments.");
       }
     } catch (err) {
-      setError("Failed to submit payment.");
-      setSuccess('');
+      console.error(err);
+      setError(`An error occurred while creating payments: ${err.message}`);
+    } finally {
+      setLoading(false);
     }
   };
 
+
   return (
-    <div>
-      <h2>Payment Confirmation</h2>
+    <div className="flex items-center justify-center min-h-screen bg-blue-50">
+      <div className="w-full max-w-md p-6 rounded-2xl shadow-2xl bg-blue-100 transform hover:shadow-3xl transition transform ease-in-out duration-500">
+        <h2 className="text-3xl font-semibold mb-6 text-blue-900">Payment Confirmation</h2>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      {success && <p style={{ color: "green" }}>{success}</p>}
+        {loading && <p className="text-blue-500 font-semibold">Processing...</p>}
 
-      {!success && (
-        <form onSubmit={handleSubmit}>
-          <p><strong>Booking ID:</strong> {booking_id}</p>
-          <p><strong>Total Amount:</strong> RM{parseFloat(amount || 0).toFixed(2)}</p>
+        {error && <p className="text-red-500 font-semibold mb-4">{error}</p>}
 
-          <label>Upload Payment Proof:</label><br />
-          <input
-            type="file"
-            name="payment_proof"
-            accept="image/*,application/pdf"
-            onChange={handleFileChange}
-            required
-          />
-          <br /><br />
+        {!loading && !error && (
+          <div>
+            {/* Booking info */}
+            <div className="mb-5 p-4 rounded-md bg-blue-50 border border-blue-300">
+              <label className="block font-semibold text-blue-900">Booking ID</label>
+              <input disabled className="w-full p-2 rounded-md border border-blue-300 bg-blue-50" value={booking_id} />
 
-          <button type="submit">Submit Payment</button>
-        </form>
-      )}
+              <label className="block font-semibold text-blue-900 mt-4">Total Amount</label>
+              <input disabled className="w-full p-2 rounded-md border border-blue-300 bg-blue-50" value={`RM${parseFloat(totalCost).toFixed(2)}`} />
+            </div>
+
+            {/* Select Payment Method */}
+            <h4 className="font-semibold text-blue-900 mb-4">Select Payment Method</h4>
+            <div className="flex space-x-4 mb-6">
+              {/* PayPal */}
+              <div
+                onClick={() => setPaymentMethod('paypal')}
+                className={`flex-1 p-4 rounded-md shadow-md transform hover:shadow-2xl hover:scale-105 transition transform ease-in-out cursor-pointer text-center ${
+                    paymentMethod === 'paypal' ? 'bg-blue-500 text-gray-50' : 'bg-blue-50 text-blue-900'
+                }`}
+              >
+              {/* icon can be a local PNG/SVG placed in your public/images folder*/}
+                <img src="/images/paypal.png" alt="PayPal Logo" className="mb-3 w-20 m-auto" />
+                <p className="text-lg font-semibold">PayPal</p>
+              </div>
+
+              {/* Credit Card or FPX */}
+              <div
+                onClick={() => setPaymentMethod('stripe')}
+                className={`flex-1 p-4 rounded-md shadow-md transform hover:shadow-2xl hover:scale-105 transition transform ease-in-out cursor-pointer ${
+                  paymentMethod === 'stripe' ? 'bg-blue-500 text-gray-50' : 'bg-blue-50 text-blue-900'
+                }`}
+              >
+                {/* icon can be a local PNG/SVG placed in your public/images folder*/}
+                <img src="/images/stripe.png" alt="Card or FPX Logo" className="mb-3 w-20 m-auto" />
+                <p className="text-lg font-semibold">Card or FPX</p>
+              </div>
+            </div>
+
+            {/* PayPal or Stripe button */}
+            {paymentMethod === 'paypal' && (
+              <div className="bg-blue-50 p-4 rounded-md shadow-inner">
+                <PayPalButtons
+                    style={{ layout: "horizontal" }}
+                    createOrder={(data, actions) => {
+                        return actions.order.create({ 
+                            purchase_units: [{ amount: { value: parseFloat(totalCost).toFixed(2) } }] 
+                        });
+                    }}
+                    onApprove={(data, actions) => {
+                        return actions.order.capture().then((details) => {
+                            console.log("Transaction completed by " + details.payer.name.given_name);
+                            navigate('/payment_proceed', { state: { booking_id, totalCost } });
+                        });
+                    }}
+                    onError={(err) => {
+                        console.error(err);
+                        setError("An error occurred during payments.");
+                    }}
+                />
+              </div>
+            )}
+
+            {paymentMethod === 'stripe' && (
+              <button
+                disabled={loading}
+                onClick={handleStripe}
+                className="w-full p-2 rounded-md bg-blue-500 text-gray-50 font-semibold transform hover:bg-blue-600 hover:shadow-2xl hover:scale-105 transition transform ease-in-out">
+                Pay with Card or FPX
+              </button>
+            )}
+
+          </div>
+        )}
+
+      </div>
     </div>
   );
-};
+}
 
 export default PaymentConfirmation;

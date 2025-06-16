@@ -17,7 +17,7 @@ const ManageUser = () => {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    axios.get("http://localhost:5174/personal/user_management")
+    axios.get("http://localhost:5174/user_management")
       .then(response => {
         setUsers(response.data);
       })
@@ -51,7 +51,7 @@ const ManageUser = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    axios.post("http://localhost:5174/personal/user_management", formData)
+    axios.post("http://localhost:5174/user_management", formData)
       .then(response => {
         setMessage(response.data.message);
         if (response.data.success) {

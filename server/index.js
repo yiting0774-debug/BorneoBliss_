@@ -517,98 +517,122 @@ app.post('/login', async (req, res) => {
 });
 
 //Forgot password
-const otpCache = {};
+const otpStore = {}
 
-function generateOtp() {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+// Generate a 6-digits OTP
+function generateOtp(){
+  return Math.floor(100000 + Math.random() * 900000).toString()
 }
 
-function sendOtpEmail(email, otp) {
-  const transporter = nodemailer.createTransport({ 
-    service: "Gmail",
-    auth: {
-      user: "your.email@example.com",
-      pass: "yourgeneratedapppassword",
-    },
-    tls: { rejectUnauthorized: false },
-  });
+// Nodemailer transporter (adjust credentials)
+const transporter = nodemailer.createTransport({ 
+  service: "gmail",
+  auth: {
+    user: "your.email@gmail.com",
+    pass: "your.email.password",
+  },
+});
 
+// Send OTP email
+function sendOtpEmail(toEmail, otp) {
   const mailOptions = {
-    from: "your.email@example.com",
-    to: email,
+    from: "your.email@gmail.com",
+    to: toEmail,
     subject: "Your OTP Code",
-    text: `Your OTP code is: ${otp}. It is valid for 5 minutes.`,
+    text: `Your OTP code is: ${otp}.`,
   };
-  
-  transporter.sendMail(mailOptions, (error, info) => {
-    if (error) {
-      console.error("Error sending OTP.", error);
-    } else {
-      console.log("OTP sent.", info.response);
-    }
-  });
+  return transporter.sendMail(mailOptions);
 }
-app.post('/reqOTP', (req, res) => {
-  const email = req.body.email.trim();
 
-  if (!email) {
-    return res.status(400).json({ message: "Email is required." });
-  }
+// STEP 1: Check account first
+app.get('/forgot', (req, res) => {
+  const { name, email } = req.query;
 
-  // Check if the email exists in the database first
-  db.query("SELECT * FROM users WHERE email = ?", [email], (err, results) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Database Error." });
-    }
+  db.query("SELECT * FROM users WHERE name = ? AND email = ?", [name, email], (err, results) => {
+    if (err) return res.status(500).json({ message: "Server error." });
 
     if (results.length === 0) {
-      return res.status(404).json({ message: "User not found." });
+      return res.status(404).json({ message: "User not found or email does not match." });
     }
 
-    // User exists — proceed with generating and sending OTP
-    const otp = generateOtp();
-
-    otpCache[email] = otp;
-
-    sendOtpEmail(email, otp);
-  
-    res.cookie('otpCache', JSON.stringify(otpCache), { maxAge: 5 * 60 * 1000, httpOnly: true });
-  
-    res.status(200).json({ message: 'OTP sent successfully' });
+    res.json({ message: "User found. Please proceed to request an OTP." });
   });
 });
 
-// Verify OTP
-app.post('/verifyOTP', (req, res) => {
-  const { email, otp } = req.body;
+// STEP 2: Send OTP
+app.post('/reqOTP', (req, res) => {
+  const { name, email } = req.body;
 
-  if (!email) {
-    return res.status(400).json({ message: "Email is required." });
-  }
+  db.query("SELECT * FROM users WHERE name = ? AND email = ?", [name, email], (err, results) => {
+    if (err) return res.status(500).json({ message: "Server error." });
 
-  if (otpCache[email] && otpCache[email] === otp.trim()) {
-    delete otpCache[email];
-    res.status(200).json({ message: "OTP verified successfully." });
-  } else {
-    res.status(400).json({ message: "Invalid OTP." });
-  }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User not found or email does not match." });
+    }
+
+    // Generate and store OTP
+    const otp = generateOtp();
+    const expiry = Date.now() + 5 * 60 * 1000;
+
+    otpStore[name] = { otp, expiry };    
+
+    console.log(`OTP for ${email}: ${otp}`);
+
+    sendOtpEmail(email, otp)
+      .then(() => res.json({ message: "OTP sent to your email." }))
+      .catch((error) => res.status(500).json({ message: "Failed to send OTP.", error: error.toString() }));
+
+  });
 });
 
-// Reset password (just for demonstration)
-app.post('/resetPassword', (req, res) => {
-  const { email, newPassword } = req.body;
+// STEP 3: Verify OTP
+app.post('/verify-otp', (req, res) => {
+  const { name, otp } = req.body;
 
-  if (!email || !newPassword) {
-    return res.status(400).json({ message: "All fields are required." });
+  if (!otpStore[name]) {
+    return res.status(400).json({ message: "No OTP requested for this user." });
   }
 
-  // Here you would normally update password in your db
-  console.log(`Reset password for ${email} to ${newPassword}.`);
+  if (Date.now() > otpStore[name].expiry) {
+    delete otpStore[name];
+    return res.status(400).json({ message: "OTP expired." });
+  }
 
-  res.status(200).json({ message: "Password reset successfully!" });
+  if (otp !== otpStore[name].otp) {
+    return res.status(400).json({ message: "Invalid OTP." });
+  }
+
+  res.json({ message: "OTP verified." });
 });
 
+// STEP 4: Reset password
+app.post('/reset-password', (req, res) => {
+  const { name, otp, newPassword } = req.body;
+
+  if (!otpStore[name]) {
+    return res.status(400).json({ message: "No OTP requested for this user." });
+  }
+
+  if (Date.now() > otpStore[name].expiry) {
+    delete otpStore[name];
+    return res.status(400).json({ message: "OTP expired." });
+  }
+
+  if (otp !== otpStore[name].otp) {
+    return res.status(400).json({ message: "Invalid OTP." });
+  }
+
+  // Update password in your db
+  db.query("UPDATE users SET password = ? WHERE name = ?", [newPassword, name], (err) => {
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Failed to reset password." });
+    }
+
+    delete otpStore[name];
+    res.json({ message: "Password reset successful." });
+  });
+});
 //Mange tour
 app.get('/manage_tour', (req, res) => {
   db.query('SELECT * FROM tours', (err, results) => {
@@ -680,7 +704,7 @@ app.get('/edit_tour/:tour_id', (req, res) => {
 });
 
 // Update the tour
-app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
+app.post('/edit_tour', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id } = req.params;
     const { name, description, price } = req.body;

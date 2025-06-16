@@ -514,30 +514,30 @@ app.post('/login', async (req, res) => {
 });
 
 //Forgot password
-const otpStore = {}
-
-// Generate a 6-digits OTP
-function generateOtp(){
-  return Math.floor(100000 + Math.random() * 900000).toString()
-}
-// Email configuration - uses environment variables for security
-const transporter = nodemailer.createTransport({
+// Email configuration
+const transporter = nodemailer.createTransport({ 
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_ADDRESS, // Your Gmail address
-    pass: process.env.EMAIL_PASSWORD // App Password (if 2FA enabled)
-  }
+    user: process.env.EMAIL_ADDRESS,
+    pass: process.env.EMAIL_PASSWORD
+  },
 });
 
-// Send OTP email
+// Store OTPs in memory (for simplicity)
+const otpStore = {};
+
+// Generate a 6-digit OTP
+function generateOtp(){
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
 function sendOtpEmail(toEmail, otp) {
-  const mailOptions = {
+  return transporter.sendMail({ 
     from: process.env.EMAIL_ADDRESS,
     to: toEmail,
     subject: "Your OTP Code",
-    text: `Your OTP code is: ${otp}.`,
-  };
-  return transporter.sendMail(mailOptions);
+    text: `Your OTP is ${otp}. It is valid for 5 minutes.` 
+  });
 }
 
 // STEP 1: Check account first
@@ -545,7 +545,7 @@ app.get('/forgot', (req, res) => {
   const { name, email } = req.query;
 
   db.query("SELECT * FROM users WHERE name = ? AND email = ?", [name, email], (err, results) => {
-    if (err) return res.status(500).json({ message: "Server error." });
+    if (err) return res.status(500).json({ message: "Server error.", error: err });
 
     if (results.length === 0) {
       return res.status(404).json({ message: "User not found or email does not match." });
@@ -554,15 +554,13 @@ app.get('/forgot', (req, res) => {
     res.json({ message: "User found. Please proceed to request an OTP." });
   });
 });
-// STEP 2: Send OTP
+
+// STEP 2: Generate and send OTP
 app.post('/reqOTP', (req, res) => {
   const { name, email } = req.body;
 
   db.query("SELECT * FROM users WHERE name = ? AND email = ?", [name, email], (err, results) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Database error." });
-    }
+    if (err) return res.status(500).json({ message: "Database error.", error: err });
 
     if (results.length === 0) {
       return res.status(404).json({ message: "User not found." });
@@ -572,14 +570,17 @@ app.post('/reqOTP', (req, res) => {
     const otp = generateOtp();
 
     // Store OTP with expiration
-    otpStore[name] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 }; // expire after 5 minutes
-
+    otpStore[name] = { 
+      otp, 
+      expiresAt: Date.now() + 5 * 60 * 1000 // expire after 5 minutes
+    };
     console.log(`Sent OTP ${otp} to ${email}.`);
 
-    res.json({ message: "OTP Sent. Please check your email." });
+    sendOtpEmail(email, otp)
+      .then(() => res.json({ message: "OTP Sent. Please check your email." }))
+      .catch(error => res.status(500).json({ message: "Failed to send OTP.", error }));
   });
 });
-
 
 // STEP 3: Verify OTP
 app.post('/verify-otp', (req, res) => {
@@ -609,7 +610,7 @@ app.post('/reset-password', async (req, res) => {
       db.query("UPDATE users SET password = ? WHERE name = ?", [hashed, name], (err, result) => {
         if (err) {
           console.error(err);
-          return res.status(500).json({ message: "Database error." });
+          return res.status(500).json({ message: "Database error.", error: err });
         }
 
         if (result.affectedRows === 0) {
@@ -622,7 +623,7 @@ app.post('/reset-password', async (req, res) => {
       });
     } catch (error) {
       console.error(error);
-      res.status(500).json({ message: "Server error during password reset." });
+      res.status(500).json({ message: "Server error during password reset.", error });
     }
 
   } else {
@@ -679,6 +680,7 @@ app.post('/add_tour', uploadTourImage, (req, res) => {
         place_type,
         image_path: imagePath,
       },
+      
     });
   });
 });
@@ -701,7 +703,7 @@ app.get('/edit_tour/:tour_id', (req, res) => {
 });
 
 // Update the tour
-app.post('/edit_tour', uploadTourEdit, async (req, res) => {
+app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id } = req.params;
     const { name, description, price } = req.body;

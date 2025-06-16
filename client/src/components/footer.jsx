@@ -19,9 +19,9 @@ const Footer = ({ bare = false }) => {
           {/* Column 0: Logo / Images */}
           <div className="flex flex-col gap-2 min-w-[150px]">
             <img src={Logo} alt="Logo" className="w-20 h-20 object-contain" />
-            <img src="" alt="Image" className="w-20 h-20 object-contain" />
-            <img src="" alt="Image" className="w-20 h-20 object-contain" />
-            <img src="" alt="Image" className="w-20 h-20 object-contain" />
+            <img src={Logo} alt="Image" className="w-20 h-20 object-contain" />
+            <img src={Logo} alt="Image" className="w-20 h-20 object-contain" />
+            <img src={Logo} alt="Image" className="w-20 h-20 object-contain" />
           </div>
 
           {/* Column 1: More About Borneo */}

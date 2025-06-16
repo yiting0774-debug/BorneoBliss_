@@ -859,6 +859,33 @@ const data = {
                 perfectFor: "Off-the-beaten-path explorers and cultural travelers"
             }
         ],
+        // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+        // =================      FAQ       =================
+        // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+        faq: [
+            {
+                question: "Do I need to purchase travel insurance?",
+                answer: "Yes. While it is not mandatory for all packages, we strongly recommend purchasing comprehensive travel insurance to protect yourself against medical emergencies, cancellations, or lost baggage."
+            },
+            {
+                question: "Can I customize a tour?",
+                answer: "Absolutely. We offer tailor-made itineraries to suit your interests, schedule, and group size. Contact us to start building your personalized adventure."
+            },
+            {
+                question: "Is airport pickup included in the package?",
+                answer: "Most of our packages include airport transfers. Please refer to the individual tour descriptions or reach out to us for confirmation."
+            },
+            {
+                question: "What happens in case of bad weather?",
+                answer: "Your safety is our priority. In the event of extreme weather conditions, certain activities may be rescheduled or replaced with safer alternatives. We appreciate your flexibility and understanding."
+            }
+        ],
+        // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+        // ==============      Blog Post       ==============
+        // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+        blog: [
+            
+        ]
     },
 
     /************ MALAY **************/

@@ -91,6 +91,11 @@
         "email": "Email",
         "manage": "Manage"
     },
+    "review": {
+        "cus": "Customer Reviews",
+        "write": "Write a review",
+        "ask": "Ask a question"
+    },
     "error": {
         "server": "Server error: ",
         "try_again": "Please try again.",

@@ -1,151 +1,204 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 
 export default function ForgotPassword() {
   const [steps, setSteps] = useState(1);
+  const navigate = useNavigate();
+
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
-  
-  const apiUrl = "http://localhost:5174";
-const handleSendOtp = async (e) => {
-  e.preventDefault();
+  const [step, setStep] = useState(1);
 
-  setLoading(true);
-  try {
-    const res = await fetch(`${apiUrl}/reqOTP`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ email })
-    });
+  // STEP 1: Check account first
+  const handleCheckUser = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+    try {
+      const res = await fetch(`http://localhost:5174/forgot?name=${username}&email=${email}`);
+      const data = await res.json();
 
-    if (res.ok) {
-      setMessage("OTP Sent.");
-      setSteps(2);
-    } else {
-      setMessage("Failed to send OTP.");
+      if (res.ok) {
+        setMessage(data.message);
+        setStep(2);
+      } else {
+        setMessage(data.message);
+      }
+    } catch (error) {
+      setMessage("Network error.");
     }
-  } catch (error) {
-    setMessage(error.toString()); 
-  } finally {
     setLoading(false);
-  }
-};
+  };
 
+  // STEP 2: Send OTP
+  const handleSendOtp = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage('');
+    try {
+      const res = await fetch('http://localhost:5174/reqOTP', {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: username, email })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setMessage(data.message);
+        setStep(3);
+      } else {
+        setMessage(data.message);
+      }
+    } catch (error) {
+      setMessage("Network error.");
+    }
+    setLoading(false);
+  };
+
+  // STEP 3: Verify OTP
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-
     setLoading(true);
+    setMessage('');
     try {
-      const res = await fetch(`${apiUrl}/verifyOTP`, {
+      const res = await fetch('http://localhost:5174/verify-otp', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, otp })
+        body: JSON.stringify({ name: username, otp })
       });
+      const data = await res.json();
 
       if (res.ok) {
-        setMessage("OTP Verified.");
-        setSteps(3);
+        setMessage(data.message);
+        setStep(4);
       } else {
-        setMessage("Invalid OTP.");
+        setMessage(data.message);
       }
     } catch (error) {
-      setMessage(error.toString()); 
-    } finally {
-      setLoading(false);
+      setMessage("Network error.");
     }
+    setLoading(false);
   };
 
-  const handleResetPassword = async (e) => {
+  // STEP 4: Reset password
+  const handleReset = async (e) => {
     e.preventDefault();
-
     setLoading(true);
+    setMessage('');
     try {
-      const res = await fetch(`${apiUrl}/resetPassword`, {
+      const res = await fetch('http://localhost:5174/reset-password', {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({ email, newPassword })
+        body: JSON.stringify({ name: username, otp, newPassword })
       });
+      const data = await res.json();
 
       if (res.ok) {
-        setMessage("Password reset successfully.");
+        setMessage(data.message);
+        setStep(1);
+        setUsername('');
+        setEmail('');
+        setOtp('');
+        setNewPassword('');
       } else {
-        setMessage("Failed to reset password.");
+        setMessage(data.message);
       }
     } catch (error) {
-      setMessage(error.toString()); 
-    } finally {
-      setLoading(false);
+      setMessage("Network error.");
     }
+    setLoading(false);
   };
-
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h1>Reset Password</h1>
+    <div className="min-h-screen flex items-center justify-center">
+      <form className="flex flex-col items-center w-full max-w-md p-8 border rounded shadow-md">
+        <h3 className="text-2xl font-semibold mb-4">Reset Password</h3>
+        {message && <p className="mb-4 text-red-500 font-semibold">{message}</p>}
 
-      {loading && <p>Processing...</p>}
+        {step === 1 && (
+          <>
+            <input
+              id="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              disabled={loading}
+              required
+              placeholder="Username"
+              className="w-full p-2 mb-4 border rounded"
+            />
 
-      {message && <p>{message}</p>}
+            <input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
+              required
+              placeholder="Email"
+              className="w-full p-2 mb-4 border rounded"
+            />
 
-      {steps === 1 && (
-        <form onSubmit={handleSendOtp}>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            placeholder="Enter your email"
-          /><br /><br />
-          <button type="submit">
-            Request OTP
+            <button disabled={loading} onClick={handleCheckUser} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
+              {loading ? "Checking…" : "Check account"}
+            </button>
+          </>
+        )}
+
+        {step === 2 && (
+          <button disabled={loading} onClick={handleSendOtp} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
+            {loading ? "Sending…" : "Send OTP"}
           </button>
-        </form>
-      )}
+        )}
 
-      {steps === 2 && (
-        <form onSubmit={handleVerifyOtp}>
-          <input
-            type="text"
-            id="otp"
-            name="otp"
-            className="form-control"
-            value={otp}
-            onChange={(e) => setOtp(e.target.value)}
-            required
-            placeholder="Enter your OTP"
-          /><br /><br />
-          <button type="submit">
-            Verify OTP
-          </button>
-        </form>
-      )}
+        {step === 3 && (
+          <>
+            <input
+              id="otp"
+              type="text"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+              disabled={loading}
+              required
+              placeholder="Enter OTP"
+              className="w-full p-2 mb-4 border rounded"
+            />
 
-      {steps === 3 && (
-        <form onSubmit={handleResetPassword}>
-          <input
-            type="password"
-            id="newPassword"
-            name="newPassword"
-            value={newPassword}
-            onChange={(e) => setNewPassword(e.target.value)}
-            required
-            placeholder="Enter your new password"
-          /><br /><br />
-          <button type="submit">
-            Reset Password
-          </button>
-        </form>
-      )}
+            <button disabled={loading} onClick={handleVerifyOtp} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
+              {loading ? "Verifying…" : "Verify OTP"}
+            </button>
+          </>
+        )}
 
+        {step === 4 && (
+          <>
+            <input
+              id="newPassword"
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              disabled={loading}
+              required
+              minLength={6}
+              placeholder="Enter new password"
+              className="w-full p-2 mb-4 border rounded"
+            />
+
+            <button disabled={loading} onClick={handleReset} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
+              {loading ? "Resetting…" : "Reset Password"}
+            </button>
+          </>
+        )}
+
+        {/* Back to login */}
+        <button disabled={loading} onClick={() => navigate('/login')} className="w-full p-2 mt-4 font-semibold rounded border">
+          Back to Login
+        </button>
+      </form>
     </div>
   );
 }

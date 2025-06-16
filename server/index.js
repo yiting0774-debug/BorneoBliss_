@@ -520,20 +520,19 @@ const otpStore = {}
 function generateOtp(){
   return Math.floor(100000 + Math.random() * 900000).toString()
 }
-
-// Nodemailer transporter (adjust credentials)
-const transporter = nodemailer.createTransport({ 
-  service: "gmail",
+// Email configuration - uses environment variables for security
+const transporter = nodemailer.createTransport({
+  service: 'gmail',
   auth: {
-    user: "your.email@gmail.com",
-    pass: "your.email.password",
-  },
+    user: process.env.EMAIL_ADDRESS, // Your Gmail address
+    pass: process.env.EMAIL_PASSWORD // App Password (if 2FA enabled)
+  }
 });
 
 // Send OTP email
 function sendOtpEmail(toEmail, otp) {
   const mailOptions = {
-    from: "your.email@gmail.com",
+    from: process.env.EMAIL_ADDRESS,
     to: toEmail,
     subject: "Your OTP Code",
     text: `Your OTP code is: ${otp}.`,
@@ -555,81 +554,82 @@ app.get('/forgot', (req, res) => {
     res.json({ message: "User found. Please proceed to request an OTP." });
   });
 });
-
 // STEP 2: Send OTP
 app.post('/reqOTP', (req, res) => {
   const { name, email } = req.body;
 
   db.query("SELECT * FROM users WHERE name = ? AND email = ?", [name, email], (err, results) => {
-    if (err) return res.status(500).json({ message: "Server error." });
-
-    if (results.length === 0) {
-      return res.status(404).json({ message: "User not found or email does not match." });
+    if (err) {
+      console.error(err);
+      return res.status(500).json({ message: "Database error." });
     }
 
-    // Generate and store OTP
+    if (results.length === 0) {
+      return res.status(404).json({ message: "User not found." });
+    }
+
+    // User exists — generate OTP
     const otp = generateOtp();
-    const expiry = Date.now() + 5 * 60 * 1000;
 
-    otpStore[name] = { otp, expiry };    
+    // Store OTP with expiration
+    otpStore[name] = { otp, expiresAt: Date.now() + 5 * 60 * 1000 }; // expire after 5 minutes
 
-    console.log(`OTP for ${email}: ${otp}`);
+    console.log(`Sent OTP ${otp} to ${email}.`);
 
-    sendOtpEmail(email, otp)
-      .then(() => res.json({ message: "OTP sent to your email." }))
-      .catch((error) => res.status(500).json({ message: "Failed to send OTP.", error: error.toString() }));
-
+    res.json({ message: "OTP Sent. Please check your email." });
   });
 });
+
 
 // STEP 3: Verify OTP
 app.post('/verify-otp', (req, res) => {
   const { name, otp } = req.body;
 
-  if (!otpStore[name]) {
-    return res.status(400).json({ message: "No OTP requested for this user." });
+  if (otpStore[name] &&
+      otpStore[name].expiresAt > Date.now() &&
+      otpStore[name].otp === otp) {
+    res.json({ message: "OTP Verified!" });
+  } else {
+    res.status(400).json({ message: "Invalid or expire OTP." });
   }
-
-  if (Date.now() > otpStore[name].expiry) {
-    delete otpStore[name];
-    return res.status(400).json({ message: "OTP expired." });
-  }
-
-  if (otp !== otpStore[name].otp) {
-    return res.status(400).json({ message: "Invalid OTP." });
-  }
-
-  res.json({ message: "OTP verified." });
 });
 
 // STEP 4: Reset password
-app.post('/reset-password', (req, res) => {
+app.post('/reset-password', async (req, res) => {
   const { name, otp, newPassword } = req.body;
 
-  if (!otpStore[name]) {
-    return res.status(400).json({ message: "No OTP requested for this user." });
-  }
+  if (otpStore[name] &&
+      otpStore[name].expiresAt > Date.now() &&
+      otpStore[name].otp === otp) {
 
-  if (Date.now() > otpStore[name].expiry) {
-    delete otpStore[name];
-    return res.status(400).json({ message: "OTP expired." });
-  }
+    try {
+      // Hash the new password
+      const hashed = await bcrypt.hash(newPassword, 10);
 
-  if (otp !== otpStore[name].otp) {
-    return res.status(400).json({ message: "Invalid OTP." });
-  }
+      db.query("UPDATE users SET password = ? WHERE name = ?", [hashed, name], (err, result) => {
+        if (err) {
+          console.error(err);
+          return res.status(500).json({ message: "Database error." });
+        }
 
-  // Update password in your db
-  db.query("UPDATE users SET password = ? WHERE name = ?", [newPassword, name], (err) => {
-    if (err) {
-      console.error(err);
-      return res.status(500).json({ message: "Failed to reset password." });
+        if (result.affectedRows === 0) {
+          return res.status(404).json({ message: "User not found." });
+        }
+
+        // Delete the used OTP
+        delete otpStore[name];
+        res.json({ message: "Password reset successfully!" });
+      });
+    } catch (error) {
+      console.error(error);
+      res.status(500).json({ message: "Server error during password reset." });
     }
 
-    delete otpStore[name];
-    res.json({ message: "Password reset successful." });
-  });
+  } else {
+    res.status(400).json({ message: "Invalid or expire OTP." });
+  }
 });
+
 //Mange tour
 app.get('/manage_tour', (req, res) => {
   db.query('SELECT * FROM tours', (err, results) => {

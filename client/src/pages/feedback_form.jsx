@@ -20,7 +20,6 @@ const FeedbackForm = () => {
             try {
                 const response = await axios.get(`http://localhost:5174/feedback_form/${id}`);
                 if (response.data.success) {
-                    // User exists. No action required unless you want to prefill fields.
                 } else {
                     setError(response.data.message || 'User not found.');
                 }

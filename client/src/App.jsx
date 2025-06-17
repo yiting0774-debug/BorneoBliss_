@@ -33,7 +33,6 @@ import BusinessRegister from "./pages/Business/registration";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
 import ForgotPassword from "./pages/forgotPasswordPage";
-
 import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
 import FeedbackForm from "./pages/feedback_form";
@@ -41,8 +40,6 @@ import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
-{/*Paypal*/}
-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 export default function App() {
   return (
     <PayPalScriptProvider options={{ clientId: "test" }}>
@@ -83,7 +80,6 @@ export default function App() {
           <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
           <Route path="/feedback_form/:id" element={<FeedbackForm />} />
           <Route path="/feedback/management" element={<ManageFeedback />} />
-
           <Route path="/view/booking" element={<ViewBookings />} />
 
           {/* Other */}

@@ -1,205 +1,293 @@
-import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 export default function ForgotPassword() {
-  const [steps, setSteps] = useState(1);
   const navigate = useNavigate();
-
-  const [username, setUsername] = useState('');
-  const [email, setEmail] = useState('');
-  const [otp, setOtp] = useState('');
-  const [newPassword, setNewPassword] = useState('');
+  const [formData, setFormData] = useState({
+    username: '',
+    email: '',
+    otp: '',
+    newPassword: ''
+  });
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState({ text: '', type: '' });
   const [step, setStep] = useState(1);
 
-  // STEP 1: Check account first
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  // 1. Check user
   const handleCheckUser = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setMessage({ text: '', type: '' });
+
     try {
-      const res = await fetch(`http://localhost:5174/forgot?name=${username}&email=${email}`);
+      const res = await fetch(
+        `http://localhost:5174/forgot?name=${formData.username}&email=${formData.email}`
+      );
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message);
+        setMessage({ 
+          text: data.message, 
+          type: 'success' 
+        });
         setStep(2);
       } else {
-        setMessage(data.message);
+        setMessage({ 
+          text: data.message, 
+          type: 'error' 
+        });
       }
     } catch (error) {
-      setMessage("Network error.");
+      setMessage({ 
+        text: 'Network error.', 
+        type: 'error' 
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // STEP 2: Send OTP
+  // 2. Send OTP
   const handleSendOtp = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setMessage({ text: '', type: '' });
+
     try {
       const res = await fetch('http://localhost:5174/reqOTP', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: username, email })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          name: formData.username, 
+          email: formData.email 
+        })
       });
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message);
+        setMessage({ text: data.message, type: 'success' });
         setStep(3);
       } else {
-        setMessage(data.message);
+        setMessage({ text: data.message, type: 'error' });
       }
     } catch (error) {
-      setMessage("Network error.");
+      setMessage({ text: 'Network error!', type: 'error' });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // STEP 3: Verify OTP
+  // 3. Verify OTP
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setMessage({ text: '', type: '' });
+
     try {
       const res = await fetch('http://localhost:5174/verify-otp', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: username, otp })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          name: formData.username, 
+          otp: formData.otp 
+        })
       });
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message);
+        setMessage({ text: data.message, type: 'success' });
         setStep(4);
       } else {
-        setMessage(data.message);
+        setMessage({ text: data.message, type: 'error' });
       }
     } catch (error) {
-      setMessage("Network error.");
+      setMessage({ text: 'Network error!', type: 'error' });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
-  // STEP 4: Reset password
+  // 4. Reset password
   const handleReset = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setMessage({ text: '', type: '' });
+
     try {
       const res = await fetch('http://localhost:5174/reset-password', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: username, otp, newPassword })
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          name: formData.username, 
+          otp: formData.otp,
+          newPassword: formData.newPassword
+        })
       });
       const data = await res.json();
 
       if (res.ok) {
-        setMessage(data.message);
-        setStep(1);
-        setUsername('');
-        setEmail('');
-        setOtp('');
-        setNewPassword('');
+        setMessage({ 
+          text: data.message, 
+          type: 'success' 
+        });
+        setTimeout(() => navigate('/login'), 2000);
       } else {
-        setMessage(data.message);
+        throw new Error(data.message || 'Password reset failed');
       }
     } catch (error) {
-      setMessage("Network error.");
+      setMessage({ 
+        text: error.message, 
+        type: 'error' 
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center">
-      <form className="flex flex-col items-center w-full max-w-md p-8 border rounded shadow-md">
-        <h3 className="text-2xl font-semibold mb-4">Reset Password</h3>
-        {message && <p className="mb-4 text-red-500 font-semibold">{message}</p>}
-
-        {step === 1 && (
-          <>
-            <input
-              id="username"
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              disabled={loading}
-              required
-              placeholder="Username"
-              className="w-full p-2 mb-4 border rounded"
-            />
-
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={loading}
-              required
-              placeholder="Email"
-              className="w-full p-2 mb-4 border rounded"
-            />
-
-            <button disabled={loading} onClick={handleCheckUser} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
-              {loading ? "Checking…" : "Check account"}
-            </button>
-          </>
+    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-md">
+        <h2 className="text-2xl font-bold text-center text-gray-800">Forgot Your Password ？</h2>
+          <p className="text-sm text-gray-600">
+            To reset your password, please provide your username. An email will be sent with instructions to proceed.
+          </p>
+        {message.text && (
+          <div className={`p-3 rounded ${message.type === 'success' 
+            ? 'bg-green-100 text-green-800' 
+            : 'bg-red-100 text-red-800'}`}>
+            {message.text}
+          </div>
         )}
 
-        {step === 2 && (
-          <button disabled={loading} onClick={handleSendOtp} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
-            {loading ? "Sending…" : "Send OTP"}
+        <form className="space-y-4">
+          {/* Step 1: Username and Email */}
+          {step === 1 && (
+            <>
+              <div>
+                <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                  Username
+                </label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  value={formData.username}
+                  onChange={handleChange}
+                  disabled={loading}
+                  required
+                  className="w-full p-2 mt-1 border rounded-md"
+                />
+              </div>
+              <div>
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                  Email
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  disabled={loading}
+                  required
+                  className="w-full p-2 mt-1 border rounded-md"
+                />
+              </div>
+              <button
+                onClick={handleCheckUser}
+                disabled={loading}
+                className="w-full p-2 text-white bg-black rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {loading ? 'Checking...' : 'Send E-mail'}
+              </button>
+            </>
+          )}
+
+          {/* Step 2: Send OTP */}
+          {step === 2 && (
+            <div className="text-center">
+              <p className="mb-4">OTP will be sent to: <strong>{formData.email}</strong></p>
+              <button
+                onClick={handleSendOtp}
+                disabled={loading}
+                className="w-full p-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {loading ? 'Sending OTP...' : 'Send OTP'}
+              </button>
+            </div>
+          )}
+
+          {/* Step 3: Verify OTP */}
+          {step === 3 && (
+            <>
+              <div>
+                <label htmlFor="otp" className="block text-sm font-medium text-gray-700">
+                  Enter OTP
+                </label>
+                <input
+                  id="otp"
+                  name="otp"
+                  type="text"
+                  value={formData.otp}
+                  onChange={handleChange}
+                  disabled={loading}
+                  required
+                  className="w-full p-2 mt-1 border rounded-md"
+                />
+              </div>
+              <button
+                onClick={handleVerifyOtp}
+                disabled={loading}
+                className="w-full p-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {loading ? 'Verifying...' : 'Verify OTP'}
+              </button>
+            </>
+          )}
+
+          {/* Step 4: New Password */}
+          {step === 4 && (
+            <>
+              <div>
+                <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
+                  New Password
+                </label>
+                <input
+                  id="newPassword"
+                  name="newPassword"
+                  type="password"
+                  value={formData.newPassword}
+                  onChange={handleChange}
+                  disabled={loading}
+                  required
+                  minLength={6}
+                  className="w-full p-2 mt-1 border rounded-md"
+                />
+              </div>
+              <button
+                onClick={handleReset}
+                disabled={loading}
+                className="w-full p-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {loading ? 'Resetting...' : 'Reset Password'}
+              </button>
+            </>
+          )}
+        </form>
+
+        <div className="text-center">
+          <button
+            onClick={() => navigate('/login')}
+            className="w-full p-2 text-black bg-white border border-black rounded-md px-4 py-2 hover:bg-gray-100"          >
+            Back to Login
           </button>
-        )}
-
-        {step === 3 && (
-          <>
-            <input
-              id="otp"
-              type="text"
-              value={otp}
-              onChange={(e) => setOtp(e.target.value)}
-              disabled={loading}
-              required
-              placeholder="Enter OTP"
-              className="w-full p-2 mb-4 border rounded"
-            />
-
-            <button disabled={loading} onClick={handleVerifyOtp} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
-              {loading ? "Verifying…" : "Verify OTP"}
-            </button>
-          </>
-        )}
-
-        {step === 4 && (
-          <>
-            <input
-              id="newPassword"
-              type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              disabled={loading}
-              required
-              minLength={6}
-              placeholder="Enter new password"
-              className="w-full p-2 mb-4 border rounded"
-            />
-
-            <button disabled={loading} onClick={handleReset} className="w-full p-2 font-semibold rounded bg-blue-500 hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed text-gray-50">
-              {loading ? "Resetting…" : "Reset Password"}
-            </button>
-          </>
-        )}
-
-        {/* Back to login */}
-        <button disabled={loading} onClick={() => navigate('/login')} className="w-full p-2 mt-4 font-semibold rounded border">
-          Back to Login
-        </button>
-      </form>
+        </div>
+      </div>
     </div>
   );
 }
-

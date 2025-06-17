@@ -70,9 +70,9 @@ const storage = multer.diskStorage({
 // Different upload handlers
 const uploadTourImage = multer({ storage }).single('tour_image');
 const uploadTourEdit = multer({ storage }).single('tour_image');
-const uploadPaymentProof = multer({ storage }).fields([
-  { name: 'payment_proof', maxCount: 1 }
-]);
+// const uploadPaymentProof = multer({ storage }).fields([
+//   { name: 'payment_proof', maxCount: 1 }
+// ]);
 
 //////////////Payment
 app.post('/create-checkout-session', async (req, res) => {
@@ -514,7 +514,6 @@ app.post('/login', async (req, res) => {
 });
 
 //Forgot password
-// Email configuration
 const transporter = nodemailer.createTransport({ 
   service: 'gmail',
   auth: {
@@ -1085,14 +1084,14 @@ app.get('/payment_confirmation/:booking_id', (req, res) => {
 });
 
 // Submit payment
-app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => {
+app.post('/payment_confirmation/:booking_id',(req, res) => {
   const { booking_id } = req.params;
   const amount = parseFloat(req.body.amount);
-  const file = req.files?.payment_proof?.[0];
+  // const file = req.files?.payment_proof?.[0];
 
-  if (!file) {
-    return res.status(400).json({ success: false, message: 'No payment proof uploaded' });
-  }
+  // if (!file) {
+  //   return res.status(400).json({ success: false, message: 'No payment proof uploaded' });
+  // }
 
   // Step 1: Find user_id from the booking
   db.query('SELECT user_id FROM bookings WHERE booking_id = ?', [booking_id], (err, results) => {
@@ -1101,19 +1100,23 @@ app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => 
     }
 
     const user_id = results[0].user_id;
-    const paymentProofPath = '/uploads/' + file.filename;
+    // const paymentProofPath = '/uploads/' + file.filename;
     const status = 'pending';
     const transaction_date = new Date();
     const payment_date = new Date();
     const admin_id = 1; // static or fetched dynamically if needed
 
     // Step 2: Insert payment record into database including admin_id
+    // const sql = `
+    //   INSERT INTO payments 
+    //     (user_id, booking_id, amount, status, transaction_date, payment_date, payment_proof, admin_id) 
+    //   VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    // `;
     const sql = `
       INSERT INTO payments 
-        (user_id, booking_id, amount, status, transaction_date, payment_date, payment_proof, admin_id) 
+        (user_id, booking_id, amount, status, transaction_date, payment_date, admin_id) 
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `;
-
     const values = [
       user_id,
       booking_id,
@@ -1136,11 +1139,19 @@ app.post('/payment_confirmation/:booking_id', uploadPaymentProof, (req, res) => 
 });
 
 //Verify Payment
-// GET route to fetch payments
-app.get("/verify_payment", (req, res) => {
+// app.get("/verify_payment", (req, res) => {
+//   const query = `
+//     SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
+//            p.payment_proof, p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
+//     FROM payments p
+//     JOIN users u ON p.user_id = u.user_id
+//     JOIN bookings b ON p.booking_id = b.booking_id
+//     JOIN tours t ON b.tour_id = t.tour_id
+//   `;
+  app.get("/verify_payment", (req, res) => {
   const query = `
     SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
-           p.payment_proof, p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
+            p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
     FROM payments p
     JOIN users u ON p.user_id = u.user_id
     JOIN bookings b ON p.booking_id = b.booking_id

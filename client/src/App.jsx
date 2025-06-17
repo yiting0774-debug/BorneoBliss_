@@ -43,10 +43,6 @@ import PaymentMethod from './pages/payment_method.jsx';
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
-import Success from "./pages/success";
-import Cancel from "./pages/cancel";
-
-
 {/*Paypal*/}
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 export default function App() {
@@ -92,9 +88,6 @@ export default function App() {
           <Route path="/payment_method/:methodId" element={<PaymentMethod />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
-
-          <Route path="/success" element={<Success />} />
-          <Route path="/cancel" element={<Cancel />} />
 
           {/* Other */}
           <Route path="/map" element={<Map />} />

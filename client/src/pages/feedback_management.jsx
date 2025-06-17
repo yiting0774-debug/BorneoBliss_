@@ -107,7 +107,7 @@ const ManageFeedback = () => {
                                         style={{ marginLeft: '10px' }}
                                         onClick={() => handleStatusUpdate(feedback.feedback_id, feedback.status)}
                                     >
-                                        Update
+                                        {/* Update */}
                                     </button>
                                     <button
                                         style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}

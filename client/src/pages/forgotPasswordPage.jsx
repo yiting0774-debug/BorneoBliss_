@@ -152,8 +152,10 @@ export default function ForgotPassword() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="w-full max-w-md p-8 space-y-6 bg-white rounded-lg shadow-md">
-        <h2 className="text-2xl font-bold text-center text-gray-800">Reset Password</h2>
-        
+        <h2 className="text-2xl font-bold text-center text-gray-800">Forgot Your Password ？</h2>
+          <p className="text-sm text-gray-600">
+            To reset your password, please provide your username. An email will be sent with instructions to proceed.
+          </p>
         {message.text && (
           <div className={`p-3 rounded ${message.type === 'success' 
             ? 'bg-green-100 text-green-800' 
@@ -199,9 +201,9 @@ export default function ForgotPassword() {
               <button
                 onClick={handleCheckUser}
                 disabled={loading}
-                className="w-full p-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
+                className="w-full p-2 text-white bg-black rounded-md hover:bg-blue-700 disabled:bg-gray-400"
               >
-                {loading ? 'Checking...' : 'Check Account'}
+                {loading ? 'Checking...' : 'Send E-mail'}
               </button>
             </>
           )}
@@ -281,8 +283,7 @@ export default function ForgotPassword() {
         <div className="text-center">
           <button
             onClick={() => navigate('/login')}
-            className="text-sm text-blue-600 hover:underline"
-          >
+            className="w-full p-2 text-black bg-white border border-black rounded-md px-4 py-2 hover:bg-gray-100"          >
             Back to Login
           </button>
         </div>

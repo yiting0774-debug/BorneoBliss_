@@ -62,7 +62,7 @@ export default function App() {
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/book_tour/:id" element={<BookTour />} />
+          <Route path="/book_tour" element={<BookTour />} />
           <Route path="/edit_tour/:id" element={<EditTour />} />
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
@@ -81,9 +81,10 @@ export default function App() {
           <Route path="/business/management" element={<BusinessManagement />} />
 
           {/* Booking & Payment */}
-          <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
-          <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
-          <Route path="/feedback_form/:id" element={<FeedbackForm />} />
+          <Route path="/book_confirmation" element={<BookConfirmation />} />
+          <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
+          {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
+          <Route path="/feedback_form" element={<FeedbackForm />} />
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/create-checkout-session" element={<CreateCheckoutSession />} />
           <Route path="/payment_method/:methodId" element={<PaymentMethod />} />

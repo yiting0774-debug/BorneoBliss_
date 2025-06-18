@@ -14,7 +14,7 @@ const BookTour = () => {
     ticket_count: '',
     check_in_date: '',
     check_out_date: '',
-    bulk_order: 0, // This will be set internally
+    bulk_order: 0, 
   });
 
   const navigate = useNavigate();
@@ -22,7 +22,9 @@ const BookTour = () => {
   useEffect(() => {
     const fetchUserAndTours = async () => {
       try {
-        const userRes = await axios.get(`http://localhost:5174/book_tour/${id}`);
+        const userRes = await axios.get(`http://localhost:5174/book_tour`, {
+          withCredentials: true // ✅ Include credentials for session
+        });
         if (userRes.data.success) {
           setRegistrationId(userRes.data.account_type);
           if (!sessionStorage.getItem('user_id')) {
@@ -35,8 +37,11 @@ const BookTour = () => {
         setError('Failed to fetch user registration info');
         return;
       }
+
       try {
-        const toursRes = await axios.get('http://localhost:5174/manage_tour');
+        const toursRes = await axios.get('http://localhost:5174/manage_tour', {
+          withCredentials: true // ✅ Include credentials
+        });
         if (Array.isArray(toursRes.data)) {
           setTours(toursRes.data);
         } else if (toursRes.data.success && toursRes.data.tours) {
@@ -52,7 +57,6 @@ const BookTour = () => {
   }, [id]);
 
   useEffect(() => {
-    // Update bulk_order internally
     const ticketNum = Number(formData.ticket_count);
     if (registrationId === 2 && ticketNum >= 15) {
       setFormData((prev) => ({
@@ -98,11 +102,9 @@ const BookTour = () => {
       return;
     }
 
-    // Get the current date (without time)
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    // Convert form dates to Date
     const checkIn = new Date(formData.check_in_date);
     const checkOut = new Date(formData.check_out_date);
 
@@ -133,11 +135,15 @@ const BookTour = () => {
 
     setLoading(true);
     try {
-      const response = await axios.post(`http://localhost:5174/book_tour/${id}`, bookingData);
+      const response = await axios.post(
+        `http://localhost:5174/book_tour`,
+        bookingData,
+        { withCredentials: true } 
+      );
       if (response.data.success) {
         setMessage({ type: 'success', content: 'Tour booked successfully!' });
         setTimeout(() => {
-          navigate(`/book_confirmation/${response.data.booking_id}`);
+        navigate(`/book_confirmation`, { state: { booking_id: response.data.booking_id }});
         }, 2000);
       } else {
         setMessage({ type: 'error', content: response.data.message || 'Tour booking error!' });
@@ -160,8 +166,6 @@ const BookTour = () => {
           <label>Tour</label>
           <select name="tour_id" value={formData.tour_id} onChange={handleChange} style={styles.input}>
             <option value="">-- Select a Tour --</option>
-
-            {/* Loop through tours safely */}
             {tours.map((tour) => (
               <option
                 key={tour.tour_id ?? tour.id ?? tour._id ?? Math.random()}
@@ -204,8 +208,6 @@ const BookTour = () => {
             style={styles.input}
           />
         </div>
-
-        {/* We do NOT show the bulk_order field here */}
 
         <button type="submit" disabled={loading} style={styles.button}>
           {loading ? 'Booking...' : 'Book Tour'}

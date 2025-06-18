@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import './i18n';
+import "./i18n";
 import Home from "./pages/home";
 import Login from "./pages/login";
 import Register from "./pages/registration";
@@ -10,6 +10,7 @@ import ExperiencePage from "./pages/experience";
 import TravelIdeasPage from "./pages/ideas";
 import TourDetailsPage from "./pages/TourDetails";
 import EventsPage from "./pages/events";
+import OrderSummaryPage from "./pages/orderSummary";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -35,46 +36,46 @@ import Map from "./pages/map";
 import ForgotPassword from "./pages/forgotPasswordPage";
 import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
-// import FeedbackForm from "./pages/feedback_form";
+import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
 export default function App() {
   return (
-    <PayPalScriptProvider options={{ clientId: "test" }}>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/registration" element={<Register />} />
-          <Route path="/borneo" element={<AboutBorneoPage />} />
-          <Route path="/tours" element={<DealsPackagesPage />} />
-          <Route path="/experience" element={<ExperiencePage />} />
-          <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-          <Route path="/tour/:id" element={<TourDetailsPage />} />
-          <Route path="/events" element={<EventsPage />} />
-          <Route path="/user/management" element={<ManageUser />} />
-          <Route path="/manage_tour" element={<ManageTours />} />
-          <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/book_tour" element={<BookTour />} />
-          <Route path="/edit_tour/:id" element={<EditTour />} />
-          <Route path="/delete_tour" element={<DeleteTour />} />
-          <Route path="/update_tour" element={<UpdateTour />} />
-          <Route path="/view_tours" element={<ViewTour />} />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registration" element={<Register />} />
+        <Route path="/borneo" element={<AboutBorneoPage />} />
+        <Route path="/tours" element={<DealsPackagesPage />} />
+        <Route path="/experience" element={<ExperiencePage />} />
+        <Route path="/travel-ideas" element={<TravelIdeasPage />} />
+        <Route path="/tour/:id" element={<TourDetailsPage />} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/user/management" element={<ManageUser />} />
+        <Route path="/manage_tour" element={<ManageTours />} />
+        <Route path="/add_tour" element={<AddTour />} />
+        <Route path="/book_tour" element={<BookTour />} />
+        <Route path="/edit_tour/:id" element={<EditTour />} />
+        <Route path="/delete_tour" element={<DeleteTour />} />
+        <Route path="/update_tour" element={<UpdateTour />} />
+        <Route path="/view_tours" element={<ViewTour />} />
+        <Route path="/order" element={<OrderSummaryPage />} />
 
-          {/* Admin */}
-          {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/registration" element={<AdminRegister />} />
-          <Route path="/verify/payment" element={<VerifyPayment />} />
+        {/* Admin */}
+        {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/registration" element={<AdminRegister />} />
+        <Route path="/verify/payment" element={<VerifyPayment />} />
 
-          {/* Personal */}
-          <Route path="/personal/registration" element={<PersonalRegister />} />
+        {/* Personal */}
+        <Route path="/personal/registration" element={<PersonalRegister />} />
 
-          {/* Business */}
-          <Route path="/business/registration" element={<BusinessRegister />} />
-          <Route path="/business/management" element={<BusinessManagement />} />
+        {/* Business */}
+        <Route path="/business/registration" element={<BusinessRegister />} />
+        <Route path="/business/management" element={<BusinessManagement />} />
 
           {/* Booking & Payment */}
           <Route path="/book_confirmation" element={<BookConfirmation />} />
@@ -85,14 +86,13 @@ export default function App() {
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 
-          {/* Other */}
-          <Route path="/map" element={<Map />} />
-          <Route path="/forgot" element={<ForgotPassword />} />
+        {/* Other */}
+        <Route path="/map" element={<Map />} />
+        <Route path="/forgot" element={<ForgotPassword />} />
 
-          {/* 404 fallback */}
-          <Route path="*" element={<PageNotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </PayPalScriptProvider>
+        {/* 404 fallback */}
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

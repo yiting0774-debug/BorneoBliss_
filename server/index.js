@@ -8,7 +8,6 @@ const path = require('path');
 const fs = require('fs');
 const nodemailer = require("nodemailer");
 const cookieParser = require("cookie-parser");
-const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
 const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
 
@@ -27,7 +26,8 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
+app.use('/uploads/proof', express.static(path.join(__dirname, 'uploads/proof')));
 app.use(cookieParser()); // for accessing cookies
 
 // Connect to the database
@@ -52,20 +52,45 @@ app.get('/', (req, res) => {
   res.send(`🌴 Welcome to the Borneo Bliss API<br/>Server is up and running smoothly, ready to handle requests.`);
 });
 
-// Ensure 'uploads/' directory exists
-const uploadDir = path.join(__dirname, 'uploads');
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
-}
+// Ensure upload directories exist
+const uploadDir = (dir) => {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+};
+uploadDir(path.join(__dirname, '../client/src/assets/uploads'));
+uploadDir(path.join(__dirname, 'uploads/proof'));
+
 // Multer storage setup
 const storage = multer.diskStorage({
   destination: (req, file, cb) => cb(null, 'uploads/'),
   filename: (req, file, cb) => cb(null, Date.now() + '-' + file.originalname)
 });
 
-// Different upload handlers
-const uploadTourImage = multer({ storage }).single('tour_image');
-const uploadTourEdit = multer({ storage }).single('tour_image');
+// Tour image storage (frontend folder)
+const tourStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, '../client/src/assets/uploads'));
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + '_' + file.originalname);
+  }
+});
+const uploadTourImage = multer({ storage: tourStorage }).single('image');
+const uploadTourEdit = multer({ storage: tourStorage }).single('image');
+
+// Payment proof storage (backend folder)
+const paymentStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, 'uploads/proof'));
+  },
+  filename: (req, file, cb) => {
+    cb(null, Date.now() + '_' + file.originalname);
+  }
+});
+const uploadPaymentProof = multer({ storage: paymentStorage }).fields([
+  { name: 'payment_proof', maxCount: 1 }
+]);
 
 
 //session for admin
@@ -654,10 +679,9 @@ app.post('/add_tour', uploadTourImage, (req, res) => {
     return res.status(400).json({ success: false, message: 'Image file is required.' });
   }
 
-  const imagePath = '/uploads/' + req.file.filename;
+  const imagePath = req.file.filename;
 
   const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
-
   db.query(sql, [name, description, price, imagePath, place_type], (err, result) => {
     if (err) {
       console.error('Database error:', err);
@@ -710,7 +734,7 @@ app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
     let query, params;
 
     if (imageFile) {
-      const imagePath = '/uploads/' + imageFile.filename;
+      const imagePath = imageFile.filename;
       query = `UPDATE tours SET name = ?, description = ?, price = ?, image_path = ? WHERE tour_id = ?`;
       params = [name, description, price, imagePath, tour_id];
     } else {
@@ -721,16 +745,15 @@ app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
     const [result] = await db.promise().query(query, params);
 
     if (result.affectedRows > 0) {
-      return res.json({ success: true, message: 'Tour updated successfully!' });
+      res.json({ success: true, message: 'Tour updated successfully!' });
     } else {
-      return res.status(404).json({ success: false, message: 'Tour not found.' });
+      res.status(404).json({ success: false, message: 'Tour not found.' });
     }
   } catch (err) {
     console.error('Server error:', err);
     res.status(500).json({ success: false, message: 'Server error occurred.' });
   }
 });
-
 
 //Delete Tour
 app.get('/delete_tour', async (req, res) => {
@@ -905,7 +928,7 @@ app.get('/place-types', (req, res) => {
       return res.status(500).json({ message: 'Failed to load place types' });
     }
 
-    const enumRaw = results[0].Type; // e.g. enum('culture','adventure','nature')
+    const enumRaw = results[0].Type;
 
     const placeTypes = enumRaw
       .match(/enum\((.*)\)/)[1]
@@ -1106,7 +1129,6 @@ app.post('/feedback_form', (req, res) => {
     return res.json({ success: false, message: 'Invalid request' });
   }
 });
-
 
 // Payment Confirmation
 app.get('/payment_confirmation', (req, res) => {

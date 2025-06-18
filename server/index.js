@@ -10,14 +10,7 @@ const nodemailer = require("nodemailer");
 const cookieParser = require("cookie-parser");
 const CryptoJS = require('crypto-js');
 require('dotenv').config(); 
-
-//Stripe
 const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
-
-const storeItems = new Map([[
-  1,{priceInCents: 10000, name:'A'}
-  [2,{priceInCents:20000,name:'B'}],
-]])
 
 const app = express();
 const port = process.env.PORT || 5174; 
@@ -28,8 +21,8 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
   allowedHeaders: ['Content-Type'],  
 };
-app.use(cors({ origin:'http://localhost:5173', credentials: true }));
 
+app.use(cors({ origin:'http://localhost:5173', credentials: true }));
 app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
@@ -55,7 +48,6 @@ db.connect((err) => {
   console.log('Connected to the database with ID ' + db.threadId);
 });
 
-
 // Ensure 'uploads/' directory exists
 const uploadDir = path.join(__dirname, 'uploads');
 if (!fs.existsSync(uploadDir)) {
@@ -70,54 +62,57 @@ const storage = multer.diskStorage({
 // Different upload handlers
 const uploadTourImage = multer({ storage }).single('tour_image');
 const uploadTourEdit = multer({ storage }).single('tour_image');
-// const uploadPaymentProof = multer({ storage }).fields([
-//   { name: 'payment_proof', maxCount: 1 }
-// ]);
 
-//////////////Payment
-app.post('/create-checkout-session', async (req, res) => {
-    try {
-        const { tour_name, amount } = req.body;
+//////////////Payment ---- Considered to deleted for card
+// app.post('/create-checkout-session', async (req, res) => {
+//     try {
+//         const { tour_name, amount } = req.body;
+//         const amountInCents = Math.round(amount * 100);
+//         const checkoutSession = await stripe.checkout.sessions.create({ 
+//             payment_method_types: ['card', 'fpx'],
+//             line_items: [
+//                 {
+//                     price_data: {
+//                         currency: 'MYR',
+//                         product_data: { name: tour_name },
+//                         unit_amount: amountInCents,
+//                     },
+//                     quantity: 1,
+//                 },
+//             ],
+//             mode: 'payment',
+//         });
 
-        // amount in cents
-        const amountInCents = Math.round(amount * 100);
+//         res.json({ url: checkoutSession.url });
+//     } catch (err) {
+//         console.error(err);
+//         res.status(500).json({ error: err.message });
+//     }
+// });
 
-        // create checkout
-        const checkoutSession = await stripe.checkout.sessions.create({ 
-            payment_method_types: ['card', 'fpx'], // enable both
-            line_items: [
-                {
-                    price_data: {
-                        currency: 'MYR',
-                        product_data: { name: tour_name },
-                        unit_amount: amountInCents,
-                    },
-                    quantity: 1,
-                },
-            ],
-            mode: 'payment',
-            success_url: 'http://localhost:5174/success',
-            cancel_url: 'http://localhost:5174/cancel',
-        });
 
-        res.json({ url: checkoutSession.url });
-    } catch (err) {
-        console.error(err);
-        res.status(500).json({ error: err.message });
-    }
-});
-app.get('/success', (req, res) => {
-  res.send("Payment successful!");
-});
+//session for admin
+const session = require('express-session');
 
-// Or for cancel
-app.get('/cancel', (req, res) => {
-  res.send("Payment was canceled.");
-});
+app.use(session({
+  secret: 'borneo-bliss-da-goat',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { 
+    secure: false, 
+    httpOnly: true,
+    maxAge: 1000 * 60 * 60,
+    sameSite: 'lax'
+  }
+}));
 
 //Admin dashboard
-app.get('/admin/dashboard/:admin_id', (req, res) => {
-  const adminId = req.params.admin_id;
+app.get('/admin/dashboard', (req, res) => {
+  const adminId = req.session.admin?.admin_id;
+
+  if (!adminId) {
+    return res.status(401).json({ success: false, message: 'Unauthorized access. Please login.' });
+  }
 
   db.query('SELECT * FROM admins WHERE admin_id = ?', [adminId], (err, adminResults) => {
     if (err) {
@@ -130,7 +125,10 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
     }
 
     const admin = adminResults[0];
-    const dashboardData = { admin };
+
+    const dashboardData = {
+      admin: { name: admin.name, email: admin.email }
+    };
 
     const countQueries = {
       tourCount: 'SELECT COUNT(*) AS count FROM tours',
@@ -156,13 +154,7 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
         if (completed === keys.length) {
           res.json({
             success: true,
-            admin: dashboardData.admin,
-            tourCount: dashboardData.tourCount,
-            bookingCount: dashboardData.bookingCount,
-            paymentCount: dashboardData.paymentCount,
-            feedbackCount: dashboardData.feedbackCount,
-            userCount: dashboardData.userCount,
-            businessCount: dashboardData.businessCount
+            ...dashboardData
           });
         }
       });
@@ -170,9 +162,10 @@ app.get('/admin/dashboard/:admin_id', (req, res) => {
   });
 });
 
+
 // POST update admin name and email
-app.post('/admin/dashboard/:admin_id', (req, res) => {
-  const adminId = req.params.admin_id;
+app.post('/admin/dashboard', (req, res) => {
+  const adminId = req.session.admin?.admin_id;
   const { name, email } = req.body;
 
   if (!name || !email) {
@@ -189,6 +182,16 @@ app.post('/admin/dashboard/:admin_id', (req, res) => {
   });
 });
 
+//destroy session when admin log out
+app.get('/logout', (req, res) => {
+  req.session.destroy(err => {
+    if (err) {
+      return res.status(500).json({ success: false, message: 'Logout failed' });
+    }
+    res.clearCookie('connect.sid');
+    res.json({ success: true, message: 'Logged out successfully' });
+  });
+});
 
 // GET users
 app.get('/user_management', (req, res) => {
@@ -443,7 +446,7 @@ app.post('/business/registration', async (req, res) => {
 });
 
 
-//Login
+// Login Route
 app.post('/login', async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -453,7 +456,7 @@ app.post('/login', async (req, res) => {
     }
 
     // Check Admins Table
-    const adminSql = 'SELECT * FROM admins WHERE name = ?'; 
+    const adminSql = 'SELECT * FROM admins WHERE name = ?';
     db.query(adminSql, [username], async (adminErr, adminResults) => {
       if (adminErr) {
         console.error('Admin query error:', adminErr);
@@ -464,6 +467,15 @@ app.post('/login', async (req, res) => {
         const admin = adminResults[0];
         const isAdminMatch = await bcrypt.compare(password, admin.password);
         if (isAdminMatch) {
+          // ✅ Set admin session
+          req.session.admin = {
+            admin_id: admin.admin_id,
+            name: admin.name,
+            email: admin.email
+          };
+
+          console.log('Admin session set:', req.session.admin); // Debug
+
           return res.json({
             success: true,
             role: 'admin',
@@ -478,7 +490,6 @@ app.post('/login', async (req, res) => {
       // Check Users Table
       const userSql = 'SELECT * FROM users WHERE name = ? OR company_name = ?';
       db.query(userSql, [username, username], async (userErr, userResults) => {
-      
         if (userErr) {
           console.error('User query error:', userErr);
           return res.json({ success: false, message: 'Database error' });
@@ -491,6 +502,13 @@ app.post('/login', async (req, res) => {
         const user = userResults[0];
         const isUserMatch = await bcrypt.compare(password, user.password);
         if (isUserMatch) {
+          // ✅ Optional: Set user session
+          req.session.user = {
+            user_id: user.user_id,
+            name: user.name,
+            account_type: user.account_type
+          };
+
           return res.json({
             success: true,
             role: 'user',
@@ -506,12 +524,12 @@ app.post('/login', async (req, res) => {
         }
       });
     });
-
   } catch (error) {
     console.error('Unexpected error:', error);
     return res.json({ success: false, message: 'Unexpected server error' });
   }
 });
+
 
 //Forgot password
 const transporter = nodemailer.createTransport({ 
@@ -906,13 +924,11 @@ app.get('/book_confirmation/:booking_id', (req, res) => {
   });
 });
 
-
-// Feedback form - Get user info
+// GET user info
 app.get('/feedback_form/:id', (req, res) => {
   const user_id = req.params.id;
 
-const query = 'SELECT * FROM users WHERE user_id = ?';
-
+  const query = 'SELECT * FROM users WHERE user_id = ?';
   db.query(query, [user_id], (err, results) => {
     if (err) {
       console.error('Failed to fetch user:', err);
@@ -923,23 +939,19 @@ const query = 'SELECT * FROM users WHERE user_id = ?';
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    return res.json({
-      success: true,
-      user: results[0],
-    });
+    return res.json({ success: true, user: results[0] });
   });
 });
-// Feedback form
+
+// POST feedback
 app.post('/feedback_form/:id', (req, res) => {
   const user_id = req.params.id;
   const { rating, comment } = req.body;
 
-  // Basic validation
   if (!user_id || !rating || !comment) {
     return res.status(400).json({ success: false, message: 'Missing fields.' });
   }
 
-  // Validate rating range
   const ratingNum = parseInt(rating, 10);
   if (isNaN(ratingNum) || ratingNum < 1 || ratingNum > 5) {
     return res.status(400).json({ success: false, message: 'Rating must be a number between 1 and 5.' });
@@ -949,7 +961,6 @@ app.post('/feedback_form/:id', (req, res) => {
     return res.status(400).json({ success: false, message: 'Comment cannot be empty.' });
   }
 
-  // Find tour for the user
   const findTourQuery = `
     SELECT tour_id 
     FROM bookings 
@@ -970,19 +981,17 @@ app.post('/feedback_form/:id', (req, res) => {
 
     const tour_id = results[0].tour_id;
 
-    // Insert feedback
     const insertFeedbackQuery = `
       INSERT INTO feedbacks (user_id, tour_id, rating, comment, submitted_at, rating_date, status, admin_id)
-      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'pending', 1)
+      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'pending',?)
     `;
 
-    db.query(insertFeedbackQuery, [user_id, tour_id, ratingNum, comment.trim()], (err2, result) => {
+db.query(insertFeedbackQuery, [user_id, tour_id, ratingNum, comment.trim(), null], (err2, result) => {
       if (err2) {
         console.error('Error inserting feedback!', err2);
         return res.status(500).json({ success: false, message: 'Database error after insert' });
       }
 
-      // Retrieve the newly-inserted feedback with limited fields
       const newId = result.insertId;
       db.query(
         `SELECT user_id, tour_id, comment, submitted_at, rating_date, status FROM feedbacks WHERE feedback_id = ? LIMIT 1`,
@@ -996,14 +1005,13 @@ app.post('/feedback_form/:id', (req, res) => {
           res.json({ 
             success: true, 
             message: 'Feedback submitted successfully!', 
-            feedback: newFeedback[0] // only show limited fields
+            feedback: newFeedback[0] 
           });
         }
       );
     });
   });
 });
-
 
 //Feedback_Management
 app.get('/feedback_management', (req, res) => {

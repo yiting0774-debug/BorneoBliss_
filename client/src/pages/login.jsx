@@ -33,10 +33,11 @@ export default function Login() {
     setError('');
 
     try {
-      // Send login request to backend
       const res = await axios.post('http://localhost:5174/login', {
         username,
-        password, // Send the password directly without hashing
+        password
+      }, {
+        withCredentials: true // ✅ include cookies for session
       });
 
       if (res.data.success) {

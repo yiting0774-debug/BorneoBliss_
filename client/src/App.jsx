@@ -35,7 +35,7 @@ import Map from "./pages/map";
 import ForgotPassword from "./pages/forgotPasswordPage";
 import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
-import FeedbackForm from "./pages/feedback_form";
+// import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
@@ -57,14 +57,15 @@ export default function App() {
           <Route path="/user/management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
           <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/book_tour/:id" element={<BookTour />} />
+          <Route path="/book_tour" element={<BookTour />} />
           <Route path="/edit_tour/:id" element={<EditTour />} />
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
           <Route path="/view_tours" element={<ViewTour />} />
 
           {/* Admin */}
-          <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} />
+          {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
+          <Route path="/admin/dashboard" element={<AdminDashboard />} />
           <Route path="/admin/registration" element={<AdminRegister />} />
           <Route path="/verify/payment" element={<VerifyPayment />} />
 
@@ -76,11 +77,13 @@ export default function App() {
           <Route path="/business/management" element={<BusinessManagement />} />
 
           {/* Booking & Payment */}
-          <Route path="/book_confirmation/:booking_id" element={<BookConfirmation />} />
-          <Route path="/payment_confirmation/:booking_id" element={<PaymentConfirmation />} />
-          <Route path="/feedback_form/:id" element={<FeedbackForm />} />
+          <Route path="/book_confirmation" element={<BookConfirmation />} />
+          <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
+          {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
+          <Route path="/feedback_form" element={<FeedbackForm />} />
           <Route path="/feedback/management" element={<ManageFeedback />} />
-          <Route path="/view/booking" element={<ViewBookings />} />
+          <Route path="/verify_payment" element={<VerifyPayment />} />
+          <Route path="/view_booking" element={<ViewBookings />} />
 
           {/* Other */}
           <Route path="/map" element={<Map />} />

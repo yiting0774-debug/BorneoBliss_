@@ -9,47 +9,52 @@ const FeedbackForm = () => {
     const [comment, setComment] = useState('');
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const checkUser = async () => {
-            if (!id) {
-                setError('Invalid tour ID.');
-                return;
-            }
-
+        const fetchUser = async () => {
             try {
-                const response = await axios.get(`http://localhost:5174/feedback_form/${id}`);
+                const userRes = await axios.get('http://localhost:5174/book_tour', {
+                withCredentials: true,
+                });
                 if (response.data.success) {
+                    setUser(response.data.user);
                 } else {
                     setError(response.data.message || 'User not found.');
                 }
-            } catch (error) {
-                console.error('Error fetching user:', error);
-                setError('Failed to load user data.');
+            } catch (err) {
+                console.error('Error fetching user:', err);
+                if (err.response?.data?.message) {
+                    setError(err.response.data.message);
+                } else {
+                    setError('Failed to load user data.');
+                }
             }
         };
-
-        checkUser();
-    }, [id]);
+        fetchUser();
+    }, []);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setSuccess('');
 
-        if (!rating || !comment.trim()) {
-            setError('Please provide both a rating and a comment.');
+        if (rating < 1 || rating > 5 || !comment.trim()) {
+            setError('Please provide a valid rating (1–5) and a comment.');
             return;
         }
 
         try {
-            const response = await axios.post(`http://localhost:5174/feedback_form/${id}`, {
-                rating,
-                comment,
-            });
+            setLoading(true);
+            const response = await axios.post(
+                'http://localhost:5174/feedback_form',
+                { rating, comment },
+                { withCredentials: true }
+            );
 
             if (response.data.success) {
-                setSuccess('Thank you for your feedback!');
+                setSuccess(response.data.message || 'Thank you for your feedback!');
                 setRating(1);
                 setComment('');
             } else {
@@ -57,13 +62,20 @@ const FeedbackForm = () => {
             }
         } catch (err) {
             console.error('Submission error:', err);
-            setError('An unexpected error occurred.');
+            if (err.response?.data?.message) {
+                setError(err.response.data.message);
+            } else {
+                setError('An unexpected error occurred.');
+            }
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <div style={styles.container}>
             <h2>Provide Your Feedback</h2>
+            {user && <p>Welcome, <strong>{user.name}</strong></p>}
             {error && <p style={styles.error}>{error}</p>}
             {success && <p style={styles.success}>{success}</p>}
 
@@ -90,9 +102,13 @@ const FeedbackForm = () => {
                     required
                 ></textarea><br /><br />
 
-                <button type="submit">
-                    <FaChartColumn style={{ marginRight: '8px' }} />
-                    Submit Feedback
+                <button type="submit" disabled={loading}>
+                    {loading ? 'Submitting...' : (
+                        <>
+                            <FaChartColumn style={{ marginRight: '8px' }} />
+                            Submit Feedback
+                        </>
+                    )}
                 </button>
             </form>
         </div>

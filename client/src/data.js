@@ -2,11 +2,6 @@ const data = {
     /************ ENGLISH **************/
     en: {
         title: "English",
-        categories: {
-            adventure: "Adventure",
-            culture: "Culture",
-            nature: "Nature"
-        },
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
         // ==========     ADVENTURES CATEGORY     ===========
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -733,7 +728,7 @@ const data = {
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
         // =============     TOUR PACKAGES      =============
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-        packages: [
+        package: [
             {
                 name: "Wild Borneo: Wildlife & Tribal Experience",
                 duration: "5 Days 4 Nights",

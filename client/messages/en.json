@@ -27,7 +27,6 @@
     "alert": "Travel Alert",
     "disclaimer": "Disclaimer",
     "follow": "Follow Us",
-    "subscribe": "Subscribe",
     "newsletter": "Newsletter",
     "username": "Username",
     "password": "Password",
@@ -95,6 +94,10 @@
         "cus": "Customer Reviews",
         "write": "Write a review",
         "ask": "Ask a question"
+    },
+    "idea": {
+        "state": "State",
+        "duration": "Duration"
     },
     "error": {
         "server": "Server error: ",

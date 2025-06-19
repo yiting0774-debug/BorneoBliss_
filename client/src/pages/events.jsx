@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import SubscribeNewsletter from "../components/subscribtion";
 import Header from "../components/header";
 import Footer from "../components/footer";
 
@@ -81,9 +80,6 @@ export default function EventsPage() {
                 </div>
             </div>
         </div>
-
-        {/* Newsletter Section */}
-        <SubscribeNewsletter />
 
         <Footer />
     </>

@@ -1,7 +1,6 @@
 import React from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
-import SubscribeNewsletter from "../components/subscribtion";
 import { FaChevronRight } from "react-icons/fa";
 import "swiper/css";
 import "swiper/css/navigation";

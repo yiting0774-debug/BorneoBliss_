@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+const api = axios.create({
+  baseURL: "http://localhost:5174",
+  withCredentials: true
+});
+
 const AddTour = () => {
   const [formData, setFormData] = useState({
     name: '',

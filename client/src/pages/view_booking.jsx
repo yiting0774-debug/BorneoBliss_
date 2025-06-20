@@ -1,39 +1,44 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
+const api = axios.create({
+  baseURL: "http://localhost:5174",
+  withCredentials: true, // ✅ Ensure cookies/sessions are sent
+});
+
 const ViewBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  // Fetch booking data
   useEffect(() => {
     fetchBookings();
   }, []);
 
   const fetchBookings = async () => {
     try {
-      const response = await axios.get("http://localhost:5174/view_booking");
-
-      setBookings(response.data);
-      setError('');
+      const res = await api.get("/view_booking");
+      setBookings(res.data);
+      setError("");
     } catch (err) {
+      console.error("Fetch error:", err);
       setError("Failed to load bookings.");
     }
   };
 
-  // Update booking status
   const handleStatusChange = async (booking_id, new_status) => {
     try {
-      const response = await axios.post("http://localhost:5174/api/bookings/update", {
+      const res = await api.post("/api/bookings/update", {
         booking_id,
         new_status,
       });
-      setMessage(response.data.message);
-      setError('');
+
+      setMessage(res.data.message);
+      setError("");
       fetchBookings();
     } catch (err) {
-      setMessage('');
+      console.error("Update error:", err);
+      setMessage("");
       setError("Failed to update booking status.");
     }
   };
@@ -41,11 +46,10 @@ const ViewBookings = () => {
   return (
     <div style={{ padding: "20px" }}>
       <h2>View & Manage Bookings</h2>
-
       {error && <p style={{ color: "red" }}>{error}</p>}
       {message && <p style={{ color: "green" }}>{message}</p>}
 
-      <table border="1" cellPadding="8">
+      <table border="1" cellPadding="8" style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
             <th>Booking ID</th>
@@ -66,13 +70,13 @@ const ViewBookings = () => {
               <td>{row.status.charAt(0).toUpperCase() + row.status.slice(1)}</td>
               <td>
                 <select
-                    value={row.status}
-                    onChange={(e) => handleStatusChange(row.booking_id, e.target.value)}
+                  value={row.status}
+                  onChange={(e) => handleStatusChange(row.booking_id, e.target.value)}
                 >
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
+                  <option value="pending">Pending</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
                 </select>
               </td>
             </tr>
@@ -84,4 +88,3 @@ const ViewBookings = () => {
 };
 
 export default ViewBookings;
-

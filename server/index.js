@@ -176,44 +176,87 @@ app.get('/user_management', (req, res) => {
     res.json(results);
   });
 });
-
-// POST update user
 app.post('/user_management', (req, res) => {
-  const { user_id, name, phone, email, country, admin_id } = req.body;  // match admin
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  const { user_id, name, phone, email, country, admin: isAdmin } = req.body;
 
   if (!user_id || !name || !email) {
     return res.status(400).json({ message: 'Required fields missing' });
   }
 
-  const adminValue = admin_id ? 1 : 0;
-
   const query = `
-    UPDATE users SET name = ?, phone = ?, email = ?, country = ?, admin_id = ?
+    UPDATE users 
+    SET name = ?, phone = ?, email = ?, country = ?, is_admin = ?, admin_id = ?
     WHERE user_id = ?
   `;
 
-  db.query(query, [name, phone, email, country, admin_id, user_id], (err, result) => {
-    if (err) {
-      console.error('Error updating user:', err);
-      return res.status(500).json({ message: 'Error updating user' });
+  db.query(
+    query,
+    [name, phone, email, country, isAdmin ? 1 : 0, admin.admin_id, user_id],
+    (err, result) => {
+      if (err) {
+        console.error('Error updating user:', err);
+        return res.status(500).json({ message: 'Error updating user' });
+      }
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ message: 'User not found' });
+      }
+
+      res.json({ message: 'User updated successfully!', success: true });
     }
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ message: 'User not found' });
-    }
-    res.json({ message: 'User updated successfully!', success: true });
-  });
+  );
 });
 
 
 // Business Management API
+// GET all business users
 app.get('/business/management', (req, res) => {
-  const query = `SELECT user_id, company_name, business_reg_number, email, phone, account_manager FROM users WHERE account_type = '2'`;
+  const query = `
+    SELECT user_id, company_name, business_reg_number, email, phone, account_manager 
+    FROM users 
+    WHERE account_type = '2'
+  `;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
       return res.status(500).json({ message: 'Error fetching business accounts' });
     }
     res.json(results);
+  });
+});
+// POST update business user
+app.post('/business/management', (req, res) => {
+  const { user_id, company_name, business_reg_number, email, phone, account_manager } = req.body;
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  if (!user_id || !company_name || !email) {
+    return res.status(400).json({ message: 'Required fields missing' });
+  }
+
+  const sql = `
+    UPDATE users 
+    SET company_name = ?, business_reg_number = ?, email = ?, phone = ?, account_manager = ?, admin_id = ?
+    WHERE user_id = ?
+  `;
+  db.query(sql, [company_name, business_reg_number, email, phone, account_manager, admin.admin_id, user_id], (err, result) => {
+    if (err) {
+      console.error('Error updating business user:', err);
+      return res.status(500).json({ message: 'Error updating business user' });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Business user not found' });
+    }
+    res.json({ message: 'Business user updated successfully!', success: true });
   });
 });
 
@@ -645,6 +688,8 @@ app.delete('/api/delete_tours', (req, res) => {
 //Add tour
 app.post('/add_tour', uploadTourImage, (req, res) => {
   const { name, description, price, place_type } = req.body;
+  const admin_id = req.session?.admin?.admin_id;
+
 
   if (!req.file) {
     return res.status(400).json({ success: false, message: 'Image file is required.' });
@@ -652,9 +697,9 @@ app.post('/add_tour', uploadTourImage, (req, res) => {
 
   const imagePath = '/uploads/' + req.file.filename;
 
-  const sql = `INSERT INTO tours (name, description, price, image_path, place_type) VALUES (?, ?, ?, ?, ?)`;
+  const sql = `INSERT INTO tours (name, description, price, image_path, place_type, admin_id) VALUES (?, ?, ?, ?, ?, ?)`;
 
-  db.query(sql, [name, description, price, imagePath, place_type], (err, result) => {
+  db.query(sql, [name, description, price, imagePath, place_type,admin_id], (err, result) => {
     if (err) {
       console.error('Database error:', err);
       return res.status(500).json({ success: false, message: 'Database error' });
@@ -676,8 +721,12 @@ app.post('/add_tour', uploadTourImage, (req, res) => {
 });
 
 //Edit tour
-app.get('/edit_tour/:tour_id', (req, res) => {
-  const tour_id = req.params.tour_id;
+app.get('/edit_tour', (req, res) => {
+  const tour_id = req.query.tour_id; 
+
+  if (!tour_id) {
+    return res.status(400).json({ message: 'Missing tour_id in query' });
+  }
 
   db.query('SELECT * FROM tours WHERE tour_id = ?', [tour_id], (err, results) => {
     if (err) {
@@ -688,18 +737,24 @@ app.get('/edit_tour/:tour_id', (req, res) => {
       return res.status(404).json({ message: 'Tour not found' });
     }
 
-    res.json(results[0]); // Send the first result back as a JSON object
+    res.json(results[0]);
   });
 });
 
-// Update the tour
-app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
+app.post('/edit_tour', uploadTourEdit, async (req, res) => {
   try {
-    const { tour_id } = req.params;
-    const { name, description, price } = req.body;
+    const { tour_id, name, description, price, place_type } = req.body;
     const imageFile = req.file;
+    const admin_id = req.session?.admin?.admin_id;
 
-    if (!name || !description || !price) {
+    console.log("BODY:", req.body);
+    console.log("SESSION:", req.session);
+
+    if (!admin_id) {
+      return res.status(401).json({ success: false, message: 'Unauthorized: Admin not logged in.' });
+    }
+
+    if (!tour_id || !name || !description || !price || !place_type) {
       return res.status(400).json({ success: false, message: 'All fields are required.' });
     }
 
@@ -707,11 +762,11 @@ app.post('/edit_tour/:tour_id', uploadTourEdit, async (req, res) => {
 
     if (imageFile) {
       const imagePath = '/uploads/' + imageFile.filename;
-      query = `UPDATE tours SET name = ?, description = ?, price = ?, image_path = ? WHERE tour_id = ?`;
-      params = [name, description, price, imagePath, tour_id];
+      query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ? WHERE tour_id = ?`;
+      params = [name, description, price, place_type, imagePath, admin_id, tour_id];
     } else {
-      query = `UPDATE tours SET name = ?, description = ?, price = ? WHERE tour_id = ?`;
-      params = [name, description, price, tour_id];
+      query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, admin_id = ? WHERE tour_id = ?`;
+      params = [name, description, price, place_type, admin_id, tour_id];
     }
 
     const [result] = await db.promise().query(query, params);
@@ -779,21 +834,53 @@ app.post("/update_tour", (req, res) => {
 //  Book Tour
 app.get('/book_tour', (req, res) => {
   const user = req.session.user;
-  console.log('Session:', req.session);
 
   if (!user) {
     return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
   }
 
-  const query = 'SELECT account_type FROM users WHERE user_id = ?';
+    const query = `
+    SELECT booking_id, ticket_count, check_in_date, check_out_date, bulk_order
+    FROM bookings
+    WHERE user_id = ?
+  `;
   db.query(query, [user.user_id], (err, results) => {
     if (err) return res.status(500).json({ success: false, message: 'Database error' });
 
     if (results.length === 0) {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
+    return res.json({ success: true, booking: results[0] });
+  });
+});
+app.post('/book_tour', (req, res) => {
+  const user = req.session.user;
+  const { user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
 
-    return res.json({ success: true, account_type: results[0].account_type });
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
+  }
+
+  if (!tour_id || !ticket_count || !check_in_date || !check_out_date) {
+    return res.status(400).json({ success: false, message: 'Missing fields' });
+  }
+
+  const sql = `
+    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
+    VALUES (?, ?, ?, ?, ?, ?)
+  `;
+
+  db.query(sql, [user.user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order], (err, result) => {
+    if (err) {
+      console.error('Booking error:', err);
+      return res.status(500).json({ success: false, message: 'Database error during booking' });
+    }
+
+    return res.json({
+      success: true,
+      booking_id: result.insertId,
+      message: 'Booking successful',
+    });
   });
 });
 
@@ -804,92 +891,6 @@ app.get('/manage_tour', (req, res) => {
     return res.json(results);
   });
 });
-
-// Book tour route
-app.post('/book_tour/:id', (req, res) => {
-  const {
-    tour_id,
-    ticket_count,
-    check_in_date,
-    check_out_date,
-    bulk_order,
-  } = req.body;
-
-  const user_id = req.params.id;
-
-  const insertQuery = `
-    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
-
-  db.query(
-    insertQuery,
-    [user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order],
-    (err, result) => {
-      if (err) return res.status(500).json({ success: false, message: 'Database error', error: err });
-
-      return res.json({ success: true, message: 'Booking successful', booking_id: result.insertId });
-    }
-  );
-});
-
-// app.get('/book_tour/:id', (req, res) => {
-//   const user_id = req.params.id;
-//   const query = 'SELECT account_type FROM users WHERE user_id = ?';
-
-//   db.query(query, [user_id], (err, results) => {
-//     if (err) {
-//       console.error('Failed to fetch user:', err);
-//       return res.json({ success: false, message: 'Database error' });
-//     }
-
-//     if (results.length === 0) {
-//       return res.json({ success: false, message: 'User not found' });
-//     }
-
-//     return res.json({
-//       success: true,
-//       account_type: results[0].account_type, 
-//     });
-//   });
-// });
-
-// app.post('/book_tour/:id', (req, res) => {
-//   const user_id = req.params.id; 
-
-//   const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
-
-//   if (!user_id || !tour_id || !ticket_count || !check_in_date || !check_out_date) {
-//     return res.json({
-//       success: false,
-//       message: 'Missing required field(s): user_id, tour_id, ticket_count, check_in_date, check_out_date',
-//     });
-//   }
-
-//   const validBulkOrder = bulk_order && !isNaN(bulk_order) && bulk_order >= 0 ? bulk_order : 0;
-
-//   const query = `
-//     INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-//     VALUES (?, ?, ?, ?, ?, ?)
-//   `;
-
-//   db.query(
-//     query,
-//     [user_id, tour_id, ticket_count, check_in_date, check_out_date, validBulkOrder],
-//     (err, result) => {
-//       if (err) {
-//         console.error('Error inserting booking:', err);
-//         return res.json({ success: false, message: `Failed to book tour: ${err.message || 'Unknown error'}` });
-//       }
-
-//       return res.json({
-//         success: true,
-//         message: 'Tour booked successfully',
-//         booking_id: result.insertId,
-//       });
-//     }
-//   );
-// });
 
 // Dynamic ENUM reader for place_type
 app.get('/place-types', (req, res) => {
@@ -912,6 +913,37 @@ app.get('/place-types', (req, res) => {
 });
 
 // Book Confirmation
+app.get('/book_confirmation', (req, res) => {
+  const user = req.session.user;
+
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const query = `
+    SELECT b.*, t.name AS tour_name, t.price AS tour_price
+    FROM bookings b
+    JOIN tours t ON b.tour_id = t.tour_id
+    WHERE b.user_id = ?
+    ORDER BY b.booking_id DESC
+    LIMIT 1
+  `;
+
+  db.query(query, [user.user_id], (err, result) => {
+    if (err) {
+      console.error('Error fetching booking with tour:', err);
+      return res.status(500).json({ message: 'Failed to fetch data' });
+    }
+
+    if (result.length === 0) {
+      return res.status(404).json({ message: 'Booking not found' });
+    }
+
+    res.json({ success: true, booking: result[0] });
+  });
+});
+
+
 app.post('/book_confirmation', (req, res) => {
   const { booking_id } = req.body;
 
@@ -953,7 +985,6 @@ app.post('/book_confirmation', (req, res) => {
 });
 
 // Feedback_form
-// GET /feedback_form - Fetch current user info
 app.get('/feedback_form', (req, res) => {
   const user = req.session.user;
 
@@ -1029,38 +1060,6 @@ app.post('/feedback_form', (req, res) => {
   });
 });
 
-
-app.post('/book_tour', (req, res) => {
-  const user = req.session.user;
-  const { user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
-
-  if (!user) {
-    return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
-  }
-
-  if (!tour_id || !ticket_count || !check_in_date || !check_out_date) {
-    return res.status(400).json({ success: false, message: 'Missing fields' });
-  }
-
-  const sql = `
-    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
-
-  db.query(sql, [user.user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order], (err, result) => {
-    if (err) {
-      console.error('Booking error:', err);
-      return res.status(500).json({ success: false, message: 'Database error during booking' });
-    }
-
-    return res.json({
-      success: true,
-      booking_id: result.insertId,
-      message: 'Booking successful',
-    });
-  });
-});
-
 //Feedback_Management
 app.get('/feedback_management', (req, res) => {
   const sql = 'SELECT * FROM feedbacks ORDER BY feedback_id DESC';
@@ -1072,26 +1071,30 @@ app.get('/feedback_management', (req, res) => {
     return res.json(result);
   });
 });
-//Feedback Management
-app.post('/feedback_form', (req, res) => {
+
+app.post('/feedback_manage', (req, res) => {
   const { feedback_id, status, update_status, delete_feedback } = req.body;
+  const admin_id = req.session?.admin?.admin_id;
 
   if (update_status) {
-    const sql = 'UPDATE feedbacks SET status = ? WHERE feedback_id = ?';
-    db.query(sql, [status, feedback_id], (err, result) => {
+    if (!admin_id) {
+      return res.status(401).json({ success: false, message: "Admin not logged in" });
+    }
+
+    const sql = 'UPDATE feedbacks SET status = ?, admin_id = ? WHERE feedback_id = ?';
+    db.query(sql, [status, admin_id, feedback_id], (err) => {
       if (err) {
-        console.error(err);
-        return res.json({ success: false });
+        console.error("Update error:", err);
+        return res.json({ success: false, message: "Database error" });
       }
       return res.json({ success: true });
     });
   } else if (delete_feedback) {
-    // Delete feedback
     const sql = 'DELETE FROM feedbacks WHERE feedback_id = ?';
-    db.query(sql, [feedback_id], (err, result) => {
+    db.query(sql, [feedback_id], (err) => {
       if (err) {
-        console.error(err);
-        return res.json({ success: false });
+        console.error("Delete error:", err);
+        return res.json({ success: false, message: "Database error" });
       }
       return res.json({ success: true });
     });
@@ -1099,8 +1102,6 @@ app.post('/feedback_form', (req, res) => {
     return res.json({ success: false, message: 'Invalid request' });
   }
 });
-
-
 // // Payment Confirmation
 // app.get('/payment_confirmation', (req, res) => {
 //   const { booking_id } = req.params;
@@ -1212,52 +1213,10 @@ app.post('/feedback_form', (req, res) => {
 //   });
 // });
 
-// //Verify Payment
-//   app.get("/verify_payment", (req, res) => {
-//   const query = `
-//     SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
-//             p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
-//     FROM payments p
-//     JOIN users u ON p.user_id = u.user_id
-//     JOIN bookings b ON p.booking_id = b.booking_id
-//     JOIN tours t ON b.tour_id = t.tour_id
-//   `;
-//   db.query(query, (err, results) => {
-//     if (err) {
-//       console.error("DB query error:", err);
-//       return res.status(500).json({ message: "Failed to fetch payments" });
-//     }
-//     res.json(results);
-//   });
-// });
-
-// // POST route to update payment status
-// app.post("/verify_payment", (req, res) => {
-//   const { payment_id, status } = req.body;
-//   const allowedStatuses = ["paid", "pending", "failed"];
-
-//   if (!allowedStatuses.includes(status)) {
-//     return res.status(400).json({ message: "Invalid status selected." });
-//   }
-
-//   const sql = "UPDATE payments SET status = ? WHERE payment_id = ?";
-//   db.query(sql, [status, payment_id], (err, result) => {
-//     if (err) {
-//       console.error("DB update error:", err);
-//       return res.status(500).json({ message: "Failed to update status." });
-//     }
-//     if (result.affectedRows === 0) {
-//       return res.status(404).json({ message: "Payment not found." });
-//     }
-//     res.json({ message: "Payment status updated successfully!" });
-//   });
-// });
+//payment_confirmation
 app.get('/payment_confirmation', (req, res) => {
   const { booking_id } = req.query;
-
-  if (!booking_id || isNaN(booking_id)) {
-    return res.status(400).json({ message: 'Invalid or missing booking ID' });
-  }
+  const user = req.session.user;
 
   const query = `
     SELECT b.*, t.name AS tour_name, t.price AS tour_price 
@@ -1270,7 +1229,7 @@ app.get('/payment_confirmation', (req, res) => {
     if (err) return res.status(500).json({ message: 'Failed to fetch data' });
 
     if (result.length === 0) {
-      return res.status(404).json({ message: 'Booking not found' });
+      return res.status(404).json({ message: 'Payment not found' });
     }
 
     const booking = result[0];
@@ -1287,6 +1246,8 @@ app.get('/payment_confirmation', (req, res) => {
     });
   });
 });
+
+// POST payment submission
 app.post('/payment_confirmation', (req, res) => {
   const { booking_id, amount } = req.body;
 
@@ -1298,12 +1259,12 @@ app.post('/payment_confirmation', (req, res) => {
     if (err || results.length === 0) {
       return res.status(400).json({ success: false, message: 'Invalid booking ID' });
     }
-    
+
     const user_id = results[0].user_id;
-    const status = 'Paid'; // You can change this as needed
+    const status = 'Paid';
     const transaction_date = new Date();
     const payment_date = new Date();
-    const admin_id = null; // Initially null; will be updated later
+    const admin_id = null;
 
     const sql = `
       INSERT INTO payments 
@@ -1318,7 +1279,7 @@ app.post('/payment_confirmation', (req, res) => {
       status,
       transaction_date,
       payment_date,
-      admin_id
+      admin_id,
     ];
 
     db.query(sql, values, (err) => {
@@ -1333,14 +1294,17 @@ app.post('/payment_confirmation', (req, res) => {
 });
 
 //Verify Payment
-  app.get("/verify_payment", (req, res) => {
+app.get("/verify_payment", (req, res) => {
   const query = `
-    SELECT p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
-            p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name
+    SELECT 
+      p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
+      p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name,
+      a.name AS admin_name
     FROM payments p
     JOIN users u ON p.user_id = u.user_id
     JOIN bookings b ON p.booking_id = b.booking_id
     JOIN tours t ON b.tour_id = t.tour_id
+    LEFT JOIN admins a ON p.admin_id = a.admin_id
   `;
   db.query(query, (err, results) => {
     if (err) {
@@ -1351,27 +1315,38 @@ app.post('/payment_confirmation', (req, res) => {
   });
 });
 
-// POST route to update payment status
+// Update payment + assign admin
 app.post("/verify_payment", (req, res) => {
   const { payment_id, status } = req.body;
   const allowedStatuses = ["paid", "pending", "failed"];
+  const admin_id = req.session?.admin?.admin_id; // ⬅ session must be accessible
+
+  console.log("Session admin:", req.session.admin); // DEBUG
+
+  if (!admin_id) {
+    return res.status(401).json({ message: "Admin not logged in" });
+  }
 
   if (!allowedStatuses.includes(status)) {
     return res.status(400).json({ message: "Invalid status selected." });
   }
 
-  const sql = "UPDATE payments SET status = ? WHERE payment_id = ?";
-  db.query(sql, [status, payment_id], (err, result) => {
+  const sql = "UPDATE payments SET status = ?, admin_id = ? WHERE payment_id = ?";
+  db.query(sql, [status, admin_id, payment_id], (err, result) => {
     if (err) {
       console.error("DB update error:", err);
-      return res.status(500).json({ message: "Failed to update status." });
+      return res.status(500).json({ message: "Failed to update status. DB error." });
     }
+
     if (result.affectedRows === 0) {
       return res.status(404).json({ message: "Payment not found." });
     }
+
     res.json({ message: "Payment status updated successfully!" });
   });
 });
+
+
 
 //View Bookings
 app.get('/view_booking', (req, res) => {
@@ -1393,24 +1368,31 @@ app.get('/view_booking', (req, res) => {
 });
 
 // Update Booking
-app.post('/api/bookings/update', (req, res) => {
+app.post("/api/bookings/update", (req, res) => {
   const { booking_id, new_status } = req.body;
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: "Unauthorized: Admin login required." });
+  }
 
   if (!booking_id || !new_status) {
     return res.status(400).json({ message: "Missing booking_id or new_status" });
   }
 
-  db.query("UPDATE bookings SET status = ? WHERE booking_id = ?", [new_status, booking_id],
-    (err, result) => {
-      if (err) {
-        console.error("Error updating booking!", err);
-        return res.status(500).json({ message: "Failed to update booking." });
-      }
-      if (result.affectedRows === 0) {
-        return res.status(404).json({ message: "Booking not found." });
-      }
-      res.json({ message: "Booking status updated successfully!" });
-    });
+  const sql = "UPDATE bookings SET status = ?, admin_id = ? WHERE booking_id = ?";
+  db.query(sql, [new_status, admin.admin_id, booking_id], (err, result) => {
+    if (err) {
+      console.error("Error updating booking:", err);
+      return res.status(500).json({ message: "Failed to update booking." });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Booking not found." });
+    }
+
+    res.json({ message: "Booking status updated successfully!" });
+  });
 });
 
 //View Tour

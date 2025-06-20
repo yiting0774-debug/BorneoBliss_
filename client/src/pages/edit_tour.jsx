@@ -1,9 +1,107 @@
+// import React, { useEffect, useState } from 'react';
+// import axios from 'axios';
+
+// const EditTour = () => {
+//   const [tour, setTour] = useState(null);
+//   const [name, setName] = useState('');
+//   const [description, setDescription] = useState('');
+//   const [price, setPrice] = useState('');
+//   const [placeType, setPlaceType] = useState('culture');
+//   const [image, setImage] = useState(null);
+//   const [message, setMessage] = useState('');
+
+//   useEffect(() => {
+//     const storedId = localStorage.getItem('edit_tour_id');
+//     if (!storedId) {
+//       setMessage('Invalid tour ID.');
+//       return;
+//     }
+
+//     const fetchTour = async () => {
+//       try {
+//         const response = await axios.get(`http://localhost:5174/edit_tour?tour_id=${storedId}`);
+//         if (response.data) {
+//           setTour(response.data);
+//           setName(response.data.name || '');
+//           setDescription(response.data.description || '');
+//           setPrice(response.data.price || '');
+//           setPlaceType(response.data.place_type || 'culture');
+//         }
+//       } catch (error) {
+//         console.error('Error fetching tour:', error);
+//         setMessage('Failed to load tour data.');
+//       }
+//     };
+
+//     fetchTour();
+//   }, []);
+
+//   const handleSubmit = async (e) => {
+//     e.preventDefault();
+//     const storedId = localStorage.getItem('edit_tour_id');
+
+//     if (!storedId || !name || !description || !price || !placeType) {
+//       setMessage("Please fill in all required fields.");
+//       return;
+//     }
+
+//     const formData = new FormData();
+//     formData.append('tour_id', storedId);
+//     formData.append('name', name);
+//     formData.append('description', description);
+//     formData.append('price', price);
+//     formData.append('place_type', placeType);
+//     if (image) {
+//       formData.append('tour_image', image);
+//     }
+
+//     try {
+//       const response = await axios.post(`http://localhost:5174/edit_tour`, formData, {
+//         headers: { 'Content-Type': 'multipart/form-data' },
+//       });
+//       setMessage(response.data.message || 'Tour updated!');
+//     } catch (error) {
+//       setMessage('Error updating tour.');
+//     }
+//   };
+
+//   return (
+//     <div>
+//       <h2>Edit Tour</h2>
+//       {message && <p>{message}</p>}
+//       {tour ? (
+//         <form onSubmit={handleSubmit}>
+//           <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
+//           <textarea value={description} onChange={(e) => setDescription(e.target.value)} required />
+//           <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
+//           <select value={placeType} onChange={(e) => setPlaceType(e.target.value)}>
+//             <option value="culture">Culture</option>
+//             <option value="nature">Nature</option>
+//             <option value="adventure">Adventure</option>
+//           </select>
+//           {tour.image_path && <img src={`http://localhost:5174${tour.image_path}`} width={200} />}
+//           <input type="file" onChange={(e) => setImage(e.target.files[0])} />
+//           <button type="submit">Update</button>
+//         </form>
+//       ) : (
+//         <p>Loading tour...</p>
+//       )}
+//     </div>
+//   );
+// };
+
+// export default EditTour;
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { useParams } from 'react-router-dom';
+
+const api = axios.create({
+  baseURL: "http://localhost:5174",
+  withCredentials: true
+});
 
 const EditTour = () => {
-  const { id } = useParams();
+  const tour_id = localStorage.getItem('edit_tour_id');
   const [tour, setTour] = useState(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -13,14 +111,14 @@ const EditTour = () => {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!id) {
+    if (!tour_id) {
       setMessage('Invalid tour ID.');
       return;
     }
 
     const fetchTour = async () => {
       try {
-        const response = await axios.get(`http://localhost:5174/edit_tour/${id}`);
+        const response = await axios.get(`http://localhost:5174/edit_tour?tour_id=${tour_id}`);
         if (response.data) {
           setTour(response.data);
           setName(response.data.name || '');
@@ -30,39 +128,41 @@ const EditTour = () => {
         }
       } catch (error) {
         console.error('Error fetching tour:', error);
-        setMessage('Failed to load tour data.');
+        setMessage('Error fetching tour.');
       }
     };
 
     fetchTour();
-  }, [id]);
+  }, [tour_id]);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+ const handleSubmit = async (e) => {
+  e.preventDefault();
 
-    if (!name || !description || !price || !placeType) {
-      setMessage("Please fill in all required fields.");
-      return;
-    }
+  if (!name || !description || !price || !placeType) {
+    setMessage("Please fill in all required fields.");
+    return;
+  }
 
-    const formData = new FormData();
-    formData.append('name', name);
-    formData.append('description', description);
-    formData.append('price', price);
-    formData.append('place_type', placeType);
-    if (image) {
-      formData.append('tour_image', image);
-    }
+  const formData = new FormData();
+  formData.append('tour_id', tour_id);
+  formData.append('name', name);
+  formData.append('description', description);
+  formData.append('price', price);
+  formData.append('place_type', placeType);
+  if (image) {
+    formData.append('tour_image', image);
+  }
 
-    try {
-      const response = await axios.post(`http://localhost:5174/edit_tour/${id}`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      setMessage(response.data.message || 'Tour updated!');
-    } catch (error) {
-      setMessage('Error updating tour.');
-    }
-  };
+  try {
+    const response = await api.post(`/edit_tour`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    setMessage(response.data.message || 'Tour updated!');
+  } catch (error) {
+    console.error('Error:', error.response?.data || error.message);
+    setMessage(error.response?.data?.message || 'Error updating tour.');
+  }
+};
 
   return (
     <div
@@ -73,8 +173,6 @@ const EditTour = () => {
         justifyContent: "center",
         alignItems: "center",
         fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-
-        // Light blue background with subtle diagonal stripes pattern
         backgroundColor: "white",
       }}
     >
@@ -88,7 +186,6 @@ const EditTour = () => {
           padding: 32,
           boxSizing: "border-box",
           border: "1px solid #d0e6f9",
-          transition: "box-shadow 0.3s ease",
         }}
       >
         <h2
@@ -129,9 +226,7 @@ const EditTour = () => {
             encType="multipart/form-data"
             style={{ display: "flex", flexDirection: "column", gap: 18 }}
           >
-            <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
-              Tour Name:
-            </label>
+            <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Name:</label>
             <input
               id="name"
               type="text"
@@ -144,15 +239,10 @@ const EditTour = () => {
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
                 outlineColor: "#164d9e",
-                transition: "border-color 0.3s ease",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
             />
 
-            <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>
-              Description:
-            </label>
+            <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>Description:</label>
             <textarea
               id="description"
               value={description}
@@ -165,17 +255,11 @@ const EditTour = () => {
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
                 resize: "vertical",
-                outlineColor: "#164d9e",
-                transition: "border-color 0.3s ease",
                 fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
             />
 
-            <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
-              Price:
-            </label>
+            <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price:</label>
             <input
               id="price"
               type="number"
@@ -189,15 +273,10 @@ const EditTour = () => {
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
                 outlineColor: "#164d9e",
-                transition: "border-color 0.3s ease",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
             />
 
-            <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>
-              Place Type:
-            </label>
+            <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>Place Type:</label>
             <select
               id="place_type"
               value={placeType}
@@ -207,13 +286,9 @@ const EditTour = () => {
                 borderRadius: 6,
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
-                outlineColor: "#164d9e",
                 backgroundColor: "#fff",
                 cursor: "pointer",
-                transition: "border-color 0.3s ease",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
             >
               <option value="culture">Culture</option>
               <option value="nature">Nature</option>
@@ -237,9 +312,7 @@ const EditTour = () => {
               </div>
             )}
 
-            <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
-              Tour Image:
-            </label>
+            <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Image:</label>
             <input
               id="image"
               type="file"
@@ -251,10 +324,7 @@ const EditTour = () => {
                 borderRadius: 6,
                 border: "1.5px solid #b9d4fc",
                 padding: "8px",
-                transition: "border-color 0.3s ease",
               }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
             />
 
             <button
@@ -270,8 +340,6 @@ const EditTour = () => {
                 fontWeight: "700",
                 cursor: "pointer",
                 boxShadow: "0 6px 15px rgba(11, 61, 145, 0.3)",
-                transition: "background-color 0.3s ease, box-shadow 0.3s ease",
-                userSelect: "none",
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = "#08407e";

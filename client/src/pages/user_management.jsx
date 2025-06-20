@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom'; 
 import axios from "axios";
+
+const api = axios.create({
+  baseURL: "http://localhost:5174",
+  withCredentials: true,
+});
 
 const ManageUser = () => {
   const [users, setUsers] = useState([]);
@@ -11,20 +15,24 @@ const ManageUser = () => {
     phone: "",
     email: "",
     country: "",
-    admin: false   // use 'admin' key to match backend
+    admin: false
   });
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    axios.get("http://localhost:5174/user_management")
+    fetchUsers();
+  }, []);
+
+  const fetchUsers = () => {
+    api.get("/user_management")
       .then(response => {
         setUsers(response.data);
       })
       .catch(() => {
         setMessage("Failed to fetch users.");
       });
-  }, []);
+  };
 
   const handleEditClick = (user) => {
     setEditUser(user);
@@ -51,7 +59,7 @@ const ManageUser = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
-    axios.post("http://localhost:5174/user_management", formData)
+    api.post("/user_management", formData)
       .then(response => {
         setMessage(response.data.message);
         if (response.data.success) {
@@ -79,12 +87,12 @@ const ManageUser = () => {
       <table border="1" cellPadding="10" cellSpacing="0" style={{ width: "100%", marginBottom: 20 }}>
         <thead>
           <tr>
-            <th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Country</th><th>Admin</th><th>Action</th>
+            <th>ID</th><th>Name</th><th>Phone</th><th>Email</th><th>Country</th><th>Admin</th><th>Edited By</th><th>Action</th>
           </tr>
         </thead>
         <tbody>
           {users.length === 0 ? (
-            <tr><td colSpan="7">No users found.</td></tr>
+            <tr><td colSpan="8">No users found.</td></tr>
           ) : (
             users.map(user => (
               <tr key={user.user_id}>
@@ -94,6 +102,7 @@ const ManageUser = () => {
                 <td>{user.email}</td>
                 <td>{user.country}</td>
                 <td>{user.admin ? "Yes" : "No"}</td>
+                <td>{user.admin_name || "-"}</td>
                 <td><button onClick={() => handleEditClick(user)}>Edit</button></td>
               </tr>
             ))

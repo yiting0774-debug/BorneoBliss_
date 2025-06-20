@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 
-// Create axios instance with your backend URL
 const api = axios.create({
   baseURL: "http://localhost:5174",
+  withCredentials: true, 
 });
 
 const VerifyPayment = () => {
@@ -19,6 +19,7 @@ const VerifyPayment = () => {
       try {
         const res = await api.get("/verify_payment");
         setPayments(res.data);
+        console.log("Fetched payments:", res.data); // Debug: log full response
       } catch (err) {
         console.error("Error fetching payments:", err.response || err);
         setError("Failed to load payments.");
@@ -33,18 +34,13 @@ const VerifyPayment = () => {
     setMessage("");
     setError("");
     try {
-      const res = await api.post("/verify_payment", {
-        payment_id,
-        status,
-      });
+      const res = await api.post("/verify_payment", { payment_id, status });
 
       if (res.data.message) {
         setMessage(res.data.message);
-
-        // Update payment status locally to avoid refetch
-        setPayments((prevPayments) =>
-          prevPayments.map((payment) =>
-            payment.payment_id === payment_id ? { ...payment, status } : payment
+        setPayments((prev) =>
+          prev.map((p) =>
+            p.payment_id === payment_id ? { ...p, status } : p
           )
         );
       } else {
@@ -61,7 +57,6 @@ const VerifyPayment = () => {
       <h2>Verify Payments</h2>
 
       {loading && <p>Loading payments...</p>}
-
       {message && <p style={{ color: "green" }}>{message}</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
 
@@ -83,7 +78,6 @@ const VerifyPayment = () => {
               <th>Amount</th>
               <th>Status</th>
               <th>Transaction Date</th>
-              <th>Payment Proof</th>
               <th>Action</th>
             </tr>
           </thead>
@@ -94,7 +88,7 @@ const VerifyPayment = () => {
                 <td>{p.user_name || "-"}</td>
                 <td>{p.booking_id || "-"}</td>
                 <td>{p.tour_name || "-"}</td>
-                <td>${typeof p.amount === "number" ? p.amount.toFixed(2) : "0.00"}</td>
+                <td>RM {p.amount ? parseFloat(p.amount).toFixed(2) : "0.00"}</td>
                 <td>{p.status || "-"}</td>
                 <td>
                   {p.transaction_date
@@ -102,22 +96,11 @@ const VerifyPayment = () => {
                     : "-"}
                 </td>
                 <td>
-                  {p.payment_proof ? (
-                    <a
-                      href={p.payment_proof}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      View Proof
-                    </a>
-                  ) : (
-                    "No proof uploaded"
-                  )}
-                </td>
-                <td>
                   <select
                     value={p.status}
-                    onChange={(e) => updateStatus(p.payment_id, e.target.value)}
+                    onChange={(e) =>
+                      updateStatus(p.payment_id, e.target.value)
+                    }
                   >
                     <option value="paid">Paid</option>
                     <option value="pending">Pending</option>

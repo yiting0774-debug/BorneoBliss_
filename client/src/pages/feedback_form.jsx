@@ -4,7 +4,6 @@ import axios from 'axios';
 import { useParams } from 'react-router-dom';
 
 const FeedbackForm = () => {
-    const { id } = useParams();
     const [rating, setRating] = useState(1);
     const [comment, setComment] = useState('');
     const [error, setError] = useState('');

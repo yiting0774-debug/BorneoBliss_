@@ -1,97 +1,3 @@
-// import React, { useEffect, useState } from 'react';
-// import axios from 'axios';
-
-// const EditTour = () => {
-//   const [tour, setTour] = useState(null);
-//   const [name, setName] = useState('');
-//   const [description, setDescription] = useState('');
-//   const [price, setPrice] = useState('');
-//   const [placeType, setPlaceType] = useState('culture');
-//   const [image, setImage] = useState(null);
-//   const [message, setMessage] = useState('');
-
-//   useEffect(() => {
-//     const storedId = localStorage.getItem('edit_tour_id');
-//     if (!storedId) {
-//       setMessage('Invalid tour ID.');
-//       return;
-//     }
-
-//     const fetchTour = async () => {
-//       try {
-//         const response = await axios.get(`http://localhost:5174/edit_tour?tour_id=${storedId}`);
-//         if (response.data) {
-//           setTour(response.data);
-//           setName(response.data.name || '');
-//           setDescription(response.data.description || '');
-//           setPrice(response.data.price || '');
-//           setPlaceType(response.data.place_type || 'culture');
-//         }
-//       } catch (error) {
-//         console.error('Error fetching tour:', error);
-//         setMessage('Failed to load tour data.');
-//       }
-//     };
-
-//     fetchTour();
-//   }, []);
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     const storedId = localStorage.getItem('edit_tour_id');
-
-//     if (!storedId || !name || !description || !price || !placeType) {
-//       setMessage("Please fill in all required fields.");
-//       return;
-//     }
-
-//     const formData = new FormData();
-//     formData.append('tour_id', storedId);
-//     formData.append('name', name);
-//     formData.append('description', description);
-//     formData.append('price', price);
-//     formData.append('place_type', placeType);
-//     if (image) {
-//       formData.append('tour_image', image);
-//     }
-
-//     try {
-//       const response = await axios.post(`http://localhost:5174/edit_tour`, formData, {
-//         headers: { 'Content-Type': 'multipart/form-data' },
-//       });
-//       setMessage(response.data.message || 'Tour updated!');
-//     } catch (error) {
-//       setMessage('Error updating tour.');
-//     }
-//   };
-
-//   return (
-//     <div>
-//       <h2>Edit Tour</h2>
-//       {message && <p>{message}</p>}
-//       {tour ? (
-//         <form onSubmit={handleSubmit}>
-//           <input type="text" value={name} onChange={(e) => setName(e.target.value)} required />
-//           <textarea value={description} onChange={(e) => setDescription(e.target.value)} required />
-//           <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} required />
-//           <select value={placeType} onChange={(e) => setPlaceType(e.target.value)}>
-//             <option value="culture">Culture</option>
-//             <option value="nature">Nature</option>
-//             <option value="adventure">Adventure</option>
-//           </select>
-//           {tour.image_path && <img src={`http://localhost:5174${tour.image_path}`} width={200} />}
-//           <input type="file" onChange={(e) => setImage(e.target.files[0])} />
-//           <button type="submit">Update</button>
-//         </form>
-//       ) : (
-//         <p>Loading tour...</p>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default EditTour;
-
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 
@@ -108,11 +14,11 @@ const EditTour = () => {
   const [price, setPrice] = useState('');
   const [placeType, setPlaceType] = useState('culture');
   const [image, setImage] = useState(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState({ type: '', text: '' });
 
   useEffect(() => {
     if (!tour_id) {
-      setMessage('Invalid tour ID.');
+      setMessage({ type: 'error', text: 'Invalid tour ID.' });
       return;
     }
 
@@ -128,41 +34,56 @@ const EditTour = () => {
         }
       } catch (error) {
         console.error('Error fetching tour:', error);
-        setMessage('Error fetching tour.');
+        setMessage({ type: 'error', text: 'Error fetching tour.' });
       }
     };
 
     fetchTour();
   }, [tour_id]);
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  // Auto-hide the message after 3 seconds
+  useEffect(() => {
+    if (message.text) {
+      const timer = setTimeout(() => {
+        setMessage({ type: '', text: '' });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
-  if (!name || !description || !price || !placeType) {
-    setMessage("Please fill in all required fields.");
-    return;
-  }
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  const formData = new FormData();
-  formData.append('tour_id', tour_id);
-  formData.append('name', name);
-  formData.append('description', description);
-  formData.append('price', price);
-  formData.append('place_type', placeType);
-  if (image) {
-    formData.append('tour_image', image);
-  }
+    if (!name || !description || !price || !placeType) {
+      setMessage({ type: 'error', text: 'Please fill in all required fields.' });
+      return;
+    }
 
-  try {
-    const response = await api.post(`/edit_tour`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-    setMessage(response.data.message || 'Tour updated!');
-  } catch (error) {
-    console.error('Error:', error.response?.data || error.message);
-    setMessage(error.response?.data?.message || 'Error updating tour.');
-  }
-};
+    const formData = new FormData();
+    formData.append('tour_id', tour_id);
+    formData.append('name', name);
+    formData.append('description', description);
+    formData.append('price', price);
+    formData.append('place_type', placeType);
+    if (image) {
+      formData.append('tour_image', image);
+    }
+
+    try {
+      const response = await api.post(`/edit_tour`, formData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+
+      if (response.data.success) {
+        setMessage({ type: 'success', text: 'Tour updated successfully.' });
+      } else {
+        setMessage({ type: 'error', text: 'Tour update failed. Please recheck.' });
+      }
+    } catch (error) {
+      console.error('Error:', error.response?.data || error.message);
+      setMessage({ type: 'error', text: 'Error updating tour.' });
+    }
+  };
 
   return (
     <div
@@ -176,6 +97,51 @@ const EditTour = () => {
         backgroundColor: "white",
       }}
     >
+      {/* Floating alert */}
+      {message.text && (
+        <div
+          style={{
+            position: "fixed",
+            top: "20px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 1050,
+            maxWidth: "600px",
+            width: "calc(100% - 40px)",
+          }}
+        >
+          <div
+            className={`alert ${message.type === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center`}
+            role="alert"
+            style={{
+              borderRadius: "8px",
+              padding: "12px 16px",
+              fontSize: "16px",
+              fontWeight: "500",
+              boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
+            }}
+          >
+            <svg
+              className="bi flex-shrink-0 me-2"
+              width="24"
+              height="24"
+              role="img"
+              aria-label="icon"
+              style={{ marginRight: "12px" }}
+            >
+              <use
+                xlinkHref={
+                  message.type === 'success'
+                    ? "#check-circle-fill"
+                    : "#exclamation-triangle-fill"
+                }
+              />
+            </svg>
+            <div>{message.text}</div>
+          </div>
+        </div>
+      )}
+
       <div
         style={{
           maxWidth: 480,
@@ -201,24 +167,6 @@ const EditTour = () => {
         >
           Edit Tour
         </h2>
-
-        {message && (
-          <p
-            style={{
-              backgroundColor: "#d9eaff",
-              borderLeft: "5px solid #0b3d91",
-              padding: "12px 18px",
-              color: "#0a2540",
-              marginBottom: 24,
-              borderRadius: 6,
-              fontWeight: 600,
-              textAlign: "center",
-              userSelect: "text",
-            }}
-          >
-            {message}
-          </p>
-        )}
 
         {tour ? (
           <form
@@ -357,6 +305,26 @@ const EditTour = () => {
           <p style={{ textAlign: "center", color: "#164d9e", fontWeight: 600 }}>Loading tour details...</p>
         )}
       </div>
+            <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+            0 0 0-1.08.022L7.477 9.417 5.384 
+            7.323a.75.75 0 0 0-1.06 
+            1.06L6.97 11.03a.75.75 0 0 0 
+            1.079-.02l3.992-4.99a.75.75 0 0 
+            0-.01-1.05z"/>
+        </symbol>
+        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+            0L.165 13.233c-.457.778.091 
+            1.767.98 1.767h13.713c.889 0 
+            1.438-.99.98-1.767L8.982 
+            1.566zM8 5c.535 0 .954.462.9.995l-.35 
+            3.507a.552.552 0 0 1-1.1 
+            0L7.1 5.995A.905.905 0 0 1 8 
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+        </symbol>
+      </svg>
     </div>
   );
 };

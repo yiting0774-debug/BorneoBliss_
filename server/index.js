@@ -297,19 +297,34 @@ app.post('/register', async (req,res) => {
     });
   });
 });
-
-//Admin_registration
 app.post("/admin/registration", async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
 
   try {
-    const hashedPassword = await bcrypt.hash(admin_password, 10); // Hash the password
+    const hashedPassword = await bcrypt.hash(admin_password, 10);
 
     const sql = "INSERT INTO admins (name, phone, email, password) VALUES (?, ?, ?, ?)";
     db.query(sql, [admin_name, admin_phone, admin_email, hashedPassword], (err, result) => {
       if (err) {
         console.error("Error inserting into database:", err);
-        return res.status(500).json({ error: "Failed to register admin" });
+
+        // 🛑 Specific duplicate error feedback
+        if (err.code === "ER_DUP_ENTRY") {
+          let field = "";
+          if (err.sqlMessage.includes("name")) {
+            field = "Admin name is already taken.";
+          } else if (err.sqlMessage.includes("email")) {
+            field = "Email address is already registered.";
+          } else if (err.sqlMessage.includes("password")) {
+            field = "Password already in use. Please use a different one.";
+          }
+
+          return res
+            .status(400)
+            .json({ error: `${field} Please choose another.` });
+        }
+
+        return res.status(500).json({ error: "Failed to register admin. Please try again." });
       }
 
       return res.status(200).json({ message: "Admin registered successfully!" });
@@ -319,6 +334,7 @@ app.post("/admin/registration", async (req, res) => {
     return res.status(500).json({ error: "Internal server error" });
   }
 });
+
 
 //Personal_registration
 app.get('/personal/registration', (req, res) => {
@@ -1213,99 +1229,81 @@ app.post('/feedback_manage', (req, res) => {
 //   });
 // });
 
-//payment_confirmation
+//Payment_Confirmation
 app.get('/payment_confirmation', (req, res) => {
-  const { booking_id } = req.query;
   const user = req.session.user;
+  const booking_id = req.query.booking_id;
 
-  console.log('Session user:', user);
-  console.log('Booking ID received:', booking_id);
-
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
   if (!booking_id) {
-    return res.status(400).json({ message: 'Missing booking ID' });
+    return res.status(400).json({ success: false, message: 'Missing booking ID' });
   }
 
   const query = `
-    SELECT b.*, t.name AS tour_name, t.price AS tour_price 
-    FROM bookings b 
-    JOIN tours t ON b.tour_id = t.tour_id 
+    SELECT b.*, t.name AS tour_name, t.price AS tour_price
+    FROM bookings b
+      JOIN tours t ON b.tour_id = t.tour_id
     WHERE b.booking_id = ?
   `;
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
       console.error('DB error:', err);
-      return res.status(500).json({ message: 'Failed to fetch data' });
+      return res.status(500).json({ success: false, message: 'Failed to fetch data' });
     }
-
     if (result.length === 0) {
-      console.log('No matching booking found in DB');
-      return res.status(404).json({ message: 'Payment not found' });
+      return res.status(404).json({ success: false, message: 'Booking not found' });
     }
 
-    const booking = result[0];
-    console.log('Booking found:', booking);
-
+    const b = result[0];
     res.json({
       success: true,
       booking: {
-        tour_name: booking.tour_name,
-        ticket_count: booking.ticket_count,
-        check_in_date: booking.check_in_date,
-        check_out_date: booking.check_out_date,
-        tour_price: booking.tour_price,
-        total_cost: booking.ticket_count * booking.tour_price,
+        tour_name: b.tour_name,
+        ticket_count: b.ticket_count,
+        check_in_date: b.check_in_date,
+        check_out_date: b.check_out_date,
+        tour_price: b.tour_price,
+        total_cost: b.ticket_count * b.tour_price,
       },
     });
   });
 });
 
-// POST payment submission
+// POST → record a payment
 app.post('/payment_confirmation', (req, res) => {
   const { booking_id, amount } = req.body;
-
+    const user = req.session.user;
   if (!booking_id || isNaN(amount)) {
     return res.status(400).json({ success: false, message: 'Missing or invalid booking ID or amount' });
   }
 
-  db.query('SELECT user_id FROM bookings WHERE booking_id = ?', [booking_id], (err, results) => {
-    if (err || results.length === 0) {
-      return res.status(400).json({ success: false, message: 'Invalid booking ID' });
-    }
-
-    const user_id = results[0].user_id;
-    const status = 'Paid';
-    const transaction_date = new Date();
-    const payment_date = new Date();
-    const admin_id = null;
-
-    const sql = `
-      INSERT INTO payments 
-        (user_id, booking_id, amount, status, transaction_date, payment_date, admin_id) 
-      VALUES (?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    const values = [
-      user_id,
-      booking_id,
-      parseFloat(amount),
-      status,
-      transaction_date,
-      payment_date,
-      admin_id,
-    ];
-
-    db.query(sql, values, (err) => {
-      if (err) {
-        console.error('Database error:', err);
-        return res.status(500).json({ success: false, message: 'Database error' });
+  db.query(
+    'SELECT user_id FROM bookings WHERE booking_id = ?',
+    [booking_id],
+    (err, rows) => {
+      if (err || rows.length === 0) {
+        return res.status(400).json({ success: false, message: 'Invalid booking ID' });
       }
-
-      res.json({ success: true, message: 'Payment submitted successfully.' });
-    });
-  });
+      const user_id = rows[0].user_id;
+      const now = new Date();
+      db.query(
+        `INSERT INTO payments (user_id, booking_id, amount, status, transaction_date, payment_date, admin_id)
+         VALUES (?, ?, ?, 'Paid', ?, ?, NULL)`,
+        [user_id, booking_id, parseFloat(amount), now, now],
+        (err) => {
+          if (err) {
+            console.error('DB insert error:', err);
+            return res.status(500).json({ success: false, message: 'Database error' });
+          }
+          res.json({ success: true, message: 'Payment submitted successfully.' });
+        }
+      );
+    }
+  );
 });
-
 //Verify Payment
 app.get("/verify_payment", (req, res) => {
   const query = `

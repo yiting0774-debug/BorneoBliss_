@@ -96,50 +96,52 @@
 //       </div>
 //     </div>
 //   );
-// }
+
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
 
 const PaymentConfirmation = () => {
-  const location = useLocation();
-  const booking_id = location.state?.booking_id;
+  const { state } = useLocation();
+  const booking_id = state?.booking_id;
+
   const [amount, setAmount] = useState('');
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
-useEffect(() => {
-  if (!booking_id) {
-    setError('No booking ID provided.');
-    return;
-  }
 
-  axios
-    .get('http://localhost:5174/payment_confirmation', {
-      params: { booking_id },
-      withCredentials: true,
-    })
-    .then((res) => {
-      if (res.data && res.data.booking) {
-        setAmount(res.data.booking.total_cost);
-        setError('');
-      } else {
-        setError('Booking not found.');
-      }
-    })
-    .catch(() => {
-      setError('Failed to fetch booking.');
-    });
-}, [booking_id]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    try {
-      const res = await axios.post('http://localhost:5174/payment_confirmation', {
-        booking_id,
-        amount,
+  // 1) Fetch booking detail via GET
+  useEffect(() => {
+    if (!booking_id) {
+      setError('No booking ID provided.');
+      return;
+    }
+    axios
+      .get('http://localhost:5174/payment_confirmation', {
+        params: { booking_id },
+        withCredentials: true
+      })
+      .then(res => {
+        if (res.data.success && res.data.booking) {
+          setAmount(res.data.booking.total_cost);
+          setError('');
+        } else {
+          setError(res.data.message || 'Booking not found.');
+        }
+      })
+      .catch(() => {
+        setError('Failed to fetch booking.');
       });
+  }, [booking_id]);
 
+  // 2) Submit payment via POST
+  const handleSubmit = async e => {
+    e.preventDefault();
+    try {
+      const res = await axios.post(
+        'http://localhost:5174/payment_confirmation',
+        { booking_id, amount },
+        { withCredentials: true }
+      );
       if (res.data.success) {
         setSuccess(res.data.message);
         setError('');
@@ -152,21 +154,46 @@ useEffect(() => {
   };
 
   return (
-    <div>
-      <h2>Payment Confirmation</h2>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      {success && <p style={{ color: 'green' }}>{success}</p>}
+    <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+      <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-lg">
+        <h2 className="text-2xl font-bold mb-4">💳 Payment Confirmation</h2>
 
-      {!success && (
-        <form onSubmit={handleSubmit}>
-          <p><strong>Booking ID:</strong> {booking_id}</p>
-          <p><strong>Total Amount:</strong> RM{parseFloat(amount || 0).toFixed(2)}</p>
-          <button type="submit">Confirm Payment</button>
-        </form>
-      )}
+        {error && (
+          <div className="mb-4 p-3 bg-red-100 text-red-700 rounded border border-red-300">
+            {error}
+          </div>
+        )}
+        {success && (
+          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded border border-green-300">
+            {success}
+          </div>
+        )}
+
+        {!success && booking_id && (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block font-medium text-gray-700">Booking ID</label>
+              <div className="mt-1 p-2 bg-gray-100 rounded">{booking_id}</div>
+            </div>
+
+            <div>
+              <label className="block font-medium text-gray-700">Total Amount</label>
+              <div className="mt-1 p-2 bg-gray-100 rounded">
+                RM{parseFloat(amount || 0).toFixed(2)}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded"
+            >
+              Confirm Payment
+            </button>
+          </form>
+        )}
+      </div>
     </div>
   );
 };
 
 export default PaymentConfirmation;
-

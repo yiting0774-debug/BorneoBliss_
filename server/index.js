@@ -1218,6 +1218,13 @@ app.get('/payment_confirmation', (req, res) => {
   const { booking_id } = req.query;
   const user = req.session.user;
 
+  console.log('Session user:', user);
+  console.log('Booking ID received:', booking_id);
+
+  if (!booking_id) {
+    return res.status(400).json({ message: 'Missing booking ID' });
+  }
+
   const query = `
     SELECT b.*, t.name AS tour_name, t.price AS tour_price 
     FROM bookings b 
@@ -1226,13 +1233,19 @@ app.get('/payment_confirmation', (req, res) => {
   `;
 
   db.query(query, [booking_id], (err, result) => {
-    if (err) return res.status(500).json({ message: 'Failed to fetch data' });
+    if (err) {
+      console.error('DB error:', err);
+      return res.status(500).json({ message: 'Failed to fetch data' });
+    }
 
     if (result.length === 0) {
+      console.log('No matching booking found in DB');
       return res.status(404).json({ message: 'Payment not found' });
     }
 
     const booking = result[0];
+    console.log('Booking found:', booking);
+
     res.json({
       success: true,
       booking: {

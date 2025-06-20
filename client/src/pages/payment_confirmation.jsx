@@ -107,28 +107,29 @@ const PaymentConfirmation = () => {
   const [amount, setAmount] = useState('');
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
+useEffect(() => {
+  if (!booking_id) {
+    setError('No booking ID provided.');
+    return;
+  }
 
-  useEffect(() => {
-    if (!booking_id) {
-      setError('No booking ID provided.');
-      return;
-    }
-
-    axios
-      .get('http://localhost:5174/payment_confirmation', {
-        params: { booking_id },
-      })
-      .then((res) => {
-        if (res.data && res.data.booking) {
-          setAmount(res.data.booking.total_cost);
-        } else {
-          setError('Booking not found.');
-        }
-      })
-      .catch(() => {
-        setError('Failed to fetch booking.');
-      });
-  }, [booking_id]);
+  axios
+    .get('http://localhost:5174/payment_confirmation', {
+      params: { booking_id },
+      withCredentials: true,
+    })
+    .then((res) => {
+      if (res.data && res.data.booking) {
+        setAmount(res.data.booking.total_cost);
+        setError('');
+      } else {
+        setError('Booking not found.');
+      }
+    })
+    .catch(() => {
+      setError('Failed to fetch booking.');
+    });
+}, [booking_id]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();

@@ -183,6 +183,7 @@ const BookTour = () => {
             name="ticket_count"
             value={formData.ticket_count}
             onChange={handleChange}
+             min="0"
             style={styles.input}
           />
         </div>

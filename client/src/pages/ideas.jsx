@@ -1,11 +1,10 @@
 import React from "react";
 import Header from "../components/header";
-import SubscribeNewsletter from "../components/subscribtion";
 import Footer from "../components/footer";
-// import { useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 
 export default function TravelIdeasPage() {
-    // const { t } = useTranslation();
+    const { t } = useTranslation();
     return (
         <div className="font-sans antialiased text-gray-900">
             <Header />
@@ -21,12 +20,12 @@ export default function TravelIdeasPage() {
                 <div className="flex gap-10 mb-8">
                     {/* Filter Sidebar */}
                     <div className="w-full max-w-xs">
-                    <label className="block font-semibold mb-2">State</label>
+                    <label className="block font-semibold mb-2">{t("idea.state")}</label>
                     <select className="w-full border rounded px-3 py-2">
                         <option>SELECT STATE</option>
                     </select>
 
-                    <label className="block font-semibold mt-6 mb-2">Duration</label>
+                    <label className="block font-semibold mt-6 mb-2">{t("idea.duration")}</label>
                     <div className="space-y-2">
                         <label className="flex items-center"><input type="checkbox" defaultChecked className="mr-2" /> Label</label>
                         <label className="flex items-center"><input type="checkbox" defaultChecked className="mr-2" /> Label</label>
@@ -68,8 +67,6 @@ export default function TravelIdeasPage() {
                     <button>Next →</button>
                 </div>
             </main>
-
-            <SubscribeNewsletter />
 
             <Footer />
         </div>

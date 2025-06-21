@@ -1,7 +1,6 @@
 import React from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
-import SubscribeNewsletter from "../components/subscribtion";
 import { FaChevronRight } from "react-icons/fa";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -9,6 +8,8 @@ import "swiper/css/pagination";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useTranslation } from "react-i18next";
+import ScrollToTopButton from "../components/scroll2TopButton";
+import Chatbot from "../components/chatbot";
 
 export default function Home() {
     const { t } = useTranslation();
@@ -228,9 +229,9 @@ export default function Home() {
                 </SwiperSlide>
             </Swiper>
         </div>
-
-        {/* Newsletter Subscription Section */}
-        <SubscribeNewsletter />
+        
+        <Chatbot />
+        <ScrollToTopButton />
 
         <Footer />
     </div>

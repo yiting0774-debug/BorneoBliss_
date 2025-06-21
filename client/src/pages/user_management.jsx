@@ -150,8 +150,6 @@
 //     </div>
 //   );
 // };
-
-// export default ManageUser;
 import React, { useState, useEffect } from 'react';
 import axios from "axios";
 
@@ -170,6 +168,7 @@ const ManageUser = () => {
     email: "",
     country: ""
   });
+  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(false);
 
@@ -192,35 +191,99 @@ const ManageUser = () => {
       email: user.email,
       country: user.country
     });
+    setErrors({});
     setMessage({ text: '', type: '' });
   };
 
   const handleChange = (e) => {
+    e.target.setCustomValidity(""); // Clear built-in validation
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    setErrors(prev => ({ ...prev, [name]: '' }));
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    setLoading(true);
-    api.post("/user_management", formData)
-      .then(response => {
-        setMessage({
-          text: response.data.message,
-          type: response.data.success ? "success" : "error"
-        });
-        if (response.data.success) {
-          setUsers(prev =>
-            prev.map(user =>
-              user.user_id === formData.user_id ? { ...user, ...formData } : user
-            )
-          );
-          setEditUser(null);
-        }
-      })
-      .catch(() => setMessage({ text: "Failed to update user.", type: "error" }))
-      .finally(() => setLoading(false));
+  const handleBlur = (e) => {
+    if (e.target.name === "email") {
+      const { validity, value } = e.target;
+      if (validity.valueMissing) {
+        e.target.setCustomValidity("Please enter your email.");
+      } else if (validity.typeMismatch) {
+        e.target.setCustomValidity(
+          `Please include an '@' in the email address. '${value}' is missing an '@'.`
+        );
+      } else {
+        e.target.setCustomValidity("");
+      }
+    }
   };
+
+const handleSubmit = (e) => {
+  e.preventDefault();
+  const newErrors = {};
+
+  // Basic empty field validation
+  if (!formData.name.trim()) newErrors.name = "Name is required.";
+  if (!formData.phone.trim()) newErrors.phone = "Phone is required.";
+  if (!formData.email.trim()) newErrors.email = "Email is required.";
+  if (!formData.country.trim()) newErrors.country = "Country is required.";
+
+  // Check duplicate name
+  const nameExists = users.some(
+    user =>
+      user.name.trim().toLowerCase() === formData.name.trim().toLowerCase() &&
+      user.user_id !== formData.user_id
+  );
+
+  if (nameExists) {
+    alert("The name already exists. Please choose another name.");
+    setErrors({ name: "Duplicate name" });
+    document.querySelector('[name="name"]')?.focus();
+    return;
+  }
+
+  // Check duplicate email
+  const emailExists = users.some(
+    user =>
+      user.email.trim().toLowerCase() === formData.email.trim().toLowerCase() &&
+      user.user_id !== formData.user_id
+  );
+
+  if (emailExists) {
+    alert("The email already exists. Please use another email.");
+    setErrors({ email: "Duplicate email" });
+    document.querySelector('[name="email"]')?.focus();
+    return;
+  }
+
+  // If required field errors exist
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    alert("Please fill in all required fields.");
+    return;
+  }
+
+  // Proceed to submit
+  setLoading(true);
+  api.post("/user_management", formData)
+    .then(response => {
+      setMessage({
+        text: response.data.message,
+        type: response.data.success ? "success" : "error"
+      });
+
+      if (response.data.success) {
+        setUsers(prev =>
+          prev.map(user =>
+            user.user_id === formData.user_id ? { ...user, ...formData } : user
+          )
+        );
+        setEditUser(null);
+      }
+    })
+    .catch(() => setMessage({ text: "Failed to update user.", type: "error" }))
+    .finally(() => setLoading(false));
+};
+
 
   useEffect(() => {
     if (message.text) {
@@ -270,7 +333,7 @@ const ManageUser = () => {
         </div>
       )}
 
-      {/* Include your SVG symbols once in the component or layout */}
+      {/* SVG icons */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
@@ -292,7 +355,7 @@ const ManageUser = () => {
         </symbol>
       </svg>
 
-      {/* User Table */}
+      {/* Table */}
       <div style={{ overflowX: 'auto' }}>
         <table style={{
           width: '100%',
@@ -363,8 +426,10 @@ const ManageUser = () => {
               value={formData.name}
               onChange={handleChange}
               required
+              autoComplete="off"
               style={inputStyle}
             />
+            {errors.name && <div style={{ color: "red", marginBottom: "8px" }}>{errors.name}</div>}
 
             <label>Phone:</label>
             <input
@@ -372,8 +437,11 @@ const ManageUser = () => {
               name="phone"
               value={formData.phone}
               onChange={handleChange}
+              required
+              autoComplete="off"
               style={inputStyle}
             />
+            {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
 
             <label>Email:</label>
             <input
@@ -381,9 +449,12 @@ const ManageUser = () => {
               name="email"
               value={formData.email}
               onChange={handleChange}
+              onBlur={handleBlur}
               required
+              autoComplete="off"
               style={inputStyle}
             />
+            {errors.email && <div style={{ color: "red", marginBottom: "8px" }}>{errors.email}</div>}
 
             <label>Country:</label>
             <input
@@ -391,8 +462,11 @@ const ManageUser = () => {
               name="country"
               value={formData.country}
               onChange={handleChange}
+              required
+              autoComplete="off"
               style={inputStyle}
             />
+            {errors.country && <div style={{ color: "red", marginBottom: "8px" }}>{errors.country}</div>}
 
             <button type="submit" disabled={loading} style={saveBtnStyle}>
               {loading ? "Saving..." : "Save Changes"}
@@ -421,7 +495,7 @@ const tdStyle = {
 const inputStyle = {
   width: '100%',
   padding: '8px',
-  margin: '6px 0 14px',
+  margin: '6px 0 8px',
   borderRadius: '5px',
   border: '1px solid #ccc'
 };

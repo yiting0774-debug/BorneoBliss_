@@ -745,7 +745,6 @@ app.post('/add_tour', uploadTourImage, (req, res) => {
   const sql = `INSERT INTO tours (name, description, price, image_path, place_type, admin_id) VALUES (?, ?, ?, ?, ?, ?)`;
 
   db.query(sql, [name, description, price, imagePath, place_type,admin_id], (err, result) => {
-
     if (err) {
       console.error('Database error:', err);
       return res.status(500).json({ success: false, message: 'Database error' });
@@ -807,11 +806,9 @@ app.post('/edit_tour', uploadTourEdit, async (req, res) => {
     let query, params;
 
     if (imageFile) {
-
       const imagePath = '/uploads/' + imageFile.filename;
       query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ? WHERE tour_id = ?`;
       params = [name, description, price, place_type, imagePath, admin_id, tour_id];
-
     } else {
       query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, admin_id = ? WHERE tour_id = ?`;
       params = [name, description, price, place_type, admin_id, tour_id];

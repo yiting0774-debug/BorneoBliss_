@@ -29,7 +29,7 @@ const Header = ({ variant = 'default' }) => {
     { text: t("about"), href: '/borneo' },
     { text: t("exp"), href: '/experience' },
     { text: t("ideas"), href: '/travel-ideas' },
-    { text: `${t("deals")} & ${t("packages")}`, href: '/tours' },
+    { text: `${t("deals")} & ${t("packages")}`, href: '/deals-packages' },
     { text: t("events"), href: '/events' }
   ];
 

@@ -193,7 +193,63 @@ app.get('/logout', (req, res) => {
   });
 });
 
-// GET users
+
+// Admin_management
+app.get('/admin/management', (req, res) => {
+  const query = `SELECT admin_id, name, phone, email, admin_id AS managed_by FROM admins`;
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error('Error fetching admins:', err);
+      return res.status(500).json({ message: 'Error fetching admins' });
+    }
+    res.json(results);
+  });
+});
+
+// UPDATE admin
+app.post('/admin_management', (req, res) => {
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  const { admin_id, name, phone, email } = req.body;
+
+  if (!admin_id || !name || !email) {
+    return res.status(400).json({ message: 'Required fields missing' });
+  }
+  const query = `UPDATE admins SET name = ?, phone = ?, email = ? WHERE admin_id = ?`;
+  db.query(query, [name, phone, email, admin_id], (err, result) => {
+    if (err) {
+      console.error('Error updating admin:', err);
+      return res.status(500).json({ message: 'Error updating admin' });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Admin not found' });
+    }
+    res.json({ message: 'Admin updated successfully!', success: true });
+  });
+});
+
+// DELETE admin
+app.delete('/admin_management/:id', (req, res) => {
+  const adminId = req.params.id;
+  const query = `DELETE FROM admins WHERE admin_id = ?`;
+  db.query(query, [adminId], (err, result) => {
+    if (err) {
+      console.error("Error deleting admin:", err);
+      return res.status(500).json({ message: "Error deleting admin" });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+    res.json({ message: "Admin deleted successfully", success: true });
+  });
+});
+
+
+// User_management
 app.get('/user_management', (req, res) => {
   const query = `
     SELECT u.user_id, u.name, u.phone, u.email, u.country, u.admin_id,a.name AS admin_name FROM users u LEFT JOIN admins a ON u.admin_id = a.admin_id WHERE u.account_type = '1'`;
@@ -335,9 +391,12 @@ app.post('/register', async (req,res) => {
     });
   });
 });
+
 app.post("/admin/registration", async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-
+    if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.status(400).json({ success: false, message: "All fields are required." });
+  }
   try {
     const hashedPassword = await bcrypt.hash(admin_password, 10);
 

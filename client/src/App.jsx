@@ -22,6 +22,7 @@ import ViewTour from "./pages/view_tours";
 /* -------------------------------------------------------------------- */
 {/* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
+import AdminManage from "./pages/Admin/management";
 import AdminRegister from "./pages/Admin/registration";
 
 /* -------------------------------------------------------------------- */
@@ -65,6 +66,7 @@ export default function App() {
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/management" element={<AdminManage />} />
         <Route path="/admin/registration" element={<AdminRegister />} />
         <Route path="/verify/payment" element={<VerifyPayment />} />
 

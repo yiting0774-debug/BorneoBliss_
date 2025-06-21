@@ -57,8 +57,8 @@ export default function AdminDashboard() {
         </div>
         <a href="/logout" className="text-blue-600 font-semibold hover:underline">Logout</a>
       </div>
-
       <div className="flex flex-wrap gap-5">
+         <Card title="Admins" count={tourCount} link="/admin/management" />
          <Card title="Tours" count={tourCount} link="/manage_tour" />
          <Card title="Bookings" count={bookingCount} link="/view_booking" />
          <Card title="Payments" count={paymentCount} link="/verify_payment" />

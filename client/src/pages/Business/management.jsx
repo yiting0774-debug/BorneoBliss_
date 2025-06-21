@@ -1,184 +1,7 @@
-// import React, { useEffect, useState } from 'react';
-// import axios from 'axios';
-
-// const api = axios.create({
-//   baseURL: 'http://localhost:5174',
-//   withCredentials: true,
-// });
-
-// const BusinessManagement = () => {
-//   const [accounts, setAccounts] = useState([]);
-//   const [editAccount, setEditAccount] = useState(null);
-//   const [formData, setFormData] = useState({
-//     user_id: "",
-//     company_name: "",
-//     business_reg_number: "",
-//     email: "",
-//     phone: ""
-//   });
-//   const [loading, setLoading] = useState(true);
-//   const [message, setMessage] = useState("");
-
-//   useEffect(() => {
-//     const fetchBusiness = async () => {
-//       try {
-//         const response = await api.get('/business/management');
-//         setAccounts(response.data);
-//       } catch (error) {
-//         setMessage("Failed to fetch business accounts.");
-//       } finally {
-//         setLoading(false);
-//       }
-//     };
-//     fetchBusiness();
-//   }, []);
-
-//   const handleEditClick = (acc) => {
-//     setEditAccount(acc);
-//     setFormData({
-//       user_id: acc.user_id,
-//       company_name: acc.company_name,
-//       business_reg_number: acc.business_reg_number,
-//       email: acc.email,
-//       phone: acc.phone
-//     });
-//     setMessage("");
-//   };
-
-//   const handleChange = (e) => {
-//     const { name, value } = e.target;
-//     setFormData((prev) => ({ ...prev, [name]: value }));
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     try {
-//       const response = await api.post('/business/management', formData);
-//       setMessage(response.data.message);
-//       if (response.data.success) {
-//         setAccounts((prev) =>
-//           prev.map((acc) =>
-//             acc.user_id === formData.user_id ? { ...acc, ...formData } : acc
-//           )
-//         );
-//         setEditAccount(null);
-//       }
-//     } catch (err) {
-//       console.error(err);
-//       setMessage("Failed to update business account.");
-//     }
-//   };
-//  return (
-//     <div style={styles.container}>
-//       <h2>Business Account Management</h2>
-//       {message && <p>{message}</p>}
-
-//       <table style={styles.table}>
-//         <thead>
-//           <tr>
-//             <th style={styles.input}>#</th>
-//             <th style={styles.input}>Company Name</th>
-//             <th style={styles.input}>Business Reg. No.</th>
-//             <th style={styles.input}>Email</th>
-//             <th style={styles.input}>Phone</th>
-//             <th style={styles.input}>Account Manager</th>
-//             <th style={styles.input}>Action</th>
-//           </tr>
-//         </thead>
-//         <tbody>
-//           {loading ? (
-//             <tr><td colSpan="7">Loading...</td></tr>
-//           ) : accounts.length > 0 ? (
-//             accounts.map((acc, index) => (
-//               <tr key={acc.user_id} style={index % 2 === 0 ? styles.evenRow : null}>
-//                 <td style={styles.td}>{index + 1}</td>
-//                 <td style={styles.td}>{acc.company_name}</td>
-//                 <td style={styles.td}>{acc.business_reg_number}</td>
-//                 <td style={styles.td}>{acc.email}</td>
-//                 <td style={styles.td}>{acc.phone}</td>
-//                 <td style={styles.td}>{acc.account_manager || "-"}</td>
-//                 <td style={styles.td}>
-//                   <button onClick={() => handleEditClick(acc)}>Edit</button>
-//                 </td>
-//               </tr>
-//             ))
-//           ) : (
-//             <tr><td colSpan="7">No business accounts found.</td></tr>
-//           )}
-//         </tbody>
-//       </table>
-
-//       {editAccount && (
-//         <div style={{ marginTop: 30 }}>
-//           <h3>Edit Business Account</h3>
-//           <form onSubmit={handleSubmit}>
-//             <input type="hidden" name="user_id" value={formData.user_id} />
-
-//             <label>Company Name:</label><br />
-//             <input name="company_name" value={formData.company_name} onChange={handleChange} required /><br />
-
-//             <label>Business Reg. No.:</label><br />
-//             <input name="business_reg_number" value={formData.business_reg_number} onChange={handleChange} /><br />
-
-//             <label>Email:</label><br />
-//             <input name="email" type="email" value={formData.email} onChange={handleChange} required /><br />
-
-//             <label>Phone:</label><br />
-//             <input name="phone" value={formData.phone} onChange={handleChange} /><br /><br />
-
-//             <label>Account Manager:</label><br />
-//             <input name="account_manager" value={formData.account_manager} onChange={handleChange} /><br /><br />
-
-//             <button type="submit">Save Changes</button>
-//             <button type="button" onClick={() => setEditAccount(null)} style={{ marginLeft: 10 }}>
-//               Cancel
-//             </button>
-//           </form>
-//         </div>
-//       )}
-
-//       <a href="http://localhost:5174/admin/dashboard" style={styles.backLink}>← Back to Dashboard</a>
-//     </div>
-//   );
-// };
-
-// const styles = {
-//   container: {
-//     padding: '20px',
-//     backgroundColor: '#f4f4f4'
-//   },
-//   table: {
-//     width: '100%',
-//     borderCollapse: 'collapse',
-//     backgroundColor: 'white'
-//   },
-//   input: {
-//     padding: '12px',
-//     border: '1px solid #ddd',
-//     backgroundColor: '#007BFF',
-//     color: 'white',
-//     textAlign: 'left'
-//   },
-//   td: {
-//     padding: '12px',
-//     border: '1px solid #ddd',
-//     textAlign: 'left'
-//   },
-//   evenRow: {
-//     backgroundColor: '#f9f9f9'
-//   },
-//   backLink: {
-//     marginTop: '20px',
-//     display: 'inline-block',
-//     backgroundColor: '#ddd',
-//     padding: '10px 15px',
-//     borderRadius: '5px',
-//     textDecoration: 'none',
-//     color: '#000'
-//   }
-// };
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import PhoneInput from 'react-phone-number-input';
+import 'react-phone-number-input/style.css';
 
 const api = axios.create({
   baseURL: 'http://localhost:5174',
@@ -197,6 +20,7 @@ const BusinessManagement = () => {
     account_manager: ""
   });
   const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
 
   const fetchBusiness = async () => {
@@ -231,43 +55,58 @@ const BusinessManagement = () => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const { company_name, business_reg_number, email, phone } = formData;
-
-    if (!company_name.trim() || !business_reg_number.trim() || !email.trim() || !phone.trim()) {
-      alert("All fields (Company Name, Business Reg. No., Email, Phone) are required.");
-      return;
-    }
-
-    const isDuplicateCompany = accounts.some(acc =>
-      acc.company_name.toLowerCase() === company_name.toLowerCase() && acc.user_id !== formData.user_id);
-    if (isDuplicateCompany) {
-      alert("This company name already exists. Please use a different one.");
-      return;
-    }
-
-    const isDuplicateEmail = accounts.some(acc =>
-      acc.email.toLowerCase() === email.toLowerCase() && acc.user_id !== formData.user_id);
-    if (isDuplicateEmail) {
-      alert("This email already exists. Please use a different one.");
-      return;
-    }
-
-    try {
-      const res = await api.post('/business/management', formData);
-      setMessage({ text: res.data.message, type: res.data.success ? "success" : "error" });
-
-      if (res.data.success) {
-        await fetchBusiness(); // <-- refresh data from DB after update
-        setEditAccount(null);
-      }
-    } catch {
-      setMessage({ text: "Failed to update account.", type: "error" });
-    }
+  const handlePhoneChange = (value) => {
+     setFormData(prev => ({ ...prev, phone: value }));
   };
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  const { company_name, business_reg_number, email, phone } = formData;
+
+  // Basic empty field validation
+  if (!company_name.trim() || !business_reg_number.trim() || !email.trim() || !phone.trim()) {
+    alert("All fields (Company Name, Business Reg. No., Email, Phone) are required.");
+    return;
+  }
+
+  // Validate phone digits (between 10 and 11)
+  const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
+  if (digits.length < 9 || digits.length > 10) {
+    alert("Phone number must be between 10 and 11 digits.");
+    return;
+  }
+
+  // Duplicate company check
+  const isDuplicateCompany = accounts.some(acc =>
+    acc.company_name.toLowerCase() === company_name.toLowerCase() &&
+    acc.user_id !== formData.user_id);
+  if (isDuplicateCompany) {
+    alert("This company name already exists. Please use a different one.");
+    return;
+  }
+
+  // Duplicate email check
+  const isDuplicateEmail = accounts.some(acc =>
+    acc.email.toLowerCase() === email.toLowerCase() &&
+    acc.user_id !== formData.user_id);
+  if (isDuplicateEmail) {
+    alert("This email already exists. Please use a different one.");
+    return;
+  }
+
+  try {
+    const res = await api.post('/business/management', formData);
+    setMessage({ text: res.data.message, type: res.data.success ? "success" : "error" });
+
+    if (res.data.success) {
+      await fetchBusiness(); // refresh data
+      setEditAccount(null);
+    }
+  } catch {
+    setMessage({ text: "Failed to update account.", type: "error" });
+  }
+};
+
 
   useEffect(() => {
     if (message.text) {
@@ -383,38 +222,107 @@ const BusinessManagement = () => {
         </tbody>
       </table>
 
-      {editAccount && (
-        <div style={{
-          marginTop: '30px', background: '#fff', padding: '20px',
-          borderRadius: '8px', boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          maxWidth: '500px'
-        }}>
-          <h3>Edit Business Account</h3>
-          <form onSubmit={handleSubmit}>
-            <input type="hidden" name="user_id" value={formData.user_id} />
+{editAccount && (
+  <div style={{
+    marginTop: '30px',
+    background: '#fff',
+    padding: '20px',
+    borderRadius: '8px',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+    maxWidth: '500px'
+  }}>
+    <h3>Edit Business Account</h3>
+    <form onSubmit={handleSubmit}>
+      <input type="hidden" name="user_id" value={formData.user_id} />
 
-            <label>Company Name:</label><br />
-            <input type="text" name="company_name" value={formData.company_name} onChange={handleChange} required style={inputStyle} />
+      <label>Company Name:</label>
+      <input
+        type="text"
+        name="company_name"
+        value={formData.company_name}
+        onChange={handleChange}
+        required
+        style={inputStyle}
+      />
 
-            <label>Business Reg. No.:</label><br />
-            <input type="text" name="business_reg_number" value={formData.business_reg_number} onChange={handleChange} required style={inputStyle} />
+      <label>Business Reg. No.:</label>
+      <input
+        type="text"
+        name="business_reg_number"
+        value={formData.business_reg_number}
+        onChange={handleChange}
+        required
+        style={inputStyle}
+      />
 
-            <label>Email:</label><br />
-            <input type="email" name="email" value={formData.email} onChange={handleChange} required style={inputStyle} />
+      <label>Email:</label>
+      <input
+        type="email"
+        name="email"
+        value={formData.email}
+        onChange={handleChange}
+        required
+        style={inputStyle}
+      />
 
-            <label>Phone:</label><br />
-            <input type="text" name="phone" value={formData.phone} onChange={handleChange} required style={inputStyle} />
+      <label>Phone:</label>
+      <PhoneInput
+          id="phone"
+          name="phone"
+          international
+          defaultCountry="MY"
+          value={formData.phone}
+          onChange={(value) => {
+            const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+            setFormData(prev => ({ ...prev, phone: value }));
 
-            <label>Account Manager:</label><br />
-            <input type="text" name="account_manager" value={formData.account_manager} onChange={handleChange} style={inputStyle} />
+            if (digits.length < 1 || digits.length > 10) {
+              setErrors(prev => ({
+                ...prev,
+                phone: "Phone number must be between 10 and 11 digits."
+              }));
+            } else {
+              setErrors(prev => ({ ...prev, phone: "" }));
+            }
+          }}
+          onKeyDown={(e) => {
+            const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+            const isDigit = /^[0-9]$/.test(e.key);
+            const selection = window.getSelection().toString();
 
-            <div style={{ marginTop: '10px' }}>
-              <button type="submit" style={saveBtnStyle}>Save Changes</button>
-              <button type="button" onClick={() => setEditAccount(null)} style={cancelBtnStyle}>Cancel</button>
-            </div>
-          </form>
-        </div>
-      )}
+            if (isDigit && digits.length >= 10 && !selection) {
+              e.preventDefault();
+            }
+          }}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text");
+            const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+            if (digits.length > 10) {
+              e.preventDefault();
+            }
+          }}
+          required
+          className="w-full p-2 border border-black rounded-md"
+        />
+      {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
+
+      <label>Account Manager:</label>
+      <input
+        type="text"
+        name="account_manager"
+        value={formData.account_manager}
+        onChange={handleChange}
+        style={inputStyle}
+      />
+
+      <div style={{ marginTop: '10px' }}>
+        <button type="submit" style={saveBtnStyle}>Save Changes</button>
+        <button type="button" onClick={() => setEditAccount(null)} style={cancelBtnStyle}>Cancel</button>
+      </div>
+    </form>
+  </div>
+)}
+
     </div>
   );
 };

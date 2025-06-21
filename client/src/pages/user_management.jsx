@@ -373,6 +373,7 @@ const handleSubmit = (e) => {
               <th style={thStyle}>Phone</th>
               <th style={thStyle}>Email</th>
               <th style={thStyle}>Country</th>
+              <th style={thStyle}>Managed By</th>
               <th style={thStyle}>Action</th>
             </tr>
           </thead>
@@ -391,6 +392,7 @@ const handleSubmit = (e) => {
                   <td style={tdStyle}>{user.phone}</td>
                   <td style={tdStyle}>{user.email}</td>
                   <td style={tdStyle}>{user.country}</td>
+                  <td style={tdStyle}>{user.admin_name ? user.admin_name : '-'}</td>
                   <td style={tdStyle}>
                     <button
                       onClick={() => handleEditClick(user)}

@@ -31,7 +31,6 @@ export default function AdminRegister() {
   };
 
   const handleBlur = (e) => {
-    // Only for email field: set custom message if invalid
     if (e.target.name === "email") {
       const { validity, value } = e.target;
       if (validity.valueMissing) {
@@ -47,7 +46,6 @@ export default function AdminRegister() {
   };
 
   const handleInput = (e) => {
-    // Clear any previous custom validity
     if (e.target.name === "email") {
       e.target.setCustomValidity("");
     }

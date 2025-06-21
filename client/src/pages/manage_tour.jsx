@@ -210,7 +210,6 @@
 //   );
 // };
 
-// export default ManageTours;
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FiMoreVertical } from 'react-icons/fi';
@@ -448,47 +447,49 @@ const ManageTours = () => {
             <th>Name</th>
             <th>Description</th>
             <th>Price</th>
+            <th>Edited By</th>
             <th>Options</th>
           </tr>
         </thead>
         <tbody>
-          {tours.length > 0 ? (
-            tours.map(tour => (
-              <tr key={tour.tour_id}>
-                <td>{tour.tour_id}</td>
-                <td>{tour.name}</td>
-                <td>{tour.description}</td>
-                <td>${tour.price}</td>
-                <td>
-                  <div className="dropdown">
-                    <button className="dropbtn">
-                      <FiMoreVertical />
+        {tours.length > 0 ? (
+          tours.map(tour => (
+            <tr key={tour.tour_id}>
+              <td>{tour.tour_id}</td>
+              <td>{tour.name}</td>
+              <td>{tour.description}</td>
+              <td>${tour.price}</td>
+              <td>{tour.admin_name || '-'}</td>
+              <td>
+                <div className="dropdown">
+                  <button className="dropbtn">
+                    <FiMoreVertical />
+                  </button>
+                  <div className="dropdown-content">
+                    <button
+                      onClick={() => {
+                        localStorage.setItem('edit_tour_id', tour.tour_id);
+                        navigate('/edit_tour');
+                      }}
+                    >
+                      ✏️ Edit
                     </button>
-                    <div className="dropdown-content">
-                      <button
-                        onClick={() => {
-                          localStorage.setItem('edit_tour_id', tour.tour_id);
-                          navigate('/edit_tour');
-                        }}
-                      >
-                        ✏️ Edit
-                      </button>
-                      <button onClick={() => handleDelete(tour.tour_id)}>
-                        🗑️ Delete
-                      </button>
-                    </div>
+                    <button onClick={() => handleDelete(tour.tour_id)}>
+                      🗑️ Delete
+                    </button>
                   </div>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="5" style={{ textAlign: 'center', color: '#666' }}>
-                No tours available.
+                </div>
               </td>
             </tr>
-          )}
-        </tbody>
+          ))
+        ) : (
+          <tr>
+            <td colSpan="6" style={{ textAlign: 'center', color: '#666' }}>
+              No tours available.
+            </td>
+          </tr>
+        )}
+      </tbody>
       </table>
     </div>
   );

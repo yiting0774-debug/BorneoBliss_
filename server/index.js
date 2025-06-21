@@ -163,7 +163,6 @@ app.get('/admin/dashboard', (req, res) => {
   });
 });
 
-
 // POST update admin name and email
 app.post('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;
@@ -196,7 +195,8 @@ app.get('/logout', (req, res) => {
 
 // GET users
 app.get('/user_management', (req, res) => {
-  const query = `SELECT user_id, name, phone, email, country, admin_id FROM users WHERE account_type = '1'`;
+  const query = `
+    SELECT u.user_id, u.name, u.phone, u.email, u.country, u.admin_id,a.name AS admin_name FROM users u LEFT JOIN admins a ON u.admin_id = a.admin_id WHERE u.account_type = '1'`;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
@@ -205,6 +205,7 @@ app.get('/user_management', (req, res) => {
     res.json(results);
   });
 });
+
 app.post('/user_management', (req, res) => {
   const admin = req.session?.admin;
 
@@ -243,14 +244,21 @@ app.post('/user_management', (req, res) => {
 });
 
 
-// Business Management API
-// GET all business users
+// Business Management 
 app.get('/business/management', (req, res) => {
-  const query = `
-    SELECT user_id, company_name, business_reg_number, email, phone, account_manager 
-    FROM users 
-    WHERE account_type = '2'
-  `;
+const query = `
+  SELECT 
+    u.user_id, 
+    u.company_name, 
+    u.business_reg_number, 
+    u.email, 
+    u.phone, 
+    u.account_manager,
+    a.name AS admin_name
+  FROM users u
+  LEFT JOIN admins a ON u.admin_id = a.admin_id
+  WHERE u.account_type = '2'
+`;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
@@ -259,6 +267,7 @@ app.get('/business/management', (req, res) => {
     res.json(results);
   });
 });
+
 // POST update business user
 app.post('/business/management', (req, res) => {
   const { user_id, company_name, business_reg_number, email, phone, account_manager } = req.body;
@@ -711,9 +720,18 @@ app.post('/reset-password', async (req, res) => {
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {
-  db.query('SELECT * FROM tours', (err, results) => {
+  const query = `
+    SELECT 
+      t.*, 
+      a.name AS admin_name
+    FROM tours t
+    LEFT JOIN admins a ON t.admin_id = a.admin_id
+    ORDER BY t.tour_id ASC
+  `;
+  db.query(query, (err, results) => {
     if (err) {
-      return res.json({ message: 'Error fetching tours' });
+      console.error('Error fetching tours:', err);
+      return res.status(500).json({ message: 'Error fetching tours' });
     }
     res.json(results);
   });
@@ -1106,7 +1124,13 @@ app.post('/feedback_form', (req, res) => {
 
 //Feedback_Management
 app.get('/feedback_management', (req, res) => {
-  const sql = 'SELECT * FROM feedbacks ORDER BY feedback_id DESC';
+    const sql = `
+    SELECT f.*, a.name AS admin_name,u.name AS user_name
+    FROM feedbacks f
+    LEFT JOIN admins a ON f.admin_id = a.admin_id
+    LEFT JOIN users u ON f.user_id = u.user_id
+    ORDER BY f.feedback_id 
+  `;
   db.query(sql, (err, result) => {
     if (err) {
       console.error(err);
@@ -1336,7 +1360,8 @@ app.get("/verify_payment", (req, res) => {
   const query = `
     SELECT 
       p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
-      p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name,
+      p.payment_date, p.admin_id, 
+      u.name AS user_name, b.tour_id, t.name AS tour_name,
       a.name AS admin_name
     FROM payments p
     JOIN users u ON p.user_id = u.user_id
@@ -1352,6 +1377,7 @@ app.get("/verify_payment", (req, res) => {
     res.json(results);
   });
 });
+
 
 // Update payment + assign admin
 app.post("/verify_payment", (req, res) => {
@@ -1387,23 +1413,31 @@ app.post("/verify_payment", (req, res) => {
 
 
 //View Bookings
+// View Bookings
 app.get('/view_booking', (req, res) => {
   const query = `
-    SELECT b.booking_id, b.status, b.booking_date, u.name AS user_name, t.name AS tour_name
+    SELECT 
+      b.booking_id, 
+      b.status, 
+      b.booking_date, 
+      u.name AS user_name, 
+      t.name AS tour_name,
+      a.name AS admin_name
     FROM bookings b
     JOIN users u ON b.user_id = u.user_id
     JOIN tours t ON b.tour_id = t.tour_id
+    LEFT JOIN admins a ON b.admin_id = a.admin_id
     ORDER BY b.booking_date DESC
   `;
-  
   db.query(query, (err, results) => {
     if (err) {
-      console.error("Error fetching bookings!", err);
-      return res.status(500).json({ message: "Failed to fetch bookings." });
+      console.error('Error executing query:', err);
+      return res.status(500).json({ message: 'Error fetching bookings' });
     }
     res.json(results);
   });
 });
+
 
 // Update Booking
 app.post("/api/bookings/update", (req, res) => {

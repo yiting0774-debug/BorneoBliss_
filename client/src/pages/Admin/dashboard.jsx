@@ -14,8 +14,8 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     async function fetchData() {
-    try {
-      const response = await axios.get('http://localhost:5174/admin/dashboard', {
+      try {
+        const response = await axios.get('http://localhost:5174/admin/dashboard', {
           withCredentials: true
         });
 
@@ -45,7 +45,7 @@ export default function AdminDashboard() {
   }
 
   if (!adminData) {
-    return <div><Loading /></div>;
+    return <div>Loading...</div>;
   }
 
   return (
@@ -59,12 +59,12 @@ export default function AdminDashboard() {
       </div>
 
       <div className="flex flex-wrap gap-5">
-        <Card title="Tours" count={tourCount} link="/manage_tour" />
-        <Card title="Bookings" count={bookingCount} link="/view/booking" />
-        <Card title="Payments" count={paymentCount} link="/verify/payment" />
-        <Card title="Feedback" count={feedbackCount} link="/feedback/management" />
-        <Card title="Users" count={userCount} link="/user/management" />
-        <Card title="Business Accounts" count={businessCount} link="/business/management" />
+         <Card title="Tours" count={tourCount} link="/manage_tour" />
+         <Card title="Bookings" count={bookingCount} link="/view_booking" />
+         <Card title="Payments" count={paymentCount} link="/verify_payment" />
+         <Card title="Feedbacks" count={feedbackCount} link="/feedback_management" />
+         <Card title="Users" count={userCount} link="/user_management" />
+         <Card title="Business Accounts" count={businessCount} link="/business/management" />
       </div>
     </div>
   );

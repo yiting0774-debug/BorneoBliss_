@@ -52,7 +52,6 @@ export default function App() {
           <Route path="/deals-packages" element={<DealsPackagesPage />} />
           <Route path="/experience" element={<ExperiencePage />} />
           <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-          <Route path="/details" element={<PackageDetails />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
@@ -79,9 +78,8 @@ export default function App() {
           {/* Booking & Payment */}
           <Route path="/book_confirmation" element={<BookConfirmation />} />
           <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
-          {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
           <Route path="/feedback_form" element={<FeedbackForm />} />
-          <Route path="/feedback/management" element={<ManageFeedback />} />
+          <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 

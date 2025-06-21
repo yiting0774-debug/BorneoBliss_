@@ -43,26 +43,25 @@ import ViewBookings from "./pages/view_booking";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/registration" element={<Register />} />
-        <Route path="/borneo" element={<AboutBorneoPage />} />
-        <Route path="/tours" element={<DealsPackagesPage />} />
-        <Route path="/experience" element={<ExperiencePage />} />
-        <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-        <Route path="/tour/:id" element={<TourDetailsPage />} />
-        <Route path="/events" element={<EventsPage />} />
-        <Route path="/user/management" element={<ManageUser />} />
-        <Route path="/manage_tour" element={<ManageTours />} />
-        <Route path="/add_tour" element={<AddTour />} />
-        <Route path="/book_tour" element={<BookTour />} />
-        <Route path="/edit_tour/:id" element={<EditTour />} />
-        <Route path="/delete_tour" element={<DeleteTour />} />
-        <Route path="/update_tour" element={<UpdateTour />} />
-        <Route path="/view_tours" element={<ViewTour />} />
-        <Route path="/order" element={<OrderSummaryPage />} />
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/registration" element={<Register />} />
+          <Route path="/borneo" element={<AboutBorneoPage />} />
+          <Route path="/deals-packages" element={<DealsPackagesPage />} />
+          <Route path="/experience" element={<ExperiencePage />} />
+          <Route path="/travel-ideas" element={<TravelIdeasPage />} />
+          <Route path="/details" element={<PackageDetails />} />
+          <Route path="/events" element={<EventsPage />} />
+          <Route path="/user_management" element={<ManageUser />} />
+          <Route path="/manage_tour" element={<ManageTours />} />
+          <Route path="/add_tour" element={<AddTour />} />
+          <Route path="/book_tour" element={<BookTour />} />
+          <Route path="/edit_tour" element={<EditTour />} />
+          <Route path="/delete_tour" element={<DeleteTour />} />
+          <Route path="/update_tour" element={<UpdateTour />} />
+          <Route path="/view_tours" element={<ViewTour />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}

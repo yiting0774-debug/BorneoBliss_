@@ -4,12 +4,14 @@ import { FaStar, FaRegStar } from 'react-icons/fa';
 import axios from 'axios';
 
 const FeedbackForm = () => {
+
   const [rating, setRating] = useState(1);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState('');
   const [message, setMessage] = useState({ text: '', type: '' });
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(false);
+
 
   useEffect(() => {
     const fetchUser = async () => {

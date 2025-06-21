@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import './i18n';
+import "./i18n";
 import Home from "./pages/home";
 import Login from "./pages/login";
 import Register from "./pages/registration";
@@ -8,8 +8,9 @@ import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPackagesPage from "./pages/DealsPackages";
 import ExperiencePage from "./pages/experience";
 import TravelIdeasPage from "./pages/ideas";
-import PackageDetails from "./pages/packageDetails";
+import TourDetailsPage from "./pages/TourDetails";
 import EventsPage from "./pages/events";
+import OrderSummaryPage from "./pages/orderSummary";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -33,21 +34,15 @@ import BusinessRegister from "./pages/Business/registration";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
 import ForgotPassword from "./pages/forgotPasswordPage";
-
 import BookConfirmation from "./pages/book_confirmation";
 import PaymentConfirmation from "./pages/payment_confirmation";
 import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
-import CreateCheckoutSession from './pages/create-checkout-session.jsx';
-import PaymentMethod from './pages/payment_method.jsx';
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
 
-{/*Paypal*/}
-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 export default function App() {
   return (
-    <PayPalScriptProvider options={{ clientId: "test" }}>
       <BrowserRouter>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -68,37 +63,35 @@ export default function App() {
           <Route path="/update_tour" element={<UpdateTour />} />
           <Route path="/view_tours" element={<ViewTour />} />
 
-          {/* Admin */}
-          {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/registration" element={<AdminRegister />} />
+        {/* Admin */}
+        {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
+        <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/registration" element={<AdminRegister />} />
+        <Route path="/verify/payment" element={<VerifyPayment />} />
 
-          {/* Personal */}
-          <Route path="/personal/registration" element={<PersonalRegister />} />
+        {/* Personal */}
+        <Route path="/personal/registration" element={<PersonalRegister />} />
 
-          {/* Business */}
-          <Route path="/business/registration" element={<BusinessRegister />} />
-          <Route path="/business/management" element={<BusinessManagement />} />
+        {/* Business */}
+        <Route path="/business/registration" element={<BusinessRegister />} />
+        <Route path="/business/management" element={<BusinessManagement />} />
 
           {/* Booking & Payment */}
           <Route path="/book_confirmation" element={<BookConfirmation />} />
           <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
           {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
           <Route path="/feedback_form" element={<FeedbackForm />} />
-          <Route path="/feedback_management" element={<ManageFeedback />} />
-          <Route path="/create-checkout-session" element={<CreateCheckoutSession />} />
-          <Route path="/payment_method/:methodId" element={<PaymentMethod />} />
+          <Route path="/feedback/management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 
-          {/* Other */}
-          <Route path="/map" element={<Map />} />
-          <Route path="/forgot" element={<ForgotPassword />} />
+        {/* Other */}
+        <Route path="/map" element={<Map />} />
+        <Route path="/forgot" element={<ForgotPassword />} />
 
-          {/* 404 fallback */}
-          <Route path="*" element={<PageNotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </PayPalScriptProvider>
+        {/* 404 fallback */}
+        <Route path="*" element={<PageNotFound />} />
+      </Routes>
+    </BrowserRouter>
   );
 }

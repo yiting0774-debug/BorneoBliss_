@@ -1,5 +1,6 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import data from "./data";
 
 const LANGUAGES = ["en"];
 
@@ -7,10 +8,17 @@ const loadResources = async () => {
   const resources = {};
   for (const lang of LANGUAGES) {
     try {
-      const translation = await import(`../messages/${lang}.json`);
-      resources[lang] = { translation: translation.default };
+      const uiTexts = await import(`../messages/${lang}.json`);
+      const contentBlocks = data[lang] || {};
+
+      resources[lang] = {
+        translation: {
+          ...uiTexts.default,
+          ...contentBlocks,
+        }
+      };
     } catch (error) {
-      console.warn(`Failed to load ${lang}.json`, error);
+      console.warn(`Failed to load ${lang} translation`, error);
     }
   }
   return resources;

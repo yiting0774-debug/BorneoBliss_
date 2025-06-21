@@ -1,9 +1,9 @@
 import React from "react";
 import Header from "../components/header";
-import SubscribeNewsletter from "../components/subscribtion";
 import Footer from "../components/footer";
 
 export default function AboutBorneoPage() {
+
   return (
     <div>
         <Header />

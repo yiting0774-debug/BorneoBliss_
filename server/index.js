@@ -26,9 +26,9 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
-app.use('/uploads/proof', express.static(path.join(__dirname, 'uploads/proof')));
-app.use(cookieParser()); // for accessing cookies
+// app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
+app.use('/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
+app.use(cookieParser()); 
 
 // Connect to the database
 const db = mysql.createConnection({
@@ -59,7 +59,6 @@ const uploadDir = (dir) => {
   }
 };
 uploadDir(path.join(__dirname, '../client/src/assets/uploads'));
-uploadDir(path.join(__dirname, 'uploads/proof'));
 
 // Multer storage setup
 const storage = multer.diskStorage({
@@ -76,21 +75,8 @@ const tourStorage = multer.diskStorage({
     cb(null, Date.now() + '_' + file.originalname);
   }
 });
-const uploadTourImage = multer({ storage: tourStorage }).single('image');
-const uploadTourEdit = multer({ storage: tourStorage }).single('image');
-
-// Payment proof storage (backend folder)
-const paymentStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, 'uploads/proof'));
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + '_' + file.originalname);
-  }
-});
-const uploadPaymentProof = multer({ storage: paymentStorage }).fields([
-  { name: 'payment_proof', maxCount: 1 }
-]);
+const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
+const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
 
 
 //session for admin
@@ -859,18 +845,17 @@ app.get('/edit_tour', (req, res) => {
       return res.status(404).json({ message: 'Tour not found' });
     }
 
+    console.log("Tour fetched from DB:", results[0]); // ✅ DEBUG HERE
     res.json(results[0]);
   });
 });
+
 
 app.post('/edit_tour', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id, name, description, price, place_type } = req.body;
     const imageFile = req.file;
     const admin_id = req.session?.admin?.admin_id;
-
-    console.log("BODY:", req.body);
-    console.log("SESSION:", req.session);
 
     if (!admin_id) {
       return res.status(401).json({ success: false, message: 'Unauthorized: Admin not logged in.' });

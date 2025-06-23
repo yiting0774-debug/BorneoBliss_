@@ -247,14 +247,14 @@ const EditTour = () => {
               <div style={{ textAlign: "center", marginTop: 12 }}>
                 <p style={{ fontWeight: 600, color: "#164d9e", marginBottom: 8 }}>Current Image:</p>
                 <img
-                  src={`http://localhost:5174${tour.image_path}`}
+                  src={`http://localhost:5174/uploads/${tour.image_path}`}
                   alt="Current Tour"
                   style={{
-                    width: 200,
+                    width: 400,
                     borderRadius: 8,
                     boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
                     objectFit: "cover",
-                    maxHeight: 140,
+                    maxHeight: 400,
                   }}
                 />
               </div>

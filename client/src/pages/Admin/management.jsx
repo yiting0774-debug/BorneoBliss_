@@ -110,6 +110,23 @@ const handleSubmit = (e) => {
     newErrors.email = "Email already exists. Please enter a different email.";
   }
 
+  const email = formData.email.trim();
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
+  const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+  const emailDomain = email.split('@')[1]?.toLowerCase();
+
+  // Validate email format
+  if (!emailRegex.test(email)) {
+    alert("Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).");
+    return;
+  }
+
+  // Validate domain
+  if (!allowedDomains.includes(emailDomain)) {
+    alert("Only Gmail, Hotmail, or Yahoo email addresses are allowed.");
+    return;
+  }
+
   const digits = formData.phone.replace(/^\+?60/, '').replace(/\D/g, '');
   if (digits.length < 10 || digits.length > 11) {
     newErrors.phone = "Phone number must be between 10 and 11 digits.";
@@ -235,25 +252,20 @@ const handleNewAdminSubmit = (e) => {
       </button>
 
       {message.text && (
-        <div style={{
-          position: "fixed", top: 20, left: "50%", transform: "translateX(-50%)",
-          zIndex: 1050, maxWidth: 600, width: "calc(100% - 40px)"
-        }}>
-          <div style={{
-            backgroundColor: message.type === "success" ? "#d1f7ea" : "#fddede",
-            color: message.type === "success" ? "#0f5132" : "#842029",
-            border: message.type === "success" ? "1px solid #badbcc" : "1px solid #f5c2c7",
-            borderRadius: 4, padding: "12px 16px",
-            fontSize: 16, fontWeight: 500, boxShadow: "0 6px 15px rgba(0,0,0,0.1)",
-            display: "flex", alignItems: "center", gap: 10
-          }}>
-            <svg width="20" height="20" fill="currentColor" aria-hidden="true">
-              <use xlinkHref={message.type === "success" ? "#check-circle-fill" : "#exclamation-triangle-fill"} />
-            </svg>
-            <span>{message.text}</span>
-          </div>
+        <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)]
+          px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2
+          ${message.type === "success"
+            ? "bg-green-100 text-green-900 border border-green-300"
+            : "bg-red-100 text-red-900 border border-red-300"
+          }`}
+        >
+          <svg className="w-5 h-5" fill="currentColor" aria-hidden="true">
+            <use xlinkHref={message.type === "success" ? "#check-circle-fill" : "#exclamation-triangle-fill"} />
+          </svg>
+          <span>{message.text}</span>
         </div>
       )}
+
 
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
@@ -303,79 +315,128 @@ const handleNewAdminSubmit = (e) => {
       </table>
       
 {editAdmin && (
-  <form onSubmit={handleSubmit} style={{ marginTop: 30, maxWidth: 400 }}>
-    <h3>Edit Admin: {editAdmin.name}</h3>
-    <label>Name:</label>
-    <input
-      name="name"
-      value={formData.name}
-      onChange={handleChange}
-      required
-      style={inputStyle}
-    />
-    {errors.name && <div style={errorStyle}>{errors.name}</div>}
-
-    <label>Phone:</label>
-    <PhoneInput
-      id="phone"
-      name="phone"
-      international
-      defaultCountry="MY"
-      value={formData.phone}
-      onChange={(value) => {
-        const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-        setFormData(prev => ({ ...prev, phone: value }));
-
-        if (digits.length < 9 || digits.length > 10) {
-          setErrors(prev => ({
-            ...prev,
-            phone: "Phone number must be between 10 and 11 digits."
-          }));
-        } else {
-          setErrors(prev => ({ ...prev, phone: "" }));
-        }
+  <div
+    onClick={(e) => e.target.id === "overlay" && setEditAdmin(null)}
+    id="overlay"
+    style={{
+      position: "fixed",
+      top: 0,
+      left: 0,
+      width: "100vw",
+      height: "100vh",
+      backgroundColor: "rgba(0,0,0,0.5)",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 9999
+    }}
+  >
+    <div
+      style={{
+        backgroundColor: "#fff",
+        padding: 24,
+        borderRadius: 8,
+        maxWidth: 500,
+        width: "100%",
+        position: "relative"
       }}
-      onKeyDown={(e) => {
-        const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
-        const isDigit = /^[0-9]$/.test(e.key);
-        const selection = window.getSelection().toString();
+    >
+      <button
+        onClick={() => setEditAdmin(null)}
+        style={{
+          position: "absolute",
+          top: 10,
+          right: 10,
+          background: "none",
+          border: "none",
+          fontSize: 22,
+          color: "#888",
+          cursor: "pointer"
+        }}
+        title="Close"
+      >
+        &times;
+      </button>
 
-        if (isDigit && digits.length >= 10 && !selection) {
-          e.preventDefault();
-        }
-      }}
-      onPaste={(e) => {
-        const pasted = e.clipboardData.getData("text");
-        const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-        if (digits.length > 10) {
-          e.preventDefault();
-        }
-      }}
-      required
-      className="w-full p-2 border border-black rounded-md"
-    />
-    {errors.phone && <div style={errorStyle}>{errors.phone}</div>}
+      <form onSubmit={handleSubmit}>
+        <h3>Edit Admin: {editAdmin.name}</h3>
 
-    <label>Email:</label>
-    <input
-      name="email"
-      type="email"
-      value={formData.email}
-      onChange={handleChange}
-      onBlur={handleBlur}
-      required
-      style={inputStyle}
-    />
-    {errors.email && <div style={errorStyle}>{errors.email}</div>}
+        <label>Name:</label>
+        <input
+          name="name"
+          value={formData.name}
+          onChange={handleChange}
+          required
+          style={inputStyle}
+        />
+        {errors.name && <div style={errorStyle}>{errors.name}</div>}
 
-    <button type="submit" disabled={loading} style={saveBtnStyle}>
-      {loading ? 'Saving...' : 'Save'}
-    </button>
-    <button type="button" onClick={() => setEditAdmin(null)} style={cancelBtnStyle}>
-      Cancel
-    </button>
-  </form>
+        <label>Phone:</label>
+        <PhoneInput
+          id="phone"
+          name="phone"
+          international
+          defaultCountry="MY"
+          value={formData.phone}
+          onChange={(value) => {
+            const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+            setFormData(prev => ({ ...prev, phone: value }));
+
+            if (digits.length < 9 || digits.length > 10) {
+              setErrors(prev => ({
+                ...prev,
+                phone: "Phone number must be between 10 and 11 digits."
+              }));
+            } else {
+              setErrors(prev => ({ ...prev, phone: "" }));
+            }
+          }}
+          onKeyDown={(e) => {
+            const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+            const isDigit = /^[0-9]$/.test(e.key);
+            const selection = window.getSelection().toString();
+
+            if (isDigit && digits.length >= 10 && !selection) {
+              e.preventDefault();
+            }
+          }}
+          onPaste={(e) => {
+            const pasted = e.clipboardData.getData("text");
+            const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+            if (digits.length > 10) {
+              e.preventDefault();
+            }
+          }}
+          required
+          className="w-full p-2 border border-black rounded-md"
+        />
+        {errors.phone && <div style={errorStyle}>{errors.phone}</div>}
+
+        <label>Email:</label>
+        <input
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={handleChange}
+          onBlur={handleBlur}
+          required
+          style={inputStyle}
+        />
+        {errors.email && <div style={errorStyle}>{errors.email}</div>}
+
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <button type="submit" disabled={loading} style={saveBtnStyle}>
+            {loading ? 'Saving...' : 'Save'}
+          </button>
+          <button type="button" onClick={() => setEditAdmin(null)} style={cancelBtnStyle}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 )}
+
 
 {showPopup && (
   <div

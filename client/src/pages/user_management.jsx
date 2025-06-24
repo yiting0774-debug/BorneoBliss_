@@ -87,6 +87,26 @@ const handleSubmit = (e) => {
     newErrors.phone = "Phone number must be between 10 and 11 digits.";
   }
   
+    // ✅ Check valid email structure
+    const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailPattern.test(formData.email)) {
+      alert("Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).");
+      return;
+    }
+
+    const emailDomain = formData.email.split('@')[1]?.toLowerCase();
+    if (!allowedDomains.includes(emailDomain)) {
+      alert("Only Gmail, Hotmail, or Yahoo email addresses are allowed.");
+      return;
+    }
+
+
+  if (!allowedDomains.includes(emailDomain)) {
+    alert("Only Gmail, Hotmail, or Yahoo email addresses are allowed.");
+    return;
+  }
   // Check duplicate name
   const nameExists = users.some(
     user =>
@@ -274,101 +294,144 @@ const handleSubmit = (e) => {
         </table>
       </div>
 
-{editUser && (
-  <div style={{ marginTop: '30px' }}>
-    <h3>Edit User: {editUser.name}</h3>
-    <form onSubmit={handleSubmit} style={{ maxWidth: '400px' }}>
-      <input type="hidden" name="user_id" value={formData.user_id} />
-
-      <label>Name:</label>
-      <input
-        type="text"
-        name="name"
-        value={formData.name}
-        onChange={handleChange}
-        required
-        autoComplete="off"
-        style={inputStyle}
-      />
-      {errors.name && <div style={{ color: "red", marginBottom: "8px" }}>{errors.name}</div>}
-
-      <label>Phone:</label>
-
-      <label>Phone:</label>
-      <PhoneInput
-          id="phone"
-          name="phone"
-          international
-          defaultCountry="MY"
-          value={formData.phone}
-          onChange={(value) => {
-            const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-            setFormData(prev => ({ ...prev, phone: value }));
-
-            if (digits.length < 1 || digits.length > 10) {
-              setErrors(prev => ({
-                ...prev,
-                phone: "Phone number must be between 10 and 11 digits."
-              }));
-            } else {
-              setErrors(prev => ({ ...prev, phone: "" }));
-            }
+      {editUser && (
+        <div
+          onClick={(e) => e.target.id === "overlay" && setEditUser(null)}
+          id="overlay"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999
           }}
-          onKeyDown={(e) => {
-            const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
-            const isDigit = /^[0-9]$/.test(e.key);
-            const selection = window.getSelection().toString();
+        >
+          <div
+            style={{
+              backgroundColor: "#fff",
+              padding: 24,
+              borderRadius: 8,
+              maxWidth: 500,
+              width: "100%",
+              position: "relative"
+            }}
+          >
+            <button
+              onClick={() => setEditUser(null)}
+              style={{
+                position: "absolute",
+                top: 10,
+                right: 10,
+                background: "none",
+                border: "none",
+                fontSize: 22,
+                color: "#888",
+                cursor: "pointer"
+              }}
+              title="Close"
+            >
+              &times;
+            </button>
 
-            if (isDigit && digits.length >= 10 && !selection) {
-              e.preventDefault();
-            }
-          }}
-          onPaste={(e) => {
-            const pasted = e.clipboardData.getData("text");
-            const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-            if (digits.length > 10) {
-              e.preventDefault();
-            }
-          }}
-          required
-          className="w-full p-2 border border-black rounded-md"
-        />
-      {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
+            <h3>Edit User: {editUser.name}</h3>
+            <form onSubmit={handleSubmit} style={{ maxWidth: '100%' }}>
+              <input type="hidden" name="user_id" value={formData.user_id} />
 
-      <label>Email:</label>
-      <input
-        type="email"
-        name="email"
-        value={formData.email}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        required
-        autoComplete="off"
-        style={inputStyle}
-      />
-      {errors.email && <div style={{ color: "red", marginBottom: "8px" }}>{errors.email}</div>}
+              <label>Name:</label>
+              <input
+                type="text"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                required
+                autoComplete="off"
+                style={inputStyle}
+              />
+              {errors.name && <div style={{ color: "red", marginBottom: "8px" }}>{errors.name}</div>}
 
-      <label>Country:</label>
-      <input
-        type="text"
-        name="country"
-        value={formData.country}
-        onChange={handleChange}
-        required
-        autoComplete="off"
-        style={inputStyle}
-      />
-      {errors.country && <div style={{ color: "red", marginBottom: "8px" }}>{errors.country}</div>}
+              <label>Phone:</label>
+              <PhoneInput
+                id="phone"
+                name="phone"
+                international
+                defaultCountry="MY"
+                value={formData.phone}
+                onChange={(value) => {
+                  const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+                  setFormData(prev => ({ ...prev, phone: value }));
 
-      <button type="submit" disabled={loading} style={saveBtnStyle}>
-        {loading ? "Saving..." : "Save Changes"}
-      </button>
-      <button type="button" onClick={() => setEditUser(null)} style={cancelBtnStyle}>
-        Cancel
-      </button>
-    </form>
-  </div>
-)}
+                  if (digits.length < 1 || digits.length > 10) {
+                    setErrors(prev => ({
+                      ...prev,
+                      phone: "Phone number must be between 10 and 11 digits."
+                    }));
+                  } else {
+                    setErrors(prev => ({ ...prev, phone: "" }));
+                  }
+                }}
+                onKeyDown={(e) => {
+                  const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+                  const isDigit = /^[0-9]$/.test(e.key);
+                  const selection = window.getSelection().toString();
+
+                  if (isDigit && digits.length >= 10 && !selection) {
+                    e.preventDefault();
+                  }
+                }}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData("text");
+                  const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+                  if (digits.length > 10) {
+                    e.preventDefault();
+                  }
+                }}
+                required
+                className="w-full p-2 border border-black rounded-md"
+              />
+              {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
+
+              <label>Email:</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                onBlur={handleBlur}
+                required
+                autoComplete="off"
+                style={inputStyle}
+              />
+              {errors.email && <div style={{ color: "red", marginBottom: "8px" }}>{errors.email}</div>}
+
+              <label>Country:</label>
+              <input
+                type="text"
+                name="country"
+                value={formData.country}
+                onChange={handleChange}
+                required
+                autoComplete="off"
+                style={inputStyle}
+              />
+              {errors.country && <div style={{ color: "red", marginBottom: "8px" }}>{errors.country}</div>}
+
+              <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, marginTop: 12 }}>
+                <button type="submit" disabled={loading} style={saveBtnStyle}>
+                  {loading ? "Saving..." : "Save Changes"}
+                </button>
+                <button type="button" onClick={() => setEditUser(null)} style={cancelBtnStyle}>
+                  Cancel
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

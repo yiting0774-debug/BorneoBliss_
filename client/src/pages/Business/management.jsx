@@ -69,6 +69,25 @@ const handleSubmit = async (e) => {
     return;
   }
 
+    // ✅ Check valid email structure
+  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
+  if (!emailRegex.test(email)) {
+    alert("Please enter a valid email address (e.g. name@gmail.com).");
+    return;
+  }
+  const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+  const emailDomain = email.split('@')[1]?.toLowerCase();
+
+  if (!emailRegex.test(email)) {
+    alert("Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).");
+    return;
+  }
+
+  if (!allowedDomains.includes(emailDomain)) {
+    alert("Only Gmail, Hotmail, or Yahoo email addresses are allowed.");
+    return;
+  }
+
   // Validate phone digits (between 10 and 11)
   const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
   if (digits.length < 9 || digits.length > 10) {
@@ -106,7 +125,6 @@ const handleSubmit = async (e) => {
     setMessage({ text: "Failed to update account.", type: "error" });
   }
 };
-
 
   useEffect(() => {
     if (message.text) {
@@ -222,107 +240,143 @@ const handleSubmit = async (e) => {
         </tbody>
       </table>
 
-{editAccount && (
-  <div style={{
-    marginTop: '30px',
-    background: '#fff',
-    padding: '20px',
-    borderRadius: '8px',
-    boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-    maxWidth: '500px'
-  }}>
-    <h3>Edit Business Account</h3>
-    <form onSubmit={handleSubmit}>
-      <input type="hidden" name="user_id" value={formData.user_id} />
-
-      <label>Company Name:</label>
-      <input
-        type="text"
-        name="company_name"
-        value={formData.company_name}
-        onChange={handleChange}
-        required
-        style={inputStyle}
-      />
-
-      <label>Business Reg. No.:</label>
-      <input
-        type="text"
-        name="business_reg_number"
-        value={formData.business_reg_number}
-        onChange={handleChange}
-        required
-        style={inputStyle}
-      />
-
-      <label>Email:</label>
-      <input
-        type="email"
-        name="email"
-        value={formData.email}
-        onChange={handleChange}
-        required
-        style={inputStyle}
-      />
-
-      <label>Phone:</label>
-      <PhoneInput
-          id="phone"
-          name="phone"
-          international
-          defaultCountry="MY"
-          value={formData.phone}
-          onChange={(value) => {
-            const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-            setFormData(prev => ({ ...prev, phone: value }));
-
-            if (digits.length < 1 || digits.length > 10) {
-              setErrors(prev => ({
-                ...prev,
-                phone: "Phone number must be between 10 and 11 digits."
-              }));
-            } else {
-              setErrors(prev => ({ ...prev, phone: "" }));
-            }
+      {editAccount && (
+        <div
+          onClick={(e) => e.target.id === "overlay" && setEditAccount(null)}
+          id="overlay"
+          style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999
           }}
-          onKeyDown={(e) => {
-            const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
-            const isDigit = /^[0-9]$/.test(e.key);
-            const selection = window.getSelection().toString();
+        >
+          <div
+            style={{
+              background: '#fff',
+              padding: '20px',
+              borderRadius: '8px',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+              maxWidth: '500px',
+              width: '100%',
+              position: 'relative'
+            }}
+          >
+            <button
+              onClick={() => setEditAccount(null)}
+              style={{
+                position: "absolute",
+                top: 10,
+                right: 10,
+                background: "none",
+                border: "none",
+                fontSize: 22,
+                color: "#888",
+                cursor: "pointer"
+              }}
+              title="Close"
+            >
+              &times;
+            </button>
 
-            if (isDigit && digits.length >= 10 && !selection) {
-              e.preventDefault();
-            }
-          }}
-          onPaste={(e) => {
-            const pasted = e.clipboardData.getData("text");
-            const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-            if (digits.length > 10) {
-              e.preventDefault();
-            }
-          }}
-          required
-          className="w-full p-2 border border-black rounded-md"
-        />
-      {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
+            <h3>Edit Business Account</h3>
+            <form onSubmit={handleSubmit}>
+              <input type="hidden" name="user_id" value={formData.user_id} />
 
-      <label>Account Manager:</label>
-      <input
-        type="text"
-        name="account_manager"
-        value={formData.account_manager}
-        onChange={handleChange}
-        style={inputStyle}
-      />
+              <label>Company Name:</label>
+              <input
+                type="text"
+                name="company_name"
+                value={formData.company_name}
+                onChange={handleChange}
+                required
+                style={inputStyle}
+              />
 
-      <div style={{ marginTop: '10px' }}>
-        <button type="submit" style={saveBtnStyle}>Save Changes</button>
-        <button type="button" onClick={() => setEditAccount(null)} style={cancelBtnStyle}>Cancel</button>
-      </div>
-    </form>
-  </div>
-)}
+              <label>Business Reg. No.:</label>
+              <input
+                type="text"
+                name="business_reg_number"
+                value={formData.business_reg_number}
+                onChange={handleChange}
+                required
+                style={inputStyle}
+              />
 
+              <label>Email:</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                style={inputStyle}
+              />
+
+              <label>Phone:</label>
+              <PhoneInput
+                id="phone"
+                name="phone"
+                international
+                defaultCountry="MY"
+                value={formData.phone}
+                onChange={(value) => {
+                  const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+                  setFormData(prev => ({ ...prev, phone: value }));
+
+                  if (digits.length < 1 || digits.length > 10) {
+                    setErrors(prev => ({
+                      ...prev,
+                      phone: "Phone number must be between 10 and 11 digits."
+                    }));
+                  } else {
+                    setErrors(prev => ({ ...prev, phone: "" }));
+                  }
+                }}
+                onKeyDown={(e) => {
+                  const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+                  const isDigit = /^[0-9]$/.test(e.key);
+                  const selection = window.getSelection().toString();
+
+                  if (isDigit && digits.length >= 10 && !selection) {
+                    e.preventDefault();
+                  }
+                }}
+                onPaste={(e) => {
+                  const pasted = e.clipboardData.getData("text");
+                  const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+                  if (digits.length > 10) {
+                    e.preventDefault();
+                  }
+                }}
+                required
+                className="w-full p-2 border border-black rounded-md"
+              />
+              {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
+
+              <label>Account Manager:</label>
+              <input
+                type="text"
+                name="account_manager"
+                value={formData.account_manager}
+                onChange={handleChange}
+                style={inputStyle}
+              />
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: '10px' }}>
+                <button type="submit" style={saveBtnStyle}>Save Changes</button>
+                <button type="button" onClick={() => setEditAccount(null)} style={cancelBtnStyle}>Cancel</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

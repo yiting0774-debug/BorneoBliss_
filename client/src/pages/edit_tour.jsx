@@ -63,7 +63,7 @@ const EditTour = () => {
     formData.append('tour_id', tour_id);
     formData.append('name', name);
     formData.append('description', description);
-    formData.append('price', price);
+    formData.append('price', parseInt(price, 10));
     formData.append('place_type', placeType);
     if (image) {
       formData.append('tour_image', image);
@@ -223,6 +223,7 @@ const EditTour = () => {
               id="price"
               type="number"
               min="0"
+              step="0.01"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               required

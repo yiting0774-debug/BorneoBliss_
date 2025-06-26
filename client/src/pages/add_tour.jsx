@@ -232,13 +232,12 @@
 //   );
 // };
 
-// export default AddTour;
 import React, { useState } from "react";
 import axios from "axios";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
-  withCredentials: true
+  withCredentials: true,
 });
 
 const AddTour = () => {
@@ -247,88 +246,82 @@ const AddTour = () => {
     description: '',
     price: '',
     place_type: 'culture',
-    image: '', 
+    image: '',
   });
 
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({ text: '', type: '' });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (message) setMessage(""); // clear alert on input change
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (message.text) setMessage({ text: '', type: '' });
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData(prev => ({ ...prev, image: file }));
-      if (message) setMessage(""); // clear alert on file input
+      setFormData((prev) => ({ ...prev, image: file }));
+      if (message.text) setMessage({ text: '', type: '' });
     }
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage(""); // clear any previous message
+    setMessage({ text: '', type: '' });
 
     const { name, description, price, place_type, image } = formData;
 
     if (!name || !description || !price || !place_type || !image) {
-      setMessage("❌ Please fill all fields including the image.");
+      setMessage({ text: "❌ Please fill all fields including the image.", type: "error" });
       return;
     }
 
     const data = new FormData();
-    data.append('name', name);
-    data.append('description', description);
-    data.append('price', price);
-    data.append('place_type', place_type);
-    data.append('tour_image', image);
+    data.append("name", name);
+    data.append("description", description);
+    data.append("price", parseFloat(price));
+    data.append("place_type", place_type);
+    data.append("tour_image", image);
 
     try {
       const res = await api.post("/add_tour", data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
-      setMessage(res.data.message || "✅ Tour added successfully.");
+      setMessage({
+        text: res.data.message || "✅ Tour added successfully.",
+        type: "success",
+      });
 
+      // Reset form
       setFormData({
         name: '',
         description: '',
         price: '',
         place_type: 'culture',
-        image: ''
+        image: '',
       });
     } catch (error) {
       console.error(error);
-      setMessage("❌ Upload failed.");
+      setMessage({ text: "❌ Upload failed.", type: "error" });
     }
   };
 
   return (
-    <div
-      style={{
-        maxWidth: 480,
-        margin: "40px auto",
-        padding: 20,
-        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-        background: "#fff",
-        borderRadius: 8,
-        boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-      }}
-    >
-      <h2
-        style={{
-          marginBottom: 16,
-          fontSize: 28,
-          fontWeight: "700",
-          color: "#0b3d91",
-          textAlign: "center",
-        }}
-      >
+    <div style={{
+      maxWidth: 480,
+      margin: "40px auto",
+      padding: 20,
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      background: "#fff",
+      borderRadius: 8,
+      boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
+    }}>
+      <h2 style={{ marginBottom: 16, fontSize: 28, fontWeight: "700", color: "#0b3d91", textAlign: "center" }}>
         Add New Tour
       </h2>
 
-      {message && (
+      {message.text && (
         <div
           style={{
             position: "fixed",
@@ -341,44 +334,44 @@ const AddTour = () => {
           }}
         >
           <div
-            className={`alert ${
-              message.toLowerCase().includes("successfully")
-                ? "alert-success"
-                : "alert-danger"
-            } d-flex align-items-center`}
+            className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"}`}
             role="alert"
+            style={{
+              borderRadius: "8px",
+              padding: "12px 16px",
+              fontSize: "16px",
+              fontWeight: "500",
+              display: "flex", // ⬅️ This aligns icon and text in a row
+              alignItems: "center",
+              gap: "12px",     // ⬅️ Space between icon and text
+              backgroundColor: message.type === "success" ? "#d1e7dd" : "#f8d7da",
+              color: message.type === "success" ? "#0f5132" : "#842029",
+              boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
+            }}
           >
             <svg
-              className="bi flex-shrink-0 me-2"
+              className="bi"
               width="24"
               height="24"
               role="img"
               aria-label="icon"
+              style={{ flexShrink: 0 }}
             >
               <use
                 xlinkHref={
-                  message.toLowerCase().includes("successfully")
+                  message.type === "success"
                     ? "#check-circle-fill"
                     : "#exclamation-triangle-fill"
                 }
               />
             </svg>
-            <div>
-              {message.toLowerCase().includes("successfully")
-                ? "Tour added successfully."
-                : "Tour added unsuccessfully. Please recheck."}
-            </div>
+            <span>{message.text}</span>
           </div>
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: "flex", flexDirection: "column", gap: 16 }}
-      >
-        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Tour Name:
-        </label>
+      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Name:</label>
         <input
           id="name"
           type="text"
@@ -391,16 +384,11 @@ const AddTour = () => {
             borderRadius: 4,
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
-            outlineColor: "#007bff",
+            outlineColor: "#007bff"
           }}
         />
 
-        <label
-          htmlFor="description"
-          style={{ fontWeight: 600, color: "#164d9e" }}
-        >
-          Description:
-        </label>
+        <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>Description:</label>
         <textarea
           id="description"
           name="description"
@@ -414,18 +402,17 @@ const AddTour = () => {
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
             resize: "vertical",
-            outlineColor: "#007bff",
+            outlineColor: "#007bff"
           }}
         />
 
-        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Price:
-        </label>
+        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price:</label>
         <input
           id="price"
           type="number"
           name="price"
           min="0"
+          step="0.01"
           value={formData.price}
           onChange={handleChange}
           required
@@ -434,13 +421,11 @@ const AddTour = () => {
             borderRadius: 4,
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
-            outlineColor: "#007bff",
+            outlineColor: "#007bff"
           }}
         />
 
-        <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Place Type:
-        </label>
+        <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>Place Type:</label>
         <select
           id="place_type"
           name="place_type"
@@ -453,7 +438,7 @@ const AddTour = () => {
             fontSize: 16,
             outlineColor: "#007bff",
             backgroundColor: "#fff",
-            cursor: "pointer",
+            cursor: "pointer"
           }}
         >
           <option value="culture">Culture</option>
@@ -461,9 +446,7 @@ const AddTour = () => {
           <option value="adventure">Adventure</option>
         </select>
 
-        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Tour Image:
-        </label>
+        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Image:</label>
         <input
           id="image"
           type="file"
@@ -500,20 +483,18 @@ const AddTour = () => {
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundColor = "#08407e";
-            e.currentTarget.style.boxShadow =
-              "0 8px 20px rgba(8, 64, 126, 0.5)";
+            e.currentTarget.style.boxShadow = "0 8px 20px rgba(8, 64, 126, 0.5)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = "#0b3d91";
-            e.currentTarget.style.boxShadow =
-              "0 6px 15px rgba(11, 61, 145, 0.3)";
+            e.currentTarget.style.boxShadow = "0 6px 15px rgba(11, 61, 145, 0.3)";
           }}
         >
           Upload Tour
         </button>
       </form>
 
-      {/* SVG Icon Definitions */}
+      {/* SVG icons for success/error alerts */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
@@ -534,37 +515,6 @@ const AddTour = () => {
             5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
         </symbol>
       </svg>
-
-      {/* CSS Styling for Alert */}
-      <style>{`
-        .alert.d-flex.align-items-center {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          padding: 12px 16px;
-          border-radius: 8px;
-          font-size: 16px;
-          font-weight: 500;
-          box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
-          gap: 12px;
-        }
-
-        .alert-success {
-          background-color: #d1e7dd;
-          color: #0f5132;
-          border: 1px solid #badbcc;
-        }
-
-        .alert-danger {
-          background-color: #f8d7da;
-          color: #842029;
-          border: 1px solid #f5c2c7;
-        }
-
-        .alert svg {
-          flex-shrink: 0;
-        }
-      `}</style>
     </div>
   );
 };

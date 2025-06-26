@@ -402,6 +402,7 @@ const VerifyPayment = () => {
                 <th style={thStyle}>Amount</th>
                 <th style={thStyle}>Status</th>
                 <th style={thStyle}>Transaction Date</th>
+                <th style={thStyle}>Managed By</th>
                 <th style={thStyle}>Action</th>
               </tr>
             </thead>
@@ -426,6 +427,7 @@ const VerifyPayment = () => {
                     {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
                   </td>
                 <td style={tdStyle}>{new Date(p.transaction_date).toISOString().split("T").join("  ").replace(".000Z", "")}</td>
+                <td style={tdStyle}>{p.admin_name ? p.admin_name : '-'}</td>
                   <td style={tdStyle}>
                     <select
                       value={p.status}

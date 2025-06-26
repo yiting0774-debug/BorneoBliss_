@@ -219,10 +219,9 @@ const ManageFeedback = () => {
                   <td style={{ ...tdStyle, ...getStatusStyle(feedback.status) }}>{feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}</td>
 
                   <td style={tdStyle}>
-                    {feedback.admin_id
-                      ? `Admin_ID: ${feedback.admin_id}` + (feedback.admin_name ? ` (${feedback.admin_name})` : '')
-                      : '-'}
+                    {feedback.admin_name ? feedback.admin_name : '-'}
                   </td>
+
                   <td style={tdStyle}>
                     <div className="feedback-actions">
                       <select

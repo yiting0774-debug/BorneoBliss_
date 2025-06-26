@@ -22,6 +22,7 @@ import ViewTour from "./pages/view_tours";
 /* -------------------------------------------------------------------- */
 {/* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
+import AdminManage from "./pages/Admin/management";
 import AdminRegister from "./pages/Admin/registration";
 
 /* -------------------------------------------------------------------- */
@@ -66,6 +67,7 @@ export default function App() {
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/management" element={<AdminManage />} />
         <Route path="/admin/registration" element={<AdminRegister />} />
         <Route path="/verify/payment" element={<VerifyPayment />} />
 
@@ -79,9 +81,8 @@ export default function App() {
           {/* Booking & Payment */}
           <Route path="/book_confirmation" element={<BookConfirmation />} />
           <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
-          {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
           <Route path="/feedback_form" element={<FeedbackForm />} />
-          <Route path="/feedback/management" element={<ManageFeedback />} />
+          <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 

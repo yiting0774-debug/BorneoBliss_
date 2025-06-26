@@ -337,6 +337,32 @@ app.post('/business/management', (req, res) => {
     res.json({ message: 'Business user updated successfully!', success: true });
   });
 });
+app.delete('/business/management/:user_id', (req, res) => {
+  const admin = req.session?.admin;
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  const userId = req.params.user_id;
+  if (!userId) {
+    return res.status(400).json({ message: 'User ID is required.' });
+  }
+
+  const query = `DELETE FROM users WHERE user_id = ?`;
+  db.query(query, [userId], (err, result) => {
+    if (err) {
+      console.error('Error deleting user:', err);
+      return res.status(500).json({ message: 'Error deleting user' });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'User not found or already deleted.' });
+    }
+
+    res.json({ message: 'User deleted successfully!' });
+  });
+});
+
 
 
 {/* Register*/}

@@ -20,9 +20,9 @@ const BusinessManagement = () => {
     account_manager: ""
   });
   const [loading, setLoading] = useState(true);
-  const [emailError, setEmailError] = useState('');
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
+  const [deleteLoadingId, setDeleteLoadingId] = useState(null);
 
   const fetchBusiness = async () => {
     try {
@@ -56,81 +56,105 @@ const BusinessManagement = () => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
+
   const handlePhoneChange = (value) => {
-     setFormData(prev => ({ ...prev, phone: value }));
+    setFormData(prev => ({ ...prev, phone: value }));
   };
 
- const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleDelete = (userId) => {
+    if (window.confirm("Are you sure you want to delete this user?")) {
+      setDeleteLoadingId(userId);
 
-  const { company_name, business_reg_number, email, phone, account_manager } = formData;
-  const trimmedEmail = email.trim();
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
-  const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
-  const emailDomain = trimmedEmail.split('@')[1]?.toLowerCase();
-
-  const newErrors = {};
-
-  // Required fields
-  if (!company_name.trim() || !business_reg_number.trim() || !trimmedEmail || !phone.trim() || !account_manager.trim()) {
-    setMessage({ text: 'All fields (Company Name, Business Reg. No., Email, Phone) are required.', type: 'error' });
-    return;
-  }
-
-  // Phone number validation
-  const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
-  if (digits.length < 9 || digits.length > 10) {
-    setMessage({ text: 'Phone number must be between 10 and 11 digits.', type: 'error' });
-    return;
-  }
-
-  // Email validation
-  if (!emailRegex.test(trimmedEmail)) {
-    newErrors.email = 'Invalid email format.';
-  } else if (!allowedDomains.includes(emailDomain)) {
-    newErrors.email = 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
-  }
-
-  // If there are email errors, show them
-  if (Object.keys(newErrors).length > 0) {
-    setErrors(newErrors);
-    return;
-  } else {
-    setErrors({});
-  }
-
-  // Duplicate company check
-  const isDuplicateCompany = accounts.some(acc =>
-    acc.company_name.toLowerCase() === company_name.toLowerCase() &&
-    acc.user_id !== formData.user_id
-  );
-  if (isDuplicateCompany) {
-    setMessage({ text: 'This company name already exists. Please use a different one.', type: 'error' });
-    return;
-  }
-
-  // Duplicate email check
-  const isDuplicateEmail = accounts.some(acc =>
-    acc.email.toLowerCase() === trimmedEmail.toLowerCase() &&
-    acc.user_id !== formData.user_id
-  );
-  if (isDuplicateEmail) {
-    setMessage({ text: 'This email already exists. Please use a different one.', type: 'error' });
-    return;
-  }
-
-  try {
-    const res = await api.post('/business/management', formData);
-    setMessage({ text: res.data.message, type: res.data.success ? 'success' : 'error' });
-
-    if (res.data.success) {
-      await fetchBusiness();
-      setEditAccount(null);
+      api.delete(`/business/management/${userId}`)
+        .then(response => {
+          setMessage({
+            text: response.data.message || "User deleted successfully",
+            type: "success"
+          });
+          setAccounts(prevAccounts => prevAccounts.filter(user => user.user_id !== userId));
+        })
+        .catch(error => {
+          console.error("Delete error:", error);
+          setMessage({
+            text: error.response?.data?.message || "Failed to delete user",
+            type: "error"
+          });
+        })
+        .finally(() => setDeleteLoadingId(null));
     }
-  } catch {
-    setMessage({ text: 'Failed to update account.', type: 'error' });
-  }
-};
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const { company_name, business_reg_number, email, phone, account_manager } = formData;
+    const trimmedEmail = email.trim();
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
+    const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+    const emailDomain = trimmedEmail.split('@')[1]?.toLowerCase();
+
+    const newErrors = {};
+
+    // Required fields
+    if (!company_name.trim() || !business_reg_number.trim() || !trimmedEmail || !phone.trim() || !account_manager.trim()) {
+      setMessage({ text: 'All fields (Company Name, Business Reg. No., Email, Phone, Account Manager) are required.', type: 'error' });
+      return;
+    }
+
+    // Phone number validation
+    const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
+    if (digits.length < 9 || digits.length > 10) {
+      setMessage({ text: 'Phone number must be between 10 and 11 digits.', type: 'error' });
+      return;
+    }
+
+    // Email validation
+    if (!emailRegex.test(trimmedEmail)) {
+      newErrors.email = 'Invalid email format.';
+    } else if (!allowedDomains.includes(emailDomain)) {
+      newErrors.email = 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
+    }
+
+    // If there are email errors, show them
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    } else {
+      setErrors({});
+    }
+
+    // Duplicate company check
+    const isDuplicateCompany = accounts.some(acc =>
+      acc.company_name.toLowerCase() === company_name.toLowerCase() &&
+      acc.user_id !== formData.user_id
+    );
+    if (isDuplicateCompany) {
+      setMessage({ text: 'This company name already exists. Please use a different one.', type: 'error' });
+      return;
+    }
+
+    // Duplicate email check
+    const isDuplicateEmail = accounts.some(acc =>
+      acc.email.toLowerCase() === trimmedEmail.toLowerCase() &&
+      acc.user_id !== formData.user_id
+    );
+    if (isDuplicateEmail) {
+      setMessage({ text: 'This email already exists. Please use a different one.', type: 'error' });
+      return;
+    }
+
+    try {
+      const res = await api.post('/business/management', formData);
+      setMessage({ text: res.data.message, type: res.data.success ? 'success' : 'error' });
+
+      if (res.data.success) {
+        await fetchBusiness();
+        setEditAccount(null);
+      }
+    } catch {
+      setMessage({ text: 'Failed to update account.', type: 'error' });
+    }
+  };
 
   useEffect(() => {
     if (message.text) {
@@ -144,7 +168,7 @@ const BusinessManagement = () => {
       <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
         🏢 Business Account Management
       </h2>
-        {message.text && (
+      {message.text && (
         <div
           style={{
             position: 'fixed',
@@ -231,12 +255,30 @@ const BusinessManagement = () => {
                   <button
                     onClick={() => handleEditClick(acc)}
                     style={{
-                      padding: '6px 12px', background: '#007BFF',
-                      color: '#fff', border: 'none',
-                      borderRadius: '5px', cursor: 'pointer'
+                      padding: '6px 12px', 
+                      background: '#007BFF',
+                      color: '#fff', 
+                      border: 'none',
+                      borderRadius: '5px', 
+                      cursor: 'pointer',
+                      marginRight: '8px'
                     }}
                   >
                     Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(acc.user_id)}
+                    disabled={deleteLoadingId === acc.user_id}
+                    style={{
+                      padding: '6px 12px',
+                      backgroundColor: deleteLoadingId === acc.user_id ? '#ccc' : '#dc3545',
+                      color: '#fff',
+                      border: 'none',
+                      borderRadius: '5px',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {deleteLoadingId === acc.user_id ? 'Deleting...' : 'Delete'}
                   </button>
                 </td>
               </tr>
@@ -292,7 +334,7 @@ const BusinessManagement = () => {
               &times;
             </button>
 
-            <h3 style={{ fontSize: '22px',  fontWeight: '600', textAlign: 'center', marginBottom: '16px' }}>Edit Business Account</h3>
+            <h3 style={{ fontSize: '22px', fontWeight: '600', textAlign: 'center', marginBottom: '16px' }}>Edit Business Account</h3>
             <form onSubmit={handleSubmit}>
               <input type="hidden" name="user_id" value={formData.user_id} />
 
@@ -344,51 +386,26 @@ const BusinessManagement = () => {
                 international
                 defaultCountry="MY"
                 value={formData.phone}
-                onChange={(value) => {
-                  const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-                  setFormData(prev => ({ ...prev, phone: value }));
-
-                  if (digits.length < 1 || digits.length > 10) {
-                    setErrors(prev => ({
-                      ...prev,
-                      phone: "Phone number must be between 10 and 11 digits."
-                    }));
-                  } else {
-                    setErrors(prev => ({ ...prev, phone: "" }));
-                  }
-                }}
-                onKeyDown={(e) => {
-                  const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
-                  const isDigit = /^[0-9]$/.test(e.key);
-                  const selection = window.getSelection().toString();
-
-                  if (isDigit && digits.length >= 10 && !selection) {
-                    e.preventDefault();
-                  }
-                }}
-                onPaste={(e) => {
-                  const pasted = e.clipboardData.getData("text");
-                  const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-                  if (digits.length > 10) {
-                    e.preventDefault();
-                  }
-                }}
+                onChange={handlePhoneChange}
                 required
-                className="w-full p-2 border border-black rounded-md"
+                style={{
+                  ...inputStyle,
+                  marginBottom: errors.phone ? '0' : '16px',
+                  borderColor: errors.phone ? 'red' : '#ccc'
+                }}
               />
-              {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
- 
+              {errors.phone && (
+                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
+                  {errors.phone}
+                </div>
+              )}
+              
               <label>Account Manager:</label>
               <input
                 type="text"
                 name="account_manager"
                 value={formData.account_manager}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  if (/^\d*$/.test(value)) {
-                    handleChange(e); 
-                  }
-                }}
+                onChange={handleChange}
                 required
                 style={inputStyle}
               />

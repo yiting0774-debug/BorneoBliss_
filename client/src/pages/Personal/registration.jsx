@@ -733,10 +733,11 @@ const handleSubmit = async (e) => {
                               setErrors(prev => ({ ...prev, country: '' }));
                             }}
                             placeHolder="Select Country"
-                            containerClassName={`w-full border ${
-                              touched.country && errors.country ? 'border-red-500' : 'border-gray-300'
-                            } rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500`}
-                            onBlur={() => handleBlur('country')}
+                            className={`w-full px-3 py-2 border ${
+                              errors.country ? 'border-red-500' : 'border-gray-300'
+                            } rounded-md bg-white cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500`}
+                            dropdownClassName="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
+                            optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                           />
                           {touched.country && errors.country && (
                             <p className="mt-1 text-sm text-red-600">{errors.country}</p>
@@ -758,12 +759,15 @@ const handleSubmit = async (e) => {
                               setStateid(e.id);
                               setErrors(prev => ({ ...prev, state: '' }));
                             }}
-                            placeHolder={countryid ? "Select State" : "Select country first"}
-                            containerClassName={`w-full border ${
-                              touched.state && errors.state ? 'border-red-500' : 'border-gray-300'
-                            } rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500`}
-                            onBlur={() => handleBlur('state')}
+                            placeHolder="Select State"
                             disabled={!countryid}
+                            className={`w-full px-3 py-2 border ${
+                              errors.state ? 'border-red-500' : 'border-gray-300'
+                            } rounded-md ${
+                              !countryid ? 'bg-gray-100 cursor-not-allowed' : 'bg-white cursor-pointer'
+                            } focus:outline-none focus:ring-1 focus:ring-blue-500`}
+                            dropdownClassName="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
+                            optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                           />
                           {touched.state && errors.state && (
                             <p className="mt-1 text-sm text-red-600">{errors.state}</p>
@@ -780,12 +784,15 @@ const handleSubmit = async (e) => {
                             countryid={countryid}
                             stateid={stateid}
                             onChange={(e) => handleCitySelect(e.name)}
-                            placeHolder={stateid ? "Select City" : "Select state first"}
-                            containerClassName={`w-full border ${
-                              touched.city && errors.city ? 'border-red-500' : 'border-gray-300'
-                            } rounded-md px-3 py-2 focus:ring-blue-500 focus:border-blue-500`}
-                            onBlur={() => handleBlur('city')}
+                            placeHolder="Select City"
                             disabled={!stateid}
+                            className={`w-full px-3 py-2 border ${
+                              errors.city ? 'border-red-500' : 'border-gray-300'
+                            } rounded-md ${
+                              !stateid ? 'bg-gray-100 cursor-not-allowed' : 'bg-white cursor-pointer'
+                            } focus:outline-none focus:ring-1 focus:ring-blue-500`}
+                            dropdownClassName="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
+                            optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
                           />
                           {touched.city && errors.city && (
                             <p className="mt-1 text-sm text-red-600">{errors.city}</p>
@@ -927,43 +934,48 @@ const handleSubmit = async (e) => {
                         )}
                       </div>
 
-                      {/* Confirm Password */}
-                      <div className="relative">
-                        <label htmlFor="confirmPassword" className="block mb-1 font-medium text-gray-700">
-                          Confirm Password *
-                        </label>
-                        <div className="relative">
-                          <input
-                            id="confirmPassword"
-                            type={showConfirmPassword ? "text" : "password"}
-                            name="confirmPassword"
-                            value={formData.confirmPassword}
-                            onChange={handleChange}
-                            onBlur={() => handleBlur('confirmPassword')}
-                            className={`w-full p-2 pr-10 border rounded-md ${
-                              touched.confirmPassword && errors.confirmPassword 
-                                ? 'border-red-500' 
-                                : 'border-gray-300'
-                            } focus:ring-blue-500 focus:border-blue-500`}
-                            placeholder="Confirm password"
-                            aria-invalid={!!errors.confirmPassword}
-                            aria-describedby="confirmPassword-error"
-                          />
-                          <button
-                            type="button"
-                            className="absolute inset-y-0 right-0 flex items-center pr-3 pt-6"
-                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                            aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-                          >
-                            {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-                          </button>
-                        </div>
-                        {touched.confirmPassword && errors.confirmPassword && (
-                          <p id="confirmPassword-error" className="mt-1 text-sm text-red-600">
-                            {errors.confirmPassword}
-                          </p>
-                        )}
-                      </div>
+{/* Confirm Password */}
+<div className="relative">
+  <label htmlFor="confirmPassword" className="block mb-1 font-medium text-gray-700">
+    Confirm Password *
+  </label>
+
+  <div className="relative">
+    <input
+      id="confirmPassword"
+      type={showConfirmPassword ? "text" : "password"}
+      name="confirmPassword"
+      value={formData.confirmPassword}
+      onChange={handleChange}
+      onBlur={() => handleBlur('confirmPassword')}
+      className={`w-full p-2 pr-10 border rounded-md ${
+        touched.confirmPassword && errors.confirmPassword 
+          ? 'border-red-500' 
+          : 'border-gray-300'
+      } focus:ring-blue-500 focus:border-blue-500`}
+      placeholder="Confirm password"
+      aria-invalid={!!errors.confirmPassword}
+      aria-describedby="confirmPassword-error"
+    />
+
+    {/* Toggle Icon Button - Centered Vertically */}
+    <button
+      type="button"
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800"
+      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+      aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+    >
+      {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+    </button>
+  </div>
+
+  {touched.confirmPassword && errors.confirmPassword && (
+    <p id="confirmPassword-error" className="mt-1 text-sm text-red-600">
+      {errors.confirmPassword}
+    </p>
+  )}
+</div>
+
 
                       {/* Security Question */}
                       <div>

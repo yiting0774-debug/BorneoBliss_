@@ -282,7 +282,7 @@ import { useTranslation } from 'react-i18next';
 import 'react-phone-number-input/style.css';
 import { CitySelect, CountrySelect, StateSelect } from "react-country-state-city";
 import "react-country-state-city/dist/react-country-state-city.css";
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const SvgIcons = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="hidden">
@@ -397,6 +397,7 @@ export default function BusinessRegister() {
   const [countryCode, setCountryCode] = useState('');
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState('');
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const requiredFieldsByStep = {
     1: ['company_name', 'business_reg_number', 'phone', 'email', 'description', 'business_type'],
@@ -862,47 +863,93 @@ useEffect(() => {
           </Section>
         )}
 
-        {step === 4 && (
-          <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
-            <InputField id="password" type="password" label="Create Password" 
-              value={formData.password} onChange={updateField('password')} 
-              onBlur={() => handleBlur('password')} 
-              error={touched.password && errors.password} required />
-            
-            <InputField id="confirm_password" type="password" label="Confirm Password" 
-              value={formData.confirm_password} onChange={updateField('confirm_password')} 
-              onBlur={() => handleBlur('confirm_password')} 
-              error={touched.confirm_password && errors.confirm_password} required />
-            
-            <div>
-              <label className="block text-sm mb-1">
-                Security Question <span className="text-red-500">*</span>
-              </label>
-              <select
-                value={formData.security_question}
-                onChange={updateField('security_question')}
-                onBlur={() => handleBlur('security_question')}
-                className={`w-full border px-3 py-2 rounded ${errors.security_question ? 'border-red-500' : ''}`}
-                required
-              >
-                <option value="">Select a security question</option>
-                {securityQuestions.map((question) => (
-                  <option key={question} value={question}>{question}</option>
-                ))}
-              </select>
-              {touched.security_question && errors.security_question && (
-                <p className="text-red-600 text-sm mt-1">{errors.security_question}</p>
-              )}
-            </div>
-            
-            <InputField id="security_answer" label="Security Answer" 
-              value={formData.security_answer} onChange={updateField('security_answer')} 
-              onBlur={() => handleBlur('security_answer')} 
-              error={touched.security_answer && errors.security_answer} required />
-            
-            <StepActions step={step} setStep={setStep} isFinal onNext={handleNext} />
-          </Section>
-        )}
+{step === 4 && (
+  <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
+
+    {/* Create Password */}
+    <div className="mb-6">
+      <InputField
+        id="password"
+        type="password"
+        label="Create Password"
+        value={formData.password}
+        onChange={updateField('password')}
+        onBlur={() => handleBlur('password')}
+        error={touched.password && errors.password}
+        required
+      />
+    </div>
+
+    {/* Confirm Password with Toggle Icon */}
+    <div className="mb-6 relative">
+      <InputField
+        id="confirm_password"
+        type={showConfirmPassword ? "text" : "password"}
+        label="Confirm Password"
+        value={formData.confirm_password}
+        onChange={updateField('confirm_password')}
+        onBlur={() => handleBlur('confirm_password')}
+        error={touched.confirm_password && errors.confirm_password}
+        required
+        className="pr-12" // enough padding for the icon
+      />
+
+      {/* Toggle Button */}
+      <button
+        type="button"
+        className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
+        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+      >
+        {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+      </button>
+    </div>
+
+    {/* Security Question */}
+    <div className="mb-6">
+      <label className="block text-sm font-medium text-gray-700 mb-1">
+        Security Question <span className="text-red-500">*</span>
+      </label>
+      <select
+        value={formData.security_question}
+        onChange={updateField('security_question')}
+        onBlur={() => handleBlur('security_question')}
+        className={`w-full border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
+          errors.security_question ? 'border-red-500' : 'border-gray-300'
+        }`}
+        required
+      >
+        <option value="">Select a security question</option>
+        {securityQuestions.map((question) => (
+          <option key={question} value={question}>
+            {question}
+          </option>
+        ))}
+      </select>
+      {touched.security_question && errors.security_question && (
+        <p className="text-sm text-red-600 mt-1">{errors.security_question}</p>
+      )}
+    </div>
+
+    {/* Security Answer */}
+    <div className="mb-6">
+      <InputField
+        id="security_answer"
+        label="Security Answer"
+        value={formData.security_answer}
+        onChange={updateField('security_answer')}
+        onBlur={() => handleBlur('security_answer')}
+        error={touched.security_answer && errors.security_answer}
+        required
+      />
+    </div>
+
+    {/* Navigation Buttons */}
+    <StepActions step={step} setStep={setStep} isFinal onNext={handleNext} />
+
+  </Section>
+)}
+
       </form>
 
       <Footer />

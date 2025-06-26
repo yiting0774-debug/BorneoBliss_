@@ -237,13 +237,13 @@
 //   },
 // };
 
-// export default BookTour;
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate, useParams } from 'react-router-dom';
 
 const BookTour = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [tours, setTours] = useState([]);
   const [registrationId, setRegistrationId] = useState(null);
   const [error, setError] = useState('');
@@ -256,8 +256,6 @@ const BookTour = () => {
     check_out_date: '',
     bulk_order: 0,
   });
-
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchUserAndTours = async () => {
@@ -304,6 +302,13 @@ const BookTour = () => {
     }
   }, [formData.ticket_count, registrationId]);
 
+  useEffect(() => {
+    if (message?.text) {
+      const timer = setTimeout(() => setMessage(null), 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
@@ -314,15 +319,15 @@ const BookTour = () => {
     const ticketNum = Number(formData.ticket_count);
 
     if (registrationId === 1 && ticketNum > 15) {
-      return setMessage({ type: 'error', content: 'Personal account: max 15 tickets.' });
+      return setMessage({ type: 'error', text: 'Personal account: max 15 tickets.' });
     }
 
     if (registrationId === 2 && ticketNum < 15) {
-      return setMessage({ type: 'error', content: 'Bulk account: minimum 15 tickets.' });
+      return setMessage({ type: 'error', text: 'Bulk account: minimum 15 tickets.' });
     }
 
     if (!formData.tour_id || !formData.ticket_count || !formData.check_in_date || !formData.check_out_date) {
-      return setMessage({ type: 'error', content: 'Please fill in all fields.' });
+      return setMessage({ type: 'error', text: 'Please fill in all fields.' });
     }
 
     const today = new Date();
@@ -334,7 +339,7 @@ const BookTour = () => {
     if (checkOut <= checkIn) return alert('Check-out must be after Check-in.');
 
     const storedUserId = sessionStorage.getItem('user_id');
-    if (!storedUserId) return setMessage({ type: 'error', content: 'User not logged in.' });
+    if (!storedUserId) return setMessage({ type: 'error', text: 'User not logged in.' });
 
     const bookingData = {
       user_id: id,
@@ -352,40 +357,79 @@ const BookTour = () => {
       });
 
       if (response.data.success) {
-        setMessage({ type: 'success', content: 'Tour booked successfully!' });
+        setMessage({ type: 'success', text: 'Tour booked successfully!' });
         setTimeout(() => {
           navigate(`/book_confirmation`, { state: { booking_id: response.data.booking_id } });
         }, 2000);
       } else {
-        setMessage({ type: 'error', content: response.data.message || 'Booking failed.' });
+        setMessage({ type: 'error', text: response.data.message || 'Booking failed.' });
       }
     } catch {
-      setMessage({ type: 'error', content: 'An error occurred during booking.' });
+      setMessage({ type: 'error', text: 'An error occurred during booking.' });
     } finally {
       setLoading(false);
     }
   };
-
   return (
     <div style={styles.container}>
       <h2 style={styles.header}>📅 Book a Tour</h2>
       {error && <div style={styles.error}>{error}</div>}
-      {message && (
-        <div
-          style={{
-            ...styles.alert,
-            backgroundColor: message.type === 'error' ? '#f8d7da' : '#d1e7dd',
-            color: message.type === 'error' ? '#842029' : '#0f5132',
-            borderColor: message.type === 'error' ? '#f5c2c7' : '#badbcc',
-          }}
-        >
-          {message.content}
+
+      {/* SVG Icon Definitions */}
+      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+            0 0 0-1.08.022L7.477 9.417 5.384 
+            7.323a.75.75 0 0 0-1.06 
+            1.06L6.97 11.03a.75.75 0 0 0 
+            1.079-.02l3.992-4.99a.75.75 0 0 
+            0-.01-1.05z" />
+        </symbol>
+        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+            0L.165 13.233c-.457.778.091 
+            1.767.98 1.767h13.713c.889 0 
+            1.438-.99.98-1.767L8.982 
+            1.566zM8 5c.535 0 .954.462.9.995l-.35 
+            3.507a.552.552 0 0 1-1.1 
+            0L7.1 5.995A.905.905 0 0 1 8 
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+        </symbol>
+      </svg>
+
+      {/* Floating Alert */}
+      {message?.text && (
+        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md z-50">
+          <div
+            className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-md border ${
+              message.type === 'success'
+                ? 'bg-green-100 text-green-800 border-green-300'
+                : 'bg-red-100 text-red-800 border-red-300'
+            }`}
+          >
+            <svg className="bi" width="20" height="20" role="img" aria-label="icon">
+              <use
+                xlinkHref={
+                  message.type === 'success'
+                    ? '#check-circle-fill'
+                    : '#exclamation-triangle-fill'
+                }
+              />
+            </svg>
+            <span className="font-medium">{message.text}</span>
+          </div>
         </div>
       )}
 
       <form onSubmit={handleSubmit} style={styles.form}>
         <label style={styles.label}>Select Tour</label>
-        <select name="tour_id" value={formData.tour_id} onChange={handleChange} style={styles.input}>
+        <select
+          name="tour_id"
+          value={formData.tour_id}
+          onChange={handleChange}
+          style={styles.input}
+          required
+        >
           <option value="">-- Choose a tour --</option>
           {tours.map((tour) => (
             <option key={tour.tour_id} value={tour.tour_id}>
@@ -402,6 +446,7 @@ const BookTour = () => {
           onChange={handleChange}
           min="1"
           style={styles.input}
+          required
         />
 
         <label style={styles.label}>Check-in Date</label>
@@ -411,6 +456,7 @@ const BookTour = () => {
           value={formData.check_in_date}
           onChange={handleChange}
           style={styles.input}
+          required
         />
 
         <label style={styles.label}>Check-out Date</label>
@@ -420,70 +466,80 @@ const BookTour = () => {
           value={formData.check_out_date}
           onChange={handleChange}
           style={styles.input}
+          required
         />
 
-        <button type="submit" disabled={loading} style={styles.button}>
+        <button
+          type="submit"
+          disabled={loading}
+          style={{
+            ...styles.button,
+            backgroundColor: loading ? '#6c757d' : '#007bff',
+            cursor: loading ? 'not-allowed' : 'pointer',
+          }}
+        >
           {loading ? 'Booking...' : 'Book Now'}
         </button>
       </form>
     </div>
   );
 };
-
 const styles = {
   container: {
-    padding: '40px',
-    maxWidth: '500px',
-    margin: '0 auto',
-    fontFamily: 'Segoe UI, sans-serif',
-    backgroundColor: '#fff',
-    borderRadius: '10px',
-    boxShadow: '0 10px 30px rgba(0,0,0,0.1)',
+    maxWidth: '640px',
+    margin: '40px auto',
+    padding: '30px 25px',
+    backgroundColor: '#ffffff',
+    borderRadius: '12px',
+    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.07)',
+    fontFamily: 'Inter, sans-serif',
   },
   header: {
-    textAlign: 'center',
+    fontSize: '28px',
     marginBottom: '25px',
+    textAlign: 'center',
+    fontWeight: '600',
     color: '#333',
   },
   form: {
     display: 'flex',
     flexDirection: 'column',
-    gap: '15px',
+    gap: '20px',
   },
   label: {
-    fontWeight: 'bold',
+    fontWeight: '500',
     color: '#444',
+    marginBottom: '5px',
+    fontSize: '15px',
   },
   input: {
-    padding: '10px',
-    borderRadius: '5px',
-    border: '1px solid #ccc',
-    fontSize: '16px',
+    padding: '12px 14px',
+    fontSize: '15px',
+    borderRadius: '6px',
+    border: '1px solid #ddd',
+    transition: 'border-color 0.3s, box-shadow 0.3s',
+    outline: 'none',
+    backgroundColor: '#fafafa',
   },
   button: {
-    marginTop: '20px',
+    padding: '14px',
+    fontSize: '16px',
+    fontWeight: '600',
+    borderRadius: '6px',
     backgroundColor: '#007bff',
     color: '#fff',
     border: 'none',
-    padding: '12px',
-    borderRadius: '6px',
-    fontSize: '16px',
-    cursor: 'pointer',
-  },
-  alert: {
-    padding: '12px',
-    marginBottom: '20px',
-    borderRadius: '6px',
-    fontWeight: '500',
-    border: '1px solid',
+    transition: 'background-color 0.3s, transform 0.2s',
   },
   error: {
-    backgroundColor: '#f8d7da',
-    color: '#842029',
-    border: '1px solid #f5c2c7',
-    padding: '12px',
-    marginBottom: '20px',
+    backgroundColor: '#ffe0e0',
+    color: '#a30000',
+    padding: '10px 15px',
     borderRadius: '6px',
+    textAlign: 'center',
+    fontWeight: '500',
+    fontSize: '14px',
+    marginBottom: '15px',
   },
 };
 

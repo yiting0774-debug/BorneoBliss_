@@ -96,7 +96,6 @@
 //       </div>
 //     </div>
 //   );
-
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useLocation } from 'react-router-dom';
@@ -109,7 +108,17 @@ const PaymentConfirmation = () => {
   const [success, setSuccess] = useState('');
   const [error, setError] = useState('');
 
-  // 1) Fetch booking detail via GET
+  // Auto-dismiss alert after 3 seconds
+  useEffect(() => {
+    if (success || error) {
+      const timer = setTimeout(() => {
+        setSuccess('');
+        setError('');
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [success, error]);
+
   useEffect(() => {
     if (!booking_id) {
       setError('No booking ID provided.');
@@ -133,7 +142,6 @@ const PaymentConfirmation = () => {
       });
   }, [booking_id]);
 
-  // 2) Submit payment via POST
   const handleSubmit = async e => {
     e.preventDefault();
     try {
@@ -155,19 +163,55 @@ const PaymentConfirmation = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-lg">
-        <h2 className="text-2xl font-bold mb-4">💳 Payment Confirmation</h2>
+      <div className="max-w-md w-full bg-white p-6 rounded-lg shadow-lg relative">
 
-        {error && (
-          <div className="mb-4 p-3 bg-red-100 text-red-700 rounded border border-red-300">
-            {error}
+        {/* Floating Alert */}
+        {(success || error) && (
+          <div className="fixed top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md z-50">
+            <div
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg shadow-md border ${
+                success
+                  ? 'bg-green-100 text-green-800 border-green-300'
+                  : 'bg-red-100 text-red-800 border-red-300'
+              }`}
+            >
+              <svg className="bi" width="20" height="20" role="img" aria-label="icon">
+                <use
+                  xlinkHref={
+                    success
+                      ? '#check-circle-fill'
+                      : '#exclamation-triangle-fill'
+                  }
+                />
+              </svg>
+              <span className="font-medium">{success || error}</span>
+            </div>
           </div>
         )}
-        {success && (
-          <div className="mb-4 p-3 bg-green-100 text-green-800 rounded border border-green-300">
-            {success}
-          </div>
-        )}
+
+        {/* SVG Symbols */}
+        <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+          <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+              0 0 0-1.08.022L7.477 9.417 5.384 
+              7.323a.75.75 0 0 0-1.06 
+              1.06L6.97 11.03a.75.75 0 0 0 
+              1.079-.02l3.992-4.99a.75.75 0 0 
+              0-.01-1.05z" />
+          </symbol>
+          <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+            <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+              0L.165 13.233c-.457.778.091 
+              1.767.98 1.767h13.713c.889 0 
+              1.438-.99.98-1.767L8.982 
+              1.566zM8 5c.535 0 .954.462.9.995l-.35 
+              3.507a.552.552 0 0 1-1.1 
+              0L7.1 5.995A.905.905 0 0 1 8 
+              5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+          </symbol>
+        </svg>
+
+        <h2 className="text-2xl font-bold mb-4">💳 Payment Confirmation</h2>
 
         {!success && booking_id && (
           <form onSubmit={handleSubmit} className="space-y-4">

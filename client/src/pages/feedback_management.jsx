@@ -95,7 +95,9 @@ const ManageFeedback = () => {
 
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
-      <h1 style={{ marginBottom: '20px', color: '#333' }}>📝 Manage Feedback</h1>
+      <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
+        📝 Manage Feedback
+      </h2>
 
       {message.text && (
         <div style={{

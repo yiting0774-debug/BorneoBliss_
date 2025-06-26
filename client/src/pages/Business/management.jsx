@@ -20,6 +20,7 @@ const BusinessManagement = () => {
     account_manager: ""
   });
   const [loading, setLoading] = useState(true);
+  const [emailError, setEmailError] = useState('');
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
 
@@ -58,86 +59,92 @@ const BusinessManagement = () => {
   const handlePhoneChange = (value) => {
      setFormData(prev => ({ ...prev, phone: value }));
   };
-const handleSubmit = async (e) => {
+
+ const handleSubmit = async (e) => {
   e.preventDefault();
 
-  const { company_name, business_reg_number, email, phone } = formData;
-
-  // Basic empty field validation
-  if (!company_name.trim() || !business_reg_number.trim() || !email.trim() || !phone.trim()) {
-    alert("All fields (Company Name, Business Reg. No., Email, Phone) are required.");
-    return;
-  }
-
-    // ✅ Check valid email structure
+  const { company_name, business_reg_number, email, phone, account_manager } = formData;
+  const trimmedEmail = email.trim();
   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
-  if (!emailRegex.test(email)) {
-    alert("Please enter a valid email address (e.g. name@gmail.com).");
-    return;
-  }
   const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
-  const emailDomain = email.split('@')[1]?.toLowerCase();
+  const emailDomain = trimmedEmail.split('@')[1]?.toLowerCase();
 
-  if (!emailRegex.test(email)) {
-    alert("Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).");
+  const newErrors = {};
+
+  // Required fields
+  if (!company_name.trim() || !business_reg_number.trim() || !trimmedEmail || !phone.trim() || !account_manager.trim()) {
+    setMessage({ text: 'All fields (Company Name, Business Reg. No., Email, Phone) are required.', type: 'error' });
     return;
   }
 
-  if (!allowedDomains.includes(emailDomain)) {
-    alert("Only Gmail, Hotmail, or Yahoo email addresses are allowed.");
-    return;
-  }
-
-  // Validate phone digits (between 10 and 11)
+  // Phone number validation
   const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
   if (digits.length < 9 || digits.length > 10) {
-    alert("Phone number must be between 10 and 11 digits.");
+    setMessage({ text: 'Phone number must be between 10 and 11 digits.', type: 'error' });
     return;
+  }
+
+  // Email validation
+  if (!emailRegex.test(trimmedEmail)) {
+    newErrors.email = 'Invalid email format.';
+  } else if (!allowedDomains.includes(emailDomain)) {
+    newErrors.email = 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
+  }
+
+  // If there are email errors, show them
+  if (Object.keys(newErrors).length > 0) {
+    setErrors(newErrors);
+    return;
+  } else {
+    setErrors({});
   }
 
   // Duplicate company check
   const isDuplicateCompany = accounts.some(acc =>
     acc.company_name.toLowerCase() === company_name.toLowerCase() &&
-    acc.user_id !== formData.user_id);
+    acc.user_id !== formData.user_id
+  );
   if (isDuplicateCompany) {
-    alert("This company name already exists. Please use a different one.");
+    setMessage({ text: 'This company name already exists. Please use a different one.', type: 'error' });
     return;
   }
 
   // Duplicate email check
   const isDuplicateEmail = accounts.some(acc =>
-    acc.email.toLowerCase() === email.toLowerCase() &&
-    acc.user_id !== formData.user_id);
+    acc.email.toLowerCase() === trimmedEmail.toLowerCase() &&
+    acc.user_id !== formData.user_id
+  );
   if (isDuplicateEmail) {
-    alert("This email already exists. Please use a different one.");
+    setMessage({ text: 'This email already exists. Please use a different one.', type: 'error' });
     return;
   }
 
   try {
     const res = await api.post('/business/management', formData);
-    setMessage({ text: res.data.message, type: res.data.success ? "success" : "error" });
+    setMessage({ text: res.data.message, type: res.data.success ? 'success' : 'error' });
 
     if (res.data.success) {
-      await fetchBusiness(); // refresh data
+      await fetchBusiness();
       setEditAccount(null);
     }
   } catch {
-    setMessage({ text: "Failed to update account.", type: "error" });
+    setMessage({ text: 'Failed to update account.', type: 'error' });
   }
 };
 
   useEffect(() => {
     if (message.text) {
-      const timer = setTimeout(() => setMessage({ text: "", type: "" }), 3000);
+      const timer = setTimeout(() => setMessage({ text: '', type: '' }), 3000);
       return () => clearTimeout(timer);
     }
   }, [message]);
 
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
-      <h2 style={{ marginBottom: '20px' }}>🏢 Business Account Management</h2>
-
-            {message.text && (
+      <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
+        🏢 Business Account Management
+      </h2>
+        {message.text && (
         <div
           style={{
             position: 'fixed',
@@ -260,7 +267,7 @@ const handleSubmit = async (e) => {
           <div
             style={{
               background: '#fff',
-              padding: '20px',
+              padding: '24px',
               borderRadius: '8px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
               maxWidth: '500px',
@@ -285,7 +292,7 @@ const handleSubmit = async (e) => {
               &times;
             </button>
 
-            <h3>Edit Business Account</h3>
+            <h3 style={{ fontSize: '22px',  fontWeight: '600', textAlign: 'center', marginBottom: '16px' }}>Edit Business Account</h3>
             <form onSubmit={handleSubmit}>
               <input type="hidden" name="user_id" value={formData.user_id} />
 
@@ -304,21 +311,32 @@ const handleSubmit = async (e) => {
                 type="text"
                 name="business_reg_number"
                 value={formData.business_reg_number}
-                onChange={handleChange}
+                onChange={(e) => {
+                  const onlyDigits = e.target.value.replace(/\D/g, '');
+                  setFormData((prev) => ({ ...prev, business_reg_number: onlyDigits }));
+                }}
                 required
                 style={inputStyle}
               />
-
               <label>Email:</label>
               <input
                 type="email"
                 name="email"
                 value={formData.email}
-                onChange={handleChange}
+                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
                 required
-                style={inputStyle}
+                autoComplete='off'
+                style={{
+                  ...inputStyle,
+                  marginBottom: errors.email ? '0' : '16px',
+                  borderColor: errors.email ? 'red' : '#ccc'
+                }}
               />
-
+              {errors.email && (
+                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
+                  {errors.email}
+                </div>
+              )}
               <label>Phone:</label>
               <PhoneInput
                 id="phone"
@@ -359,13 +377,19 @@ const handleSubmit = async (e) => {
                 className="w-full p-2 border border-black rounded-md"
               />
               {errors.phone && <div style={{ color: "red", marginBottom: "8px" }}>{errors.phone}</div>}
-
+ 
               <label>Account Manager:</label>
               <input
                 type="text"
                 name="account_manager"
                 value={formData.account_manager}
-                onChange={handleChange}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (/^\d*$/.test(value)) {
+                    handleChange(e); 
+                  }
+                }}
+                required
                 style={inputStyle}
               />
 
@@ -394,8 +418,8 @@ const tdStyle = {
 
 const inputStyle = {
   width: '100%',
-  padding: '10px',
-  margin: '8px 0 16px',
+  padding: '8px',
+  margin: '8px 0 10px',
   borderRadius: '5px',
   border: '1px solid #ccc'
 };

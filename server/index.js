@@ -611,10 +611,8 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-// Store OTPs in memory (for simplicity)
 const otpStore = {};
 
-// Generate a 6-digit OTP
 function generateOtp(){
   return Math.floor(100000 + Math.random() * 900000).toString();
 }
@@ -679,7 +677,7 @@ app.post('/verify-otp', (req, res) => {
       otpStore[name].otp === otp) {
     res.json({ message: "OTP Verified!" });
   } else {
-    res.status(400).json({ message: "Invalid or expire OTP." });
+    res.status(400).json({ message: "Invalid or expired OTP." });
   }
 });
 
@@ -1124,13 +1122,18 @@ app.post('/feedback_form', (req, res) => {
 
 //Feedback_Management
 app.get('/feedback_management', (req, res) => {
-    const sql = `
-    SELECT f.*, a.name AS admin_name,u.name AS user_name
-    FROM feedbacks f
-    LEFT JOIN admins a ON f.admin_id = a.admin_id
-    LEFT JOIN users u ON f.user_id = u.user_id
-    ORDER BY f.feedback_id ASC
-  `;
+    const sql = `SELECT 
+  f.*, 
+  a.name AS admin_name, 
+  u.name AS user_name, 
+  t.name AS tour_name
+FROM feedbacks f 
+LEFT JOIN admins a ON f.admin_id = a.admin_id 
+LEFT JOIN users u ON f.user_id = u.user_id 
+LEFT JOIN tours t ON f.tour_id = t.tour_id 
+ORDER BY f.feedback_id ASC;`
+
+  
   db.query(sql, (err, result) => {
     if (err) {
       console.error(err);
@@ -1139,7 +1142,6 @@ app.get('/feedback_management', (req, res) => {
     return res.json(result);
   });
 });
-
 app.post('/feedback_manage', (req, res) => {
   const { feedback_id, status, update_status, delete_feedback } = req.body;
   const admin_id = req.session?.admin?.admin_id;

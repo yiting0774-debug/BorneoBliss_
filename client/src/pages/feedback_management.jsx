@@ -81,17 +81,37 @@ const ManageFeedback = () => {
   }, [message]);
 
   const getStatusStyle = (status) => {
-  switch (status.toLowerCase()) {
-    case 'pending':
-      return { backgroundColor: '#fff3cd', color: '#664d03', fontWeight: 600 };
-    case 'approved':
-      return { backgroundColor: '#d1e7dd', color: '#0f5132', fontWeight: 600 };
-    case 'rejected':
-      return { backgroundColor: '#f8d7da', color: '#842029', fontWeight: 600 };
-    default:
-      return {};
-  }
-};
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return { backgroundColor: '#fff3cd', color: '#664d03', fontWeight: 600 };
+      case 'approved':
+        return { backgroundColor: '#d1e7dd', color: '#0f5132', fontWeight: 600 };
+      case 'rejected':
+        return { backgroundColor: '#f8d7da', color: '#842029', fontWeight: 600 };
+      default:
+        return {};
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleString(); // or any other date formatting you prefer
+  };
+
+  const thStyle = {
+    padding: '10px 12px',
+    textAlign: 'left',
+    fontWeight: '600',
+    whiteSpace: 'nowrap'
+  };
+
+  const tdStyle = {
+    padding: '10px 12px',
+    borderBottom: '1px solid #ddd',
+    verticalAlign: 'top',
+    whiteSpace: 'normal',
+    wordBreak: 'break-word'
+  };
 
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
@@ -194,13 +214,13 @@ const ManageFeedback = () => {
           overflow: 'hidden',
           boxShadow: '0 4px 10px rgba(0, 0, 0, 0.06)',
           fontSize: '14px',
-          tableLayout: 'auto'  // ✅ Let column width auto-adjust
+          tableLayout: 'auto'
         }}>
-
           <thead style={{ backgroundColor: '#2565AE', color: '#fff' }}>
             <tr>
               <th style={thStyle}>ID</th>
               <th style={thStyle}>User</th>
+              <th style={thStyle}>Tour</th>
               <th style={thStyle}>Rating</th>
               <th style={thStyle}>Comment</th>
               <th style={thStyle}>Date</th>
@@ -215,15 +235,16 @@ const ManageFeedback = () => {
                 <tr key={feedback.feedback_id} style={{ backgroundColor: '#f4fbff' }}>
                   <td style={tdStyle}>{feedback.feedback_id}</td>
                   <td style={tdStyle}>{feedback.user_name}</td>
+                  <td style={tdStyle}>{feedback.tour_name}</td>
                   <td style={tdStyle}>{feedback.rating}</td>
                   <td style={tdStyle}>{feedback.comment}</td>
-                  <td style={tdStyle}><td style={tdStyle}> {new Date(feedback.rating_date).toISOString().replace('T', '\u2003\u2003').replace('.000Z', '')}</td></td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(feedback.status) }}>{feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}</td>
-
+                  <td style={tdStyle}>{formatDate(feedback.rating_date)}</td>
+                  <td style={{ ...tdStyle, ...getStatusStyle(feedback.status) }}>
+                    {feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}
+                  </td>
                   <td style={tdStyle}>
                     {feedback.admin_name ? feedback.admin_name : '-'}
                   </td>
-
                   <td style={tdStyle}>
                     <div className="feedback-actions">
                       <select
@@ -241,7 +262,7 @@ const ManageFeedback = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>
+                <td colSpan="9" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>
                   No feedback available.
                 </td>
               </tr>
@@ -253,18 +274,4 @@ const ManageFeedback = () => {
   );
 };
 
-const thStyle = {
-  padding: '10px 12px',
-  textAlign: 'left',
-  fontWeight: '600',
-  whiteSpace: 'nowrap'  // ✅ Prevent text wrapping for better layout
-};
-
-const tdStyle = {
-  padding: '10px 12px',
-  borderBottom: '1px solid #ddd',
-  verticalAlign: 'top',
-  whiteSpace: 'normal',  // ✅ Allow wrapping in data cells
-  wordBreak: 'break-word'
-};
 export default ManageFeedback;

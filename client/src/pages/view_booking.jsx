@@ -132,6 +132,25 @@ const ViewBookings = () => {
     }
   };
 
+  const handleDeleteBooking = async (bookingId) => {
+  if (!window.confirm("Are you sure you want to delete this booking?")) return;
+
+  try {
+     const res = await api.post("/view_booking/delete", { booking_id: bookingId });
+
+    if (res.data.success) {
+      setBookings((prev) => prev.filter((b) => b.booking_id !== bookingId));
+      setMessage({ text: res.data.message, type: "success" });
+    } else {
+      setMessage({ text: res.data.message || "Error deleting booking.", type: "error" });
+    }
+  } catch (err) {
+    console.error("Error deleting booking:", err);
+    setMessage({ text: "Failed to delete booking.", type: "error" });
+  }
+};
+
+
   // Auto-hide alert after 3 seconds
   useEffect(() => {
     if (message.text) {
@@ -293,6 +312,23 @@ const ViewBookings = () => {
                     <option value="completed">Completed</option>
                     <option value="cancelled">Cancelled</option>
                   </select>
+                  <button
+                      onClick={() => handleDeleteBooking(b.booking_id)}                        style={{
+                          padding: "6px 12px",
+                          marginLeft: "8px",
+                          backgroundColor: "#dc3545",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "6px",
+                          fontWeight: "500",
+                          cursor: "pointer",
+                          transition: "background-color 0.2s ease"
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#bb2d3b"}
+                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc3545"}
+                      >
+                        Delete
+                    </button>
                 </td>
               </tr>
               ))

@@ -1355,6 +1355,8 @@ app.post('/payment_confirmation', (req, res) => {
     }
   );
 });
+
+
 //Verify Payment
 app.get("/verify_payment", (req, res) => {
   const query = `
@@ -1410,10 +1412,36 @@ app.post("/verify_payment", (req, res) => {
   });
 });
 
+// Delete payment
+app.post("/verify_payment/delete", (req, res) => {
+  const { payment_id } = req.body;
+  const admin_id = req.session?.admin?.admin_id;
+
+  if (!admin_id) {
+    return res.status(401).json({ message: "Admin not logged in." });
+  }
+
+  if (!payment_id) {
+    return res.status(400).json({ message: "Payment ID is required." });
+  }
+
+  const sql = "DELETE FROM payments WHERE payment_id = ?";
+  db.query(sql, [payment_id], (err, result) => {
+    if (err) {
+      console.error("DB delete error:", err);
+      return res.status(500).json({ message: "Failed to delete payment. DB error." });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Payment not found." });
+    }
+
+    res.json({ success: true, message: "Payment deleted successfully." });
+  });
+});
 
 
 //View Bookings
-// View Bookings
 app.get('/view_booking', (req, res) => {
   const query = `
     SELECT 
@@ -1437,7 +1465,6 @@ app.get('/view_booking', (req, res) => {
     res.json(results);
   });
 });
-
 
 // Update Booking
 app.post("/api/bookings/update", (req, res) => {
@@ -1466,6 +1493,35 @@ app.post("/api/bookings/update", (req, res) => {
     res.json({ message: "Booking status updated successfully!" });
   });
 });
+
+// Delete Booking
+app.post('/view_booking/delete', (req, res) => {
+  const { booking_id } = req.body;
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: "Unauthorized: Admin login required." });
+  }
+
+  if (!booking_id) {
+    return res.status(400).json({ message: "Missing booking_id." });
+  }
+
+  const sql = "DELETE FROM bookings WHERE booking_id = ?";
+  db.query(sql, [booking_id], (err, result) => {
+    if (err) {
+      console.error("Error deleting booking:", err);
+      return res.status(500).json({ message: "Failed to delete booking." });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Booking not found." });
+    }
+
+    res.json({ success: true, message: "Booking deleted successfully." });
+  });
+});
+
 
 //View Tour
 app.get("/view_tours", (req, res) => {

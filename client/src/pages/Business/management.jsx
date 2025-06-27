@@ -84,48 +84,46 @@ const BusinessManagement = () => {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
+  const validateForm = () => {
     const { company_name, business_reg_number, email, phone, account_manager } = formData;
     const trimmedEmail = email.trim();
-    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
     const emailDomain = trimmedEmail.split('@')[1]?.toLowerCase();
+    const digits = phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
 
     const newErrors = {};
 
-    // Required fields
-    if (!company_name.trim() || !business_reg_number.trim() || !trimmedEmail || !phone.trim() || !account_manager.trim()) {
-      setMessage({ text: 'All fields (Company Name, Business Reg. No., Email, Phone, Account Manager) are required.', type: 'error' });
-      return;
-    }
-
-    // Phone number validation
-    const digits = phone.replace(/^\+?60/, '').replace(/\D/g, '');
-    if (digits.length < 9 || digits.length > 10) {
-      setMessage({ text: 'Phone number must be between 10 and 11 digits.', type: 'error' });
-      return;
-    }
-
-    // Email validation
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!company_name.trim()) newErrors.company_name = 'Company name is required.';
+    if (!business_reg_number.trim()) newErrors.business_reg_number = 'Business registration number is required.';
+    if (!account_manager.trim()) newErrors.account_manager = 'Account manager is required.';
+    if (!trimmedEmail) {
+      newErrors.email = 'Email is required.';
+    } else if (!emailPattern.test(trimmedEmail)) {
       newErrors.email = 'Invalid email format.';
     } else if (!allowedDomains.includes(emailDomain)) {
-      newErrors.email = 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
+      newErrors.email = 'Only Gmail, Hotmail, or Yahoo email addresses are allowed.';
     }
 
-    // If there are email errors, show them
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    } else {
-      setErrors({});
+    if (!phone) {
+      newErrors.phone = 'Phone number is required.';
+    } else if (digits.length < 10 || digits.length > 11) {
+      newErrors.phone = 'Phone number must be between 10 and 11 digits.';
     }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!validateForm()) return;
+
+    const trimmedEmail = formData.email.trim();
 
     // Duplicate company check
     const isDuplicateCompany = accounts.some(acc =>
-      acc.company_name.toLowerCase() === company_name.toLowerCase() &&
+      acc.company_name.toLowerCase() === formData.company_name.toLowerCase() &&
       acc.user_id !== formData.user_id
     );
     if (isDuplicateCompany) {
@@ -134,12 +132,14 @@ const BusinessManagement = () => {
     }
 
     // Duplicate email check
-    const isDuplicateEmail = accounts.some(acc =>
-      acc.email.toLowerCase() === trimmedEmail.toLowerCase() &&
-      acc.user_id !== formData.user_id
+    const emailExists = accounts.some(
+      user =>
+        user.email.trim().toLowerCase() === trimmedEmail.toLowerCase() &&
+        user.user_id !== formData.user_id
     );
-    if (isDuplicateEmail) {
-      setMessage({ text: 'This email already exists. Please use a different one.', type: 'error' });
+    if (emailExists) {
+      setErrors({ email: "This email already exists. Please use another email." });
+      document.querySelector('[name="email"]')?.focus();
       return;
     }
 
@@ -162,7 +162,7 @@ const BusinessManagement = () => {
       return () => clearTimeout(timer);
     }
   }, [message]);
-
+  
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
       <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
@@ -360,46 +360,89 @@ const BusinessManagement = () => {
                 required
                 style={inputStyle}
               />
-              <label>Email:</label>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                required
-                autoComplete='off'
-                style={{
-                  ...inputStyle,
-                  marginBottom: errors.email ? '0' : '16px',
-                  borderColor: errors.email ? 'red' : '#ccc'
-                }}
-              />
-              {errors.email && (
-                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
-                  {errors.email}
-                </div>
-              )}
-              <label>Phone:</label>
-              <PhoneInput
-                id="phone"
-                name="phone"
-                international
-                defaultCountry="MY"
-                value={formData.phone}
-                onChange={handlePhoneChange}
-                required
-                style={{
-                  ...inputStyle,
-                  marginBottom: errors.phone ? '0' : '16px',
-                  borderColor: errors.phone ? 'red' : '#ccc'
-                }}
-              />
-              {errors.phone && (
-                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
-                  {errors.phone}
-                </div>
-              )}
-              
+{/* Email Field */}
+<label>Email:</label>
+<input
+  type="email"
+  name="email"
+  value={formData.email}
+  onChange={(e) => {
+    const value = e.target.value;
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+    const domain = value.split('@')[1]?.toLowerCase();
+
+    setFormData(prev => ({ ...prev, email: value }));
+
+    if (!emailRegex.test(value)) {
+      setErrors(prev => ({ ...prev, email: "Invalid email format." }));
+    } else if (!allowedDomains.includes(domain)) {
+      setErrors(prev => ({ ...prev, email: "Only Gmail, Hotmail, or Yahoo emails are allowed." }));
+    } else {
+      setErrors(prev => ({ ...prev, email: "" }));
+    }
+  }}
+  required
+  autoComplete="off"
+  style={{
+    ...inputStyle,
+    marginBottom: errors.email ? '0' : '16px',
+    borderColor: errors.email ? 'red' : '#ccc'
+  }}
+/>
+{errors.email && (
+  <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
+    {errors.email}
+  </div>
+)}
+
+{/* Phone Field */}
+<div style={{ marginBottom: '12px' }}>
+  <label>Phone:</label>
+  <PhoneInput
+    id="phone"
+    name="phone"
+    international
+    defaultCountry="MY"
+    value={formData.phone}
+    onChange={(value) => {
+      const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+      setFormData(prev => ({ ...prev, phone: value }));
+
+      if (digits.length < 10 || digits.length > 11) {
+        setErrors(prev => ({
+          ...prev,
+          phone: "Phone number must be between 10 and 11 digits."
+        }));
+      } else {
+        setErrors(prev => ({ ...prev, phone: "" }));
+      }
+    }}
+    onKeyDown={(e) => {
+      const isDigit = /^[0-9]$/.test(e.key);
+      const selection = window.getSelection().toString();
+      const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+
+      // Block typing more than 11 digits (unless text is selected)
+      if (isDigit && digits.length >= 11 && !selection) {
+        e.preventDefault();
+      }
+    }}
+    onPaste={(e) => {
+      const pasted = e.clipboardData.getData("text");
+      const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+      if (digits.length > 11) {
+        e.preventDefault();
+      }
+    }}
+    required
+    className="w-full p-2 border border-black rounded-md"
+/>
+  {errors.phone && (
+    <div style={{ color: "red", fontSize: "12px" }}>{errors.phone}</div>
+  )}
+</div>
+
               <label>Account Manager:</label>
               <input
                 type="text"

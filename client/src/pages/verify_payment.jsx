@@ -273,7 +273,25 @@ const VerifyPayment = () => {
     } catch {
       setMessage({ text: "Failed to update status.", type: "error" });
     }
+
   };
+    const handleDelete = async (paymentId) => {
+      if (!window.confirm("Are you sure you want to delete this payment?")) return;
+
+      try {
+        const res = await api.post("/verify_payment/delete", { payment_id: paymentId });
+
+        if (res.data.success) {
+          setPayments((prev) => prev.filter((p) => p.payment_id !== paymentId));
+          setMessage({ text: res.data.message, type: "success" });
+        } else {
+          setMessage({ text: "Error deleting payment.", type: "error" });
+        }
+      } catch (err) {
+        console.error("Error deleting payment:", err);
+        setMessage({ text: "Failed to delete payment.", type: "error" });
+      }
+    };
 
   // Auto dismiss message
   useEffect(() => {
@@ -447,6 +465,24 @@ const VerifyPayment = () => {
                       <option value="pending">Pending</option>
                       <option value="failed">Failed</option>
                     </select>
+                      <button
+                        onClick={() => handleDelete(p.payment_id)}
+                        style={{
+                          padding: "6px 12px",
+                          marginLeft: "8px",
+                          backgroundColor: "#dc3545",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "6px",
+                          fontWeight: "500",
+                          cursor: "pointer",
+                          transition: "background-color 0.2s ease"
+                        }}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#bb2d3b"}
+                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc3545"}
+                      >
+                        Delete
+                      </button>
                   </td>
                 </tr>
               ))}

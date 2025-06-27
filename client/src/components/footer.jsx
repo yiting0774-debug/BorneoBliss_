@@ -72,7 +72,7 @@ const Footer = ({ bare = false }) => {
             <div className="min-w-[150px]">
               <h3 className="text-base font-semibold text-gray-800 mb-2">{t("link")}</h3>
               <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("corporate_web")}</a></li>
+                <li><a href="/business/registration" className="hover:text-[var(--color-primary)]">{t("Register As Business")}</a></li>
               </ul>
             </div>
 
@@ -80,9 +80,11 @@ const Footer = ({ bare = false }) => {
             <div className="min-w-[150px]">
               <h3 className="text-base font-semibold text-gray-800 mb-2">{t("others")}</h3>
               <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("alert")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("disclaimer")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("tou")}</a></li>
+                <li><a href="/AboutUs" className="hover:text-[var(--color-primary)]">{t("About Us")}</a></li>
+                <li><a href="/FAQs" className="hover:text-[var(--color-primary)]">{t("FAQs")}</a></li>
+                <li><a href="/TermsAndConditions" className="hover:text-[var(--color-primary)]">{t("Terms And Conditions")}</a></li>
+                <li><a href="/CancellationPolicy" className="hover:text-[var(--color-primary)]">{t("Cancellation Policy")}</a></li>
+                <li><a href="/privacyPolicy" className="hover:text-[var(--color-primary)]">{t("Privacy Policy")}</a></li>
               </ul>
 
               <div className="mt-4">

@@ -11,6 +11,8 @@ import TourDetailsPage from "./pages/TourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
 import FAQs from "./pages/FAQs";
+import Account_management from "./pages/account_management";
+import LogoutPage from "./pages/logout";
 import CancellationPolicy from "./pages/CancellationPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
@@ -52,6 +54,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/logout" element={<LogoutPage />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/borneo" element={<AboutBorneoPage />} />
           <Route path="/deals" element={<DealsPage />} />
@@ -82,6 +85,7 @@ export default function App() {
 
         {/* Personal */}
         <Route path="/personal/registration" element={<PersonalRegister />} />
+        <Route path="/account_management" element={<Account_management />} />
 
         {/* Business */}
         <Route path="/business/registration" element={<BusinessRegister />} />

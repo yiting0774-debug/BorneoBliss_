@@ -99,19 +99,73 @@ export default function AdminDashboard() {
 
       {/* Charts */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-        {/* Payments Overview */}
-        <div className="bg-white rounded-2xl shadow-md p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">Payments Overview</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={paymentsOverview}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis tickFormatter={formatRM} />
-              <Tooltip formatter={(value) => formatRM(value)} />
-              <Bar dataKey="value" fill="#10b981" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+      {/* Payments Overview */}
+<div className="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300 ease-in-out">
+  <div className="mb-5 flex items-center justify-between flex-wrap gap-2">
+    <h2 className="text-lg font-semibold text-gray-800">Payments Overview</h2>
+    <div className="flex space-x-4 text-sm text-gray-600">
+      <span className="flex items-center gap-1">
+        <span className="w-3 h-3 rounded-full bg-[#22c55e]"></span> Paid
+      </span>
+      <span className="flex items-center gap-1">
+        <span className="w-3 h-3 rounded-full bg-[#fbbf24]"></span> Pending
+      </span>
+      <span className="flex items-center gap-1">
+        <span className="w-3 h-3 rounded-full bg-[#ef4444]"></span> Failed
+      </span>
+    </div>
+  </div>
+
+  <ResponsiveContainer width="100%" height={280}>
+    <BarChart
+      data={paymentsOverview}
+      barCategoryGap={20}
+      margin={{ top: 10, right: 20, left: 30, bottom: 20 }} // 🟢 Important fix
+    >
+      <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+      <XAxis dataKey="name" tick={{ fontSize: 13, fill: '#6b7280' }} />
+      <YAxis
+        tickFormatter={formatRM}
+        tick={{ fontSize: 13, fill: '#6b7280' }}
+        axisLine={false}
+        tickLine={false}
+      />
+      <Tooltip
+        formatter={(value, name) => [formatRM(value), name]}
+        contentStyle={{
+          borderRadius: '10px',
+          backgroundColor: '#f9fafb',
+          border: '1px solid #e5e7eb',
+          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+        }}
+        labelStyle={{ fontWeight: 600, color: '#374151' }}
+        itemStyle={{ color: '#4b5563' }}
+        cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }}
+      />
+      <Bar
+        dataKey="value"
+        radius={[10, 10, 0, 0]}
+        isAnimationActive
+        animationDuration={1000}
+        barSize={40}
+      >
+        {paymentsOverview.map((entry, index) => (
+          <Cell
+            key={`cell-${index}`}
+            fill={
+              entry.name === 'Paid'
+                ? '#22c55e'
+                : entry.name === 'Pending'
+                ? '#fbbf24'
+                : '#ef4444'
+            }
+          />
+        ))}
+      </Bar>
+    </BarChart>
+  </ResponsiveContainer>
+</div>
+
 
         {/* Pie Chart */}
         <div className="bg-white rounded-2xl shadow-md p-6">

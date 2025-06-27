@@ -35,7 +35,7 @@ const Header = ({ variant = 'default' }) => {
 
   const Links = [
     { text: t("home"), href: '/' },
-    { text: t("acc"), href: '/account' }
+    { text: t("acc"), href: '/Account_management' }
   ];
 
   const handleSearchSubmit = (e) => {

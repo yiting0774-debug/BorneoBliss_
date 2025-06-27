@@ -275,8 +275,8 @@
 import React, { useState } from 'react';
 import { useEffect } from 'react';
 import axios from 'axios';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
+import Header from '../../components/header';
+import Footer from '../../components/footer';
 import PhoneInput from 'react-phone-number-input';
 import { useTranslation } from 'react-i18next'; 
 import 'react-phone-number-input/style.css';

@@ -632,6 +632,78 @@ app.post('/login', async (req, res) => {
   }
 });
 
+app.get("/user/profile", (req, res) => {
+  const userId = req.session.user?.user_id;
+  if (!userId) {
+    return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
+  }
+
+  const userQuery = "SELECT * FROM users WHERE user_id = ?";
+  const bookingsQuery = "SELECT * FROM bookings WHERE user_id = ?";
+  const paymentsQuery = "SELECT * FROM payments WHERE user_id = ?";
+
+  db.query(userQuery, [userId], (err, userResults) => {
+    if (err || userResults.length === 0) {
+      return res.status(500).json({ success: false, message: "User not found" });
+    }
+
+    const user = userResults[0];
+
+    db.query(bookingsQuery, [userId], (err, bookingResults) => {
+      if (err) return res.status(500).json({ success: false, message: "Error fetching bookings" });
+
+      db.query(paymentsQuery, [userId], (err, paymentResults) => {
+        if (err) return res.status(500).json({ success: false, message: "Error fetching payments" });
+
+        res.json({
+          success: true,
+          user,
+          bookings: bookingResults,
+          payments: paymentResults,
+        });
+      });
+    });
+  });
+});
+app.put("/user/:id", (req, res) => {
+  const sessionUserId = req.session.user?.user_id;
+  const paramUserId = parseInt(req.params.id);
+
+  if (!sessionUserId || sessionUserId !== paramUserId) {
+    return res.status(403).json({ success: false, message: "Forbidden. Invalid user." });
+  }
+
+  const {
+    name, phone, email, country, company_name,
+    business_reg_number, account_manager, travel_interest,
+    business_type, description, account_type, profile_picture
+  } = req.body;
+
+  const updateQuery = `
+    UPDATE users SET
+      name = ?, phone = ?, email = ?, country = ?, company_name = ?,
+      business_reg_number = ?, account_manager = ?, travel_interest = ?,
+      business_type = ?, description = ?, account_type = ?, profile_picture = ?
+    WHERE user_id = ?
+  `;
+
+  const values = [
+    name, phone, email, country, company_name,
+    business_reg_number, account_manager, travel_interest,
+    business_type, description, account_type, profile_picture,
+    paramUserId
+  ];
+
+  db.query(updateQuery, values, (err) => {
+    if (err) {
+      console.error("Profile update error:", err);
+      return res.status(500).json({ success: false, message: "Update failed" });
+    }
+
+    res.json({ success: true, message: "Profile updated successfully" });
+  });
+});
+
 //Forgot password
 const transporter = nodemailer.createTransport({ 
   service: 'gmail',

@@ -95,7 +95,7 @@ const ManageFeedback = () => {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString(); // Shows only the date
+    return date.toLocaleDateString();
   };
 
   const thStyle = {
@@ -203,88 +203,56 @@ const ManageFeedback = () => {
         }
       `}</style>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{
-          width: '100%',
-          borderCollapse: 'separate',
-          borderSpacing: '0',
-          background: '#fff',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          boxShadow: '0 4px 10px rgba(0, 0, 0, 0.06)',
-          fontSize: '14px',
-          tableLayout: 'auto'
-        }}>
-          <thead style={{ backgroundColor: '#2565AE', color: '#fff' }}>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left table-auto">
+          <thead className="bg-blue-800 text-white">
             <tr>
-              <th style={thStyle}>ID</th>
-              <th style={thStyle}>User</th>
-              <th style={thStyle}>Tour</th>
-              <th style={thStyle}>Rating</th>
-              <th style={thStyle}>Comment</th>
-              <th style={thStyle}>Date</th>
-              <th style={thStyle}>Status</th>
-              <th style={thStyle}>Managed By</th>
-              <th style={thStyle}>Actions</th>
+              {[
+                '#','ID', 'User', 'Tour', 'Rating', 'Comment',
+                'Date', 'Status', 'Managed By', 'Actions'
+              ].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {feedbacks.length > 0 ? (
-              feedbacks.map((fb) => (
-                <tr key={fb.feedback_id} style={{ backgroundColor: "#f4fbff" }}>
-                  <td style={tdStyle}>{fb.feedback_id}</td>
-                  <td style={tdStyle}>{fb.user_name}</td>
-                  <td style={tdStyle}>{fb.tour_name}</td>
-                  <td style={tdStyle}>{fb.rating}</td>
-                  <td style={tdStyle}>{fb.comment}</td>
-                  <td style={tdStyle}>{formatDate(fb.rating_date)}</td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(fb.status) }}>
+              feedbacks.map((fb,index) => (
+                <tr key={fb.feedback_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">{fb.feedback_id}</td>
+                  <td className="px-4 py-3">{fb.user_name}</td>
+                  <td className="px-4 py-3">{fb.tour_name}</td>
+                  <td className="px-4 py-3">{fb.rating}</td>
+                  <td className="px-4 py-3">{fb.comment}</td>
+                  <td className="px-4 py-3">{formatDate(fb.rating_date)}</td>
+                  <td className={`px-4 py-3 font-bold rounded-md ${
+                    fb.status === 'approved'
+                      ? 'text-green-700'
+                      : fb.status === 'rejected'
+                      ? 'text-red-600'
+                      : 'text-gray-700'
+                  }`}>
                     {fb.status.charAt(0).toUpperCase() + fb.status.slice(1)}
                   </td>
-                  <td style={tdStyle}>{fb.admin_name || "-"}</td>
-                  <td style={tdStyle}>
-                    <div style={{ display: "flex", flexDirection: "row", gap: "6px" }}>
+                  <td className="px-4 py-3">{fb.admin_name || '-'}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
                       {fb.status === "pending" ? (
                         <select
                           onChange={(e) => handleStatusUpdate(fb.feedback_id, e.target.value)}
-                          style={{
-                            padding: "6px 10px",
-                            borderRadius: "6px",
-                            border: "1px solid #ccc",
-                            fontWeight: "500",
-                            backgroundColor: "#fff",
-                            cursor: "pointer",
-                          }}
+                          className="px-3 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer"
                         >
-                          <option value="" disabled>
-                            Pending
-                          </option>
+                          <option value="" disabled>Pending</option>
                           <option value="approved">Approve</option>
                           <option value="rejected">Reject</option>
                         </select>
                       ) : (
-                        <span style={{ fontWeight: "bold", color: "#198754" }}>
-                          Successful
-                        </span>
+                        <span className="font-bold text-green-700">Successful</span>
                       )}
                       <button
                         onClick={() => handleDelete(fb.feedback_id)}
-                        style={{
-                          padding: "6px 12px",
-                          backgroundColor: "#dc3545",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "6px",
-                          fontWeight: "500",
-                          cursor: "pointer",
-                          transition: "background-color 0.2s ease",
-                        }}
-                        onMouseOver={(e) =>
-                          (e.currentTarget.style.backgroundColor = "#bb2d3b")
-                        }
-                        onMouseOut={(e) =>
-                          (e.currentTarget.style.backgroundColor = "#dc3545")
-                        }
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition"
                       >
                         Delete
                       </button>
@@ -294,7 +262,7 @@ const ManageFeedback = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="9" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>
+                <td colSpan="9" className="text-center px-4 py-5 text-gray-500">
                   No feedback available.
                 </td>
               </tr>

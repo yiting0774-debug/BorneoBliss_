@@ -45,7 +45,8 @@ export default function AdminDashboard() {
   }
 
   if (!adminData) {
-    return <div>Loading...</div>;
+    // Fallback if no adminData after loading
+    return <div>No admin data available.</div>;
   }
 
   return (

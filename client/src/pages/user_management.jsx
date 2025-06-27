@@ -733,70 +733,52 @@ const ManageUser = () => {
         </symbol>
       </svg>
 
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{
-          width: '100%',
-          borderCollapse: 'collapse',
-          background: '#fff',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          boxShadow: '0 4px 10px rgba(0, 0, 0, 0.06)',
-          fontSize: '14px'
-        }}>
-          <thead style={{ backgroundColor: '#2565AE', color: '#fff' }}>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left table-auto">
+          <thead className="bg-blue-800 text-white">
             <tr>
-              <th style={thStyle}>ID</th>
-              <th style={thStyle}>Name</th>
-              <th style={thStyle}>Phone</th>
-              <th style={thStyle}>Email</th>
-              <th style={thStyle}>Country</th>
-              <th style={thStyle}>Managed By</th>
-              <th style={thStyle}>Action</th>
+              {['#','User_ID', 'Name', 'Phone', 'Email', 'Country', 'Managed By', 'Action'].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan="7" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>
+                <td colSpan="7" className="text-center px-4 py-5 text-gray-500">
                   No users found.
                 </td>
               </tr>
             ) : (
-              users.map(user => (
-                <tr key={user.user_id} style={{ backgroundColor: '#f4fbff' }}>
-                  <td style={tdStyle}>{user.user_id}</td>
-                  <td style={tdStyle}>{user.name}</td>
-                  <td style={tdStyle}>{user.phone}</td>
-                  <td style={tdStyle}>{user.email}</td>
-                  <td style={tdStyle}>{user.country}</td>
-                  <td style={tdStyle}>{user.admin_name ? user.admin_name : '-'}</td>
-                  <td style={tdStyle}>
-                    <button
-                      onClick={() => handleEditClick(user)}
-                      style={{
-                        padding: '6px 12px',
-                        backgroundColor: '#007bff',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer',
-                        marginRight: '8px'
-                      }}>
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(user.user_id)}
-                      disabled={deleteLoadingId === user.user_id}
-                      style={{
-                        padding: '6px 12px',
-                        backgroundColor: deleteLoadingId === user.user_id ? '#ccc' : '#dc3545',
-                        color: '#fff',
-                        border: 'none',
-                        borderRadius: '5px',
-                        cursor: 'pointer'
-                      }}>
-                      {deleteLoadingId === user.user_id ? 'Deleting...' : 'Delete'}
-                    </button>
+              users.map((user, index) => (
+                <tr key={user.user_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">{user.user_id}</td>
+                  <td className="px-4 py-3">{user.name}</td>
+                  <td className="px-4 py-3">{user.phone}</td>
+                  <td className="px-4 py-3">{user.email}</td>
+                  <td className="px-4 py-3">{user.country}</td>
+                  <td className="px-4 py-3">{user.admin_name || '-'}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        onClick={() => handleEditClick(user)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(user.user_id)}
+                        disabled={deleteLoadingId === user.user_id}
+                        className={`px-3 py-1.5 rounded-md text-white transition ${
+                          deleteLoadingId === user.user_id
+                            ? 'bg-gray-400 cursor-not-allowed'
+                            : 'bg-red-600 hover:bg-red-700'
+                        }`}
+                      >
+                        {deleteLoadingId === user.user_id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))

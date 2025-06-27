@@ -115,96 +115,70 @@ const ViewBookings = () => {
       )}
 
       {/* Bookings Table */}
-      <div style={{ overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "#fff",
-            borderRadius: "8px",
-            overflow: "hidden",
-            boxShadow: "0 4px 10px rgba(0, 0, 0, 0.06)",
-            fontSize: "15px",
-          }}
-        >
-          <thead style={{ backgroundColor: "#2565AE", color: "#fff" }}>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-blue-800 text-white">
             <tr>
-              <th style={thStyle}>Booking ID</th>
-              <th style={thStyle}>Date</th>
-              <th style={thStyle}>User</th>
-              <th style={thStyle}>Tour</th>
-              <th style={thStyle}>Check-In Date</th>
-              <th style={thStyle}>Check-Out Date</th>
-              <th style={thStyle}>Status</th>
-              <th style={thStyle}>Managed By</th>
-              <th style={thStyle}>Actions</th>
+              {[
+                '#','Booking ID', 'Date', 'User', 'Tour', 'Check-In Date',
+                'Check-Out Date', 'Status', 'Managed By', 'Actions'
+              ].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {bookings.length > 0 ? (
-              bookings.map((b) => (
-                <tr key={b.booking_id} style={{ backgroundColor: "#f4fbff" }}>
-                  <td style={tdStyle}>{b.booking_id}</td>
-                  <td style={tdStyle}>{new Date(b.booking_date).toLocaleDateString()}</td>
-                  <td style={tdStyle}>{b.user_name}</td>
-                  <td style={tdStyle}>{b.tour_name}</td>
-                  <td style={tdStyle}>{b.check_in_date ? new Date(b.check_in_date).toLocaleDateString() : "-"}</td>
-                  <td style={tdStyle}>{b.check_out_date ? new Date(b.check_out_date).toLocaleDateString() : "-"}</td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(b.status), fontWeight: "bold", borderRadius: "6px" }}>
+              bookings.map((b,index) => (
+                <tr key={b.booking_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">{b.booking_id}</td>
+                  <td className="px-4 py-3">{new Date(b.booking_date).toLocaleDateString()}</td>
+                  <td className="px-4 py-3">{b.user_name}</td>
+                  <td className="px-4 py-3">{b.tour_name}</td>
+                  <td className="px-4 py-3">{b.check_in_date ? new Date(b.check_in_date).toLocaleDateString() : "-"}</td>
+                  <td className="px-4 py-3">{b.check_out_date ? new Date(b.check_out_date).toLocaleDateString() : "-"}</td>
+                  <td className={`px-4 py-3 font-bold rounded-md ${b.status === "completed"
+                    ? "text-green-700"
+                    : b.status === "cancelled"
+                    ? "text-red-700"
+                    : "text-gray-700"
+                  }`}>
                     {b.status.charAt(0).toUpperCase() + b.status.slice(1)}
                   </td>
-                  <td style={tdStyle}>{b.admin_name || "-"}</td>
-                  <td style={tdStyle}>
+                  <td className="px-4 py-3">{b.admin_name || "-"}</td>
+                  <td className="px-4 py-3">
                     {["completed", "cancelled"].includes(b.status) ? (
-                      <span style={{ fontWeight: "bold", color: b.status === "completed" ? "#198754" : "#842029" }}>
+                      <span className={`font-bold ${b.status === "completed" ? "text-green-700" : "text-red-700"}`}>
                         {b.status === "completed" ? "Successful" : "Cancelled"}
                       </span>
                     ) : (
-                      <select
-                        value={b.status}
-                        onChange={(e) => handleStatusChange(b.booking_id, e.target.value)}
-                        style={{
-                          padding: "6px 10px",
-                          borderRadius: "6px",
-                          fontWeight: "500",
-                          border: "1px solid #ccc",
-                          backgroundColor: "#fff",
-                          cursor: "pointer",
-                          marginBottom: "8px",
-                        }}
-                      >
-                        <option value="pending" disabled>Pending</option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="cancelled">Cancelled</option>
-                        <option value="completed">Completed</option>
-                      </select>
-                    )}
-                    {!["completed", "cancelled"].includes(b.status) && (
-                      <button
-                        onClick={() => handleDeleteBooking(b.booking_id)}
-                        style={{
-                          padding: "6px 12px",
-                          marginTop: "4px",
-                          backgroundColor: "#dc3545",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "6px",
-                          fontWeight: "500",
-                          cursor: "pointer",
-                          transition: "background-color 0.2s ease"
-                        }}
-                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#bb2d3b"}
-                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc3545"}
-                      >
-                        Delete
-                      </button>
+                      <>
+                        <select
+                          value={b.status}
+                          onChange={(e) => handleStatusChange(b.booking_id, e.target.value)}
+                          className="mb-2 px-3 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer"
+                        >
+                          <option value="pending" disabled>Pending</option>
+                          <option value="confirmed">Confirmed</option>
+                          <option value="cancelled">Cancelled</option>
+                          <option value="completed">Completed</option>
+                        </select>
+                        <br />
+                        <button
+                          onClick={() => handleDeleteBooking(b.booking_id)}
+                          className="mt-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition"
+                        >
+                          Delete
+                        </button>
+                      </>
                     )}
                   </td>
                 </tr>
               ))
             ) : (
               <tr>
-                <td colSpan="9" style={{ textAlign: "center", padding: "16px", color: "#666" }}>
+                <td colSpan="9" className="text-center px-4 py-5 text-gray-500">
                   No bookings found.
                 </td>
               </tr>

@@ -13,13 +13,13 @@ const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
 const session = require('express-session');
 
 const app = express();
-const port = process.env.PORT || 5174; 
+const port = process.env.PORT || 5174;
 const API_SECRET = process.env.API_SECRET;
 
 const corsOptions = {
-  origin: 'http://localhost:5173', 
+  origin: 'http://localhost:5173',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-  allowedHeaders: ['Content-Type'],  
+  allowedHeaders: ['Content-Type'],
 };
 
 app.use(cors({ origin:'http://localhost:5173', credentials: true }));
@@ -369,31 +369,41 @@ app.delete('/business/management/:user_id', (req, res) => {
 
 /******** Registration********/ 
 app.get('/register', (req, res) => {
-  res.send('This is the registration page for reguster. Use POST to register.');
+  res.send('This is the registration page for register. Use POST to register.');
 });
-app.post('/register', async (req,res) => {
-  const {username, password } = req.body;
-  if (!username || ! password ) {
-    return res.json({ success: false, message: 'Username and password required'});
+
+app.post('/register', async (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res.json({ success: false, message: 'Username and password required' });
   }
-  const query= 'SELECT * from users WHERE username = ?';
+
+  const query = 'SELECT * FROM users WHERE username = ?';
   db.query(query, [username], async (err, results) => {
     if (err) {
       return res.json({ success: false, message: 'Server error' });
     }
+
     if (results.length > 0) {
-      return res.json({ success: false, message: 'Server error' });
-      }
-  const hash = await bcrypt.hash(password, 15);
-  const insertQuery = 'INSERT INTO users (username, password) VALUES (?, ?)';
-  db.query(insertQuery, [username, hash], (err, results) => {
-    if (err) { 
-      return res.json ({ success: false, message: 'Error registering user'});
-   }
-    res.json ({ sucess: 'true', message: 'A ccount registered succesfully'});
-    });
+      return res.json({ success: false, message: 'Username already exists' });
+    }
+
+    try {
+      const hash = await bcrypt.hash(password, 15);
+      const insertQuery = 'INSERT INTO users (username, password) VALUES (?, ?)';
+      db.query(insertQuery, [username, hash], (err, results) => {
+        if (err) {
+          return res.json({ success: false, message: 'Error registering user' });
+        }
+        res.json({ success: true, message: 'Account registered successfully' });
+      });
+    } catch (hashErr) {
+      res.json({ success: false, message: 'Error hashing password' });
+    }
   });
 });
+
 
 /******** Admin registration ********/
 app.post("/admin/registration", async (req, res) => {
@@ -935,29 +945,32 @@ app.post("/update_tour", (req, res) => {
 app.get('/book_tour', (req, res) => {
   const user = req.session.user;
 
-  if (!user) {
+  if (!user || !user.user_id) {
     return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
   }
 
-    const query = `
-    SELECT booking_id, ticket_count, check_in_date, check_out_date, bulk_order
-    FROM bookings
-    WHERE user_id = ?
-  `;
+  const query = 'SELECT account_type FROM users WHERE user_id = ?';
   db.query(query, [user.user_id], (err, results) => {
-    if (err) return res.status(500).json({ success: false, message: 'Database error' });
+    if (err) {
+      console.error('Failed to fetch user:', err);
+      return res.json({ success: false, message: 'Database error' });
+    }
 
     if (results.length === 0) {
-      return res.status(404).json({ success: false, message: 'User not found' });
+      return res.json({ success: false, message: 'User not found' });
     }
-    return res.json({ success: true, booking: results[0] });
+
+    return res.json({
+      success: true,
+      account_type: results[0].account_type,
+    });
   });
 });
 app.post('/book_tour', (req, res) => {
   const user = req.session.user;
-  const { user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
+  const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
 
-  if (!user) {
+  if (!user || !user.user_id) {
     return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
   }
 
@@ -983,6 +996,8 @@ app.post('/book_tour', (req, res) => {
     });
   });
 });
+
+
 
 // Dummy route for tours
 app.get('/manage_tour', (req, res) => {
@@ -1046,6 +1061,7 @@ app.get('/book_confirmation', (req, res) => {
 
 app.post('/book_confirmation', (req, res) => {
   const { booking_id } = req.body;
+  // const query = 'SELECT * FROM users WHERE user_id = ?';
 
   if (!booking_id || isNaN(booking_id)) {
     return res.json({ success: false, message: 'Invalid booking ID' });

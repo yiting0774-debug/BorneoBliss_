@@ -225,69 +225,57 @@ const BusinessManagement = () => {
         </symbol>
       </svg>
 
-      <table style={{ width: '100%', borderCollapse: 'collapse', background: '#fff', boxShadow: '0 4px 10px rgba(0, 0, 0, 0.06)' }}>
-        <thead style={{ backgroundColor: '#2565AE', color: '#fff' }}>
-          <tr>
-            <th style={thStyle}>#</th>
-            <th style={thStyle}>Company Name</th>
-            <th style={thStyle}>Business Reg. No.</th>
-            <th style={thStyle}>Email</th>
-            <th style={thStyle}>Phone</th>
-            <th style={thStyle}>Account Manager</th>
-            <th style={thStyle}>Edited by</th>
-            <th style={thStyle}>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loading ? (
-            <tr><td colSpan="8" style={tdStyle}>Loading...</td></tr>
-          ) : accounts.length > 0 ? (
-            accounts.map((acc, index) => (
-              <tr key={acc.user_id} style={index % 2 === 0 ? { backgroundColor: '#f4fbff' } : {}}>
-                <td style={tdStyle}>{index + 1}</td>
-                <td style={tdStyle}>{acc.company_name}</td>
-                <td style={tdStyle}>{acc.business_reg_number}</td>
-                <td style={tdStyle}>{acc.email}</td>
-                <td style={tdStyle}>{acc.phone}</td>
-                <td style={tdStyle}>{acc.account_manager || '-'}</td>
-                <td style={tdStyle}>{acc.admin_name ? acc.admin_name : '-'}</td>
-                <td style={tdStyle}>
-                  <button
-                    onClick={() => handleEditClick(acc)}
-                    style={{
-                      padding: '6px 12px', 
-                      background: '#007BFF',
-                      color: '#fff', 
-                      border: 'none',
-                      borderRadius: '5px', 
-                      cursor: 'pointer',
-                      marginRight: '8px'
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => handleDelete(acc.user_id)}
-                    disabled={deleteLoadingId === acc.user_id}
-                    style={{
-                      padding: '6px 12px',
-                      backgroundColor: deleteLoadingId === acc.user_id ? '#ccc' : '#dc3545',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '5px',
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {deleteLoadingId === acc.user_id ? 'Deleting...' : 'Delete'}
-                  </button>
-                </td>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-blue-800 text-white">
+            <tr>
+              {['#', 'Company Name', 'Business Reg. No.', 'Email', 'Phone', 'Account Manager', 'Edited by', 'Action'].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr>
+                <td colSpan="8" className="text-center px-4 py-5 text-gray-500">Loading...</td>
               </tr>
-            ))
-          ) : (
-            <tr><td colSpan="8" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>No accounts found.</td></tr>
-          )}
-        </tbody>
-      </table>
+            ) : accounts.length === 0 ? (
+              <tr>
+                <td colSpan="8" className="text-center px-4 py-5 text-gray-500">No accounts found.</td>
+              </tr>
+            ) : (
+              accounts.map((acc, index) => (
+                <tr key={acc.user_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">{acc.company_name}</td>
+                  <td className="px-4 py-3">{acc.business_reg_number}</td>
+                  <td className="px-4 py-3">{acc.email}</td>
+                  <td className="px-4 py-3">{acc.phone}</td>
+                  <td className="px-4 py-3">{acc.account_manager || '-'}</td>
+                  <td className="px-4 py-3">{acc.admin_name || '-'}</td>
+                  <td className="px-4 py-3">
+                    <button
+                      onClick={() => handleEditClick(acc)}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(acc.user_id)}
+                      disabled={deleteLoadingId === acc.user_id}
+                      className={`px-3 py-1.5 rounded-md text-white transition ${
+                        deleteLoadingId === acc.user_id ? 'bg-gray-400 cursor-not-allowed' : 'bg-red-600 hover:bg-red-700'
+                      }`}
+                    >
+                      {deleteLoadingId === acc.user_id ? 'Deleting...' : 'Delete'}
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {editAccount && (
         <div
@@ -360,88 +348,88 @@ const BusinessManagement = () => {
                 required
                 style={inputStyle}
               />
-{/* Email Field */}
-<label>Email:</label>
-<input
-  type="email"
-  name="email"
-  value={formData.email}
-  onChange={(e) => {
-    const value = e.target.value;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
-    const domain = value.split('@')[1]?.toLowerCase();
+              {/* Email Field */}
+              <label>Email:</label>
+              <input
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                  const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+                  const domain = value.split('@')[1]?.toLowerCase();
 
-    setFormData(prev => ({ ...prev, email: value }));
+                  setFormData(prev => ({ ...prev, email: value }));
 
-    if (!emailRegex.test(value)) {
-      setErrors(prev => ({ ...prev, email: "Invalid email format." }));
-    } else if (!allowedDomains.includes(domain)) {
-      setErrors(prev => ({ ...prev, email: "Only Gmail, Hotmail, or Yahoo emails are allowed." }));
-    } else {
-      setErrors(prev => ({ ...prev, email: "" }));
-    }
-  }}
-  required
-  autoComplete="off"
-  style={{
-    ...inputStyle,
-    marginBottom: errors.email ? '0' : '16px',
-    borderColor: errors.email ? 'red' : '#ccc'
-  }}
-/>
-{errors.email && (
-  <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
-    {errors.email}
-  </div>
-)}
+                  if (!emailRegex.test(value)) {
+                    setErrors(prev => ({ ...prev, email: "Invalid email format." }));
+                  } else if (!allowedDomains.includes(domain)) {
+                    setErrors(prev => ({ ...prev, email: "Only Gmail, Hotmail, or Yahoo emails are allowed." }));
+                  } else {
+                    setErrors(prev => ({ ...prev, email: "" }));
+                  }
+                }}
+                required
+                autoComplete="off"
+                style={{
+                  ...inputStyle,
+                  marginBottom: errors.email ? '0' : '16px',
+                  borderColor: errors.email ? 'red' : '#ccc'
+                }}
+              />
+              {errors.email && (
+                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
+                  {errors.email}
+                </div>
+              )}
 
-{/* Phone Field */}
-<div style={{ marginBottom: '12px' }}>
-  <label>Phone:</label>
-  <PhoneInput
-    id="phone"
-    name="phone"
-    international
-    defaultCountry="MY"
-    value={formData.phone}
-    onChange={(value) => {
-      const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-      setFormData(prev => ({ ...prev, phone: value }));
+              {/* Phone Field */}
+              <div style={{ marginBottom: '12px' }}>
+                <label>Phone:</label>
+                <PhoneInput
+                  id="phone"
+                  name="phone"
+                  international
+                  defaultCountry="MY"
+                  value={formData.phone}
+                  onChange={(value) => {
+                    const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+                    setFormData(prev => ({ ...prev, phone: value }));
 
-      if (digits.length < 10 || digits.length > 11) {
-        setErrors(prev => ({
-          ...prev,
-          phone: "Phone number must be between 10 and 11 digits."
-        }));
-      } else {
-        setErrors(prev => ({ ...prev, phone: "" }));
-      }
-    }}
-    onKeyDown={(e) => {
-      const isDigit = /^[0-9]$/.test(e.key);
-      const selection = window.getSelection().toString();
-      const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+                    if (digits.length < 10 || digits.length > 11) {
+                      setErrors(prev => ({
+                        ...prev,
+                        phone: "Phone number must be between 10 and 11 digits."
+                      }));
+                    } else {
+                      setErrors(prev => ({ ...prev, phone: "" }));
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    const isDigit = /^[0-9]$/.test(e.key);
+                    const selection = window.getSelection().toString();
+                    const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
 
-      // Block typing more than 11 digits (unless text is selected)
-      if (isDigit && digits.length >= 11 && !selection) {
-        e.preventDefault();
-      }
-    }}
-    onPaste={(e) => {
-      const pasted = e.clipboardData.getData("text");
-      const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-      if (digits.length > 11) {
-        e.preventDefault();
-      }
-    }}
-    required
-    className="w-full p-2 border border-black rounded-md"
-/>
-  {errors.phone && (
-    <div style={{ color: "red", fontSize: "12px" }}>{errors.phone}</div>
-  )}
-</div>
+                    // Block typing more than 11 digits (unless text is selected)
+                    if (isDigit && digits.length >= 11 && !selection) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData.getData("text");
+                    const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+                    if (digits.length > 11) {
+                      e.preventDefault();
+                    }
+                  }}
+                  required
+                  className="w-full p-2 border border-black rounded-md"
+              />
+                {errors.phone && (
+                  <div style={{ color: "red", fontSize: "12px" }}>{errors.phone}</div>
+                )}
+              </div>
 
               <label>Account Manager:</label>
               <input

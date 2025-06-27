@@ -270,7 +270,7 @@ const ManageTours = () => {
       <h2 style={{ fontSize: "24px", margin: 0, color: "#333" }}>
         📍 Manage Tours
       </h2>
-      <button
+      {/* <button
         onClick={() => navigate('/add_tour')}
         style={{
           padding: '8px 16px',
@@ -283,141 +283,141 @@ const ManageTours = () => {
         }}
       >
         ➕ Add Tour
+      </button> */}
+      <button
+        onClick={() => navigate('/add_tour')}
+        className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition"
+      >
+        ➕ Add Tour
       </button>
     </div>
 
-{message.text && (
-  <div
-    style={{
-      position: 'fixed',
-      top: 20,
-      left: '50%',
-      transform: 'translateX(-50%)',
-      zIndex: 1050,
-      maxWidth: 600,
-      width: 'calc(100% - 40px)',
-      backgroundColor: message.type === 'success' ? '#d1f7ea' : '#fddede',
-      color: message.type === 'success' ? '#0f5132' : '#842029',
-      border: message.type === 'success'
-        ? '1px solid #badbcc'
-        : '1px solid #f5c2c7',
-      borderRadius: 4,
-      padding: '12px 16px',
-      fontSize: 16,
-      fontWeight: 500,
-      boxShadow: '0 6px 15px rgba(0,0,0,0.1)',
-      display: 'flex',
-      alignItems: 'center',
-      gap: 10,
-    }}
-  >
-    <svg 
-      width="20" 
-      height="20" 
-      fill="currentColor" 
-      style={{ flexShrink: 0 }}
+  {message.text && (
+    <div
+      style={{
+        position: 'fixed',
+        top: 20,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 1050,
+        maxWidth: 600,
+        width: 'calc(100% - 40px)',
+        backgroundColor: message.type === 'success' ? '#d1f7ea' : '#fddede',
+        color: message.type === 'success' ? '#0f5132' : '#842029',
+        border: message.type === 'success'
+          ? '1px solid #badbcc'
+          : '1px solid #f5c2c7',
+        borderRadius: 4,
+        padding: '12px 16px',
+        fontSize: 16,
+        fontWeight: 500,
+        boxShadow: '0 6px 15px rgba(0,0,0,0.1)',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 10,
+      }}
     >
-      <use xlinkHref={
-        message.type === 'success' 
-          ? '#check-circle-fill' 
-          : '#exclamation-triangle-fill'
-      } />
-    </svg>
-    <span>{message.text}</span>
-  </div>
-)}
-
-      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 20 }}>
-        <thead>
-          <tr style={{ backgroundColor: '#2565AE', color: '#fff' }}>
-            <th style={thStyle}>ID</th>
-            <th style={thStyle}>Name</th>
-            <th style={thStyle}>Description</th>
-            <th style={thStyle}>Price</th>
-            <th style={thStyle}>Edited By</th>
-            <th style={thStyle}>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          {tours.length > 0 ? (
-            tours.map((tour) => (
-              <tr key={tour.tour_id} style={{ backgroundColor: '#f4fbff' }}>
-                <td style={tdStyle}>{tour.tour_id}</td>
-                <td style={tdStyle}>{tour.name}</td>
-                <td style={tdStyle}>{tour.description}</td>
-                <td style={tdStyle}>${tour.price}</td>
-                <td style={tdStyle}>{tour.admin_name || '-'}</td>
-                <td style={{ ...tdStyle }}>
-                  <div style={{ display: 'flex', gap: 10 }}>
-                    <button
-                      onClick={() => {
-                        localStorage.setItem('edit_tour_id', tour.tour_id);
-                        navigate('/edit_tour');
-                      }}
-                      style={{
-                        backgroundColor: '#1E90FF',
-                        color: '#000',
-                        padding: '6px 12px',
-                        border: 'none',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(tour.tour_id)}
-                      style={{
-                        backgroundColor: '#dc3545',
-                        color: '#fff',
-                        padding: '6px 12px',
-                        border: 'none',
-                        borderRadius: 4,
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="6" style={{ ...tdStyle, textAlign: 'center', color: '#666' }}>
-                No tours available.
+      <svg 
+        width="20" 
+        height="20" 
+        fill="currentColor" 
+        style={{ flexShrink: 0 }}
+      >
+        <use xlinkHref={
+          message.type === 'success' 
+            ? '#check-circle-fill' 
+            : '#exclamation-triangle-fill'
+        } />
+      </svg>
+      <span>{message.text}</span>
+    </div>
+  )}
+  <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-5">
+    <table className="w-full text-sm text-left">
+      <thead className="bg-blue-800 text-white">
+        <tr>
+          <th className="px-4 py-3 font-medium">#</th>
+          <th className="px-4 py-3 font-medium">ID</th>
+          <th className="px-4 py-3 font-medium">Name</th>
+          <th className="px-4 py-3 font-medium">Description</th>
+          <th className="px-4 py-3 font-medium">Price</th>
+          <th className="px-4 py-3 font-medium">Edited By</th>
+          <th className="px-4 py-3 font-medium">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {tours.length > 0 ? (
+          tours.map((tour, index) => (
+            <tr
+              key={tour.tour_id}
+              className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition"
+            >
+              <td className="px-4 py-3">{index + 1}</td>
+              <td className="px-4 py-3">{tour.tour_id}</td>
+              <td className="px-4 py-3">{tour.name}</td>
+              <td className="px-4 py-3">{tour.description}</td>
+              <td className="px-4 py-3">${tour.price}</td>
+              <td className="px-4 py-3">{tour.admin_name || '-'}</td>
+              <td className="px-4 py-3">
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => {
+                      localStorage.setItem('edit_tour_id', tour.tour_id);
+                      navigate('/edit_tour');
+                    }}
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => handleDelete(tour.tour_id)}
+                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                  >
+                    Delete
+                  </button>
+                </div>
               </td>
             </tr>
-          )}
-        </tbody>
-      </table>
-      {/* SVG alert icons (hidden) */}
-<svg xmlns="http://www.w3.org/2000/svg" style={{ display: 'none' }}>
-  <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
-      0 0 0-1.08.022L7.477 9.417 5.384 
-      7.323a.75.75 0 0 0-1.06 
-      1.06L6.97 11.03a.75.75 0 0 0 
-      1.079-.02l3.992-4.99a.75.75 0 0 
-      0-.01-1.05z"/>
-  </symbol>
-  <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
-      0L.165 13.233c-.457.778.091 
-      1.767.98 1.767h13.713c.889 0 
-      1.438-.99.98-1.767L8.982 
-      1.566zM8 5c.535 0 .954.462.9.995l-.35 
-      3.507a.552.552 0 0 1-1.1 
-      0L7.1 5.995A.905.905 0 0 1 8 
-      5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
-  </symbol>
-</svg>
+          ))
+        ) : (
+          <tr>
+            <td
+              colSpan="6"
+              className="text-center px-4 py-5 text-gray-500"
+            >
+              No tours available.
+            </td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+  </div>
 
-    </div>
-  );
-};
+        {/* SVG alert icons (hidden) */}
+  <svg xmlns="http://www.w3.org/2000/svg" style={{ display: 'none' }}>
+    <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
+      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+        0 0 0-1.08.022L7.477 9.417 5.384 
+        7.323a.75.75 0 0 0-1.06 
+        1.06L6.97 11.03a.75.75 0 0 0 
+        1.079-.02l3.992-4.99a.75.75 0 0 
+        0-.01-1.05z"/>
+    </symbol>
+    <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+      <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+        0L.165 13.233c-.457.778.091 
+        1.767.98 1.767h13.713c.889 0 
+        1.438-.99.98-1.767L8.982 
+        1.566zM8 5c.535 0 .954.462.9.995l-.35 
+        3.507a.552.552 0 0 1-1.1 
+        0L7.1 5.995A.905.905 0 0 1 8 
+        5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+    </symbol>
+  </svg>
+
+      </div>
+    );
+  };
 
 // Styles
 const thStyle = {

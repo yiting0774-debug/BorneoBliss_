@@ -61,17 +61,12 @@ const VerifyPayment = () => {
       }
     };
 
-  // Auto dismiss message
-  useEffect(() => {
-    if (message.text) {
-      const timer = setTimeout(() => {
-        setMessage({ text: "", type: "" });
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString(); // Shows only the date
+  };
 
-  const getStatusStyle = (status) => {
+    const getStatusStyle = (status) => {
     switch (status.toLowerCase()) {
       case "paid":
         return { background: "#d1e7dd", color: "#0f5132" };
@@ -82,6 +77,16 @@ const VerifyPayment = () => {
         return { background: "#fff3cd", color: "#664d03" };
     }
   };
+
+  // Auto dismiss message
+  useEffect(() => {
+    if (message.text) {
+      const timer = setTimeout(() => {
+        setMessage({ text: "", type: "" });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   return (
     <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
@@ -167,96 +172,84 @@ const VerifyPayment = () => {
       ) : payments.length === 0 ? (
         <p>No payments found.</p>
       ) : (
-        <div style={{ overflowX: "auto" }}>
-          <table
-            style={{
-              width: "100%",
-              borderCollapse: "collapse",
-              background: "#fff",
-              borderRadius: "8px",
-              overflow: "hidden",
-              boxShadow: "0 4px 10px rgba(0, 0, 0, 0.06)",
-              fontSize: "15px",
-            }}
-          >
-            <thead style={{ backgroundColor: "#2565AE", color: "#fff" }}>
-              <tr>
-                <th style={thStyle}>Payment ID</th>
-                <th style={thStyle}>User</th>
-                <th style={thStyle}>Booking ID</th>
-                <th style={thStyle}>Amount</th>
-                <th style={thStyle}>Status</th>
-                <th style={thStyle}>Transaction Date</th>
-                <th style={thStyle}>Payment Proof</th>
-                <th style={thStyle}>Managed By</th>
-                <th style={thStyle}>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {payments.map((p) => (
-                <tr key={p.payment_id} style={{ backgroundColor: "#f4fbff" }}>
-                  <td style={tdStyle}>{p.payment_id}</td>
-                  <td style={tdStyle}>{p.user_name || "-"}</td>
-                  <td style={tdStyle}>{p.booking_id || "-"}</td>
-                  <td style={tdStyle}>
-                    RM {p.amount ? parseFloat(p.amount).toFixed(2) : "0.00"}
-                  </td>
-                  <td
-                    style={{
-                      ...tdStyle,
-                      ...getStatusStyle(p.status),
-                      fontWeight: "bold",
-                      borderRadius: "6px",
-                    }}
-                  >
-                    {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
-                  </td>
-                <td style={tdStyle}>{new Date(p.transaction_date).toISOString().split("T").join("  ").replace(".000Z", "")}</td>
-                <td style={tdStyle}>{"p.booking_id || "-""}</td>
-                <td style={tdStyle}>{p.admin_name ? p.admin_name : '-'}</td>
-                  <td style={tdStyle}>
-                    <select
-                      value={p.status}
-                      onChange={(e) =>
-                        updateStatus(p.payment_id, e.target.value)
-                      }
-                      style={{
-                        padding: "6px 10px",
-                        borderRadius: "6px",
-                        fontWeight: "500",
-                        border: "1px solid #ccc",
-                        backgroundColor: "#fff",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <option value="paid">Paid</option>
-                      <option value="pending">Pending</option>
-                      <option value="failed">Failed</option>
-                    </select>
-                      <button
-                        onClick={() => handleDelete(p.payment_id)}
-                        style={{
-                          padding: "6px 12px",
-                          marginLeft: "8px",
-                          backgroundColor: "#dc3545",
-                          color: "#fff",
-                          border: "none",
-                          borderRadius: "6px",
-                          fontWeight: "500",
-                          cursor: "pointer",
-                          transition: "background-color 0.2s ease"
-                        }}
-                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = "#bb2d3b"}
-                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = "#dc3545"}
-                      >
-                        Delete
-                      </button>
-                  </td>
-                </tr>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-blue-800 text-white">
+            <tr>
+              {[
+                '#','Payment ID', 'User', 'Booking ID', 'Amount', 'Status',
+                'Transaction Date', 'Payment Proof', 'Managed By', 'Action'
+              ].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          </thead>
+        <tbody>
+        {payments.map((p, index) => (
+          <tr key={p.payment_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+            <td className="px-4 py-3">{index + 1}</td>
+            <td className="px-4 py-3">{p.payment_id}</td>
+            <td className="px-4 py-3">{p.user_name || "-"}</td>
+            <td className="px-4 py-3">{p.booking_id || "-"}</td>
+            <td className="px-4 py-3">
+              RM {p.amount ? parseFloat(p.amount).toFixed(2) : "0.00"}
+            </td>
+            <td
+              className={`px-4 py-3 font-bold rounded-md ${
+                p.status === "paid"
+                  ? "text-green-700"
+                  : p.status === "failed"
+                  ? "text-red-700"
+                  : "text-gray-700"
+              }`}
+            >
+              {p.status === "paid"
+                ? "Successful"
+                : p.status === "failed"
+                ? "Failed"
+                : "Pending"}
+            </td>
+            <td className="px-4 py-3">{formatDate(p.transaction_date)}</td>
+            <td className="px-4 py-3">{p.booking_id || "-"}</td>
+            <td className="px-4 py-3">{p.admin_name || "-"}</td>
+
+            {/* CONDITIONAL ACTIONS */}
+            <td className="px-4 py-3">
+              {p.status === "pending" ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  <select
+                    value={p.status}
+                    onChange={(e) => updateStatus(p.payment_id, e.target.value)}
+                    className="px-3 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer"
+                  >
+                    <option value="pending" disabled>
+                      Pending
+                    </option>
+                    <option value="paid">Paid</option>
+                    <option value="failed">Failed</option>
+                  </select>
+                  <button
+                    onClick={() => handleDelete(p.payment_id)}
+                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ) : (
+                <span
+                  className={`font-bold ${
+                    p.status === "paid" ? "text-green-700" : "text-red-700"
+                  }`}
+                >
+                  {p.status === "paid" ? "Successful" : "Failed"}
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+        </table>
+      </div>
       )}
     </div>
   );

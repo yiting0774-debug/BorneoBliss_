@@ -99,18 +99,22 @@ app.get('/admin/dashboard', (req, res) => {
   if (!adminId) {
     return res.status(401).json({ success: false, message: 'Unauthorized access. Please login.' });
   }
+
   db.query('SELECT * FROM admins WHERE admin_id = ?', [adminId], (err, adminResults) => {
     if (err) {
       console.error('Admin query error:', err);
       return res.status(500).json({ success: false, message: 'Server error' });
     }
+
     if (adminResults.length === 0) {
       return res.status(404).json({ success: false, message: 'Admin not found' });
     }
+
     const admin = adminResults[0];
     const dashboardData = {
       admin: { name: admin.name, email: admin.email }
     };
+
     const countQueries = {
       tourCount: 'SELECT COUNT(*) AS count FROM tours',
       bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
@@ -119,8 +123,11 @@ app.get('/admin/dashboard', (req, res) => {
       userCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 1',
       businessCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 2'
     };
+
     const keys = Object.keys(countQueries);
     let completed = 0;
+
+    // Run all count queries
     keys.forEach(key => {
       db.query(countQueries[key], (err, result) => {
         if (err) {
@@ -130,16 +137,39 @@ app.get('/admin/dashboard', (req, res) => {
           dashboardData[key] = result[0].count;
         }
         completed++;
+
+        // Once all counts are fetched, fetch the payment totals
         if (completed === keys.length) {
-          res.json({
-            success: true,
-            ...dashboardData
-          });
+          db.query(
+            `SELECT status, SUM(amount) AS total FROM payments GROUP BY status`,
+            (err, paymentRows) => {
+              if (err) {
+                console.error('Error fetching payment totals:', err);
+                dashboardData.paymentTotals = { paid: 0, pending: 0, failed: 0 };
+              } else {
+                const paymentTotals = { paid: 0, pending: 0, failed: 0 };
+                paymentRows.forEach(row => {
+                  const status = row.status?.toLowerCase();
+                  if (status in paymentTotals) {
+                    paymentTotals[status] = parseFloat(row.total || 0);
+                  }
+                });
+                dashboardData.paymentTotals = paymentTotals;
+              }
+
+              // Final response
+              res.json({
+                success: true,
+                ...dashboardData
+              });
+            }
+          );
         }
       });
     });
   });
 });
+
 
 app.post('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;

@@ -81,169 +81,88 @@ const ManageFeedback = () => {
   }, [message]);
 
   const getStatusStyle = (status) => {
-  switch (status.toLowerCase()) {
-    case 'pending':
-      return { backgroundColor: '#fff3cd', color: '#664d03', fontWeight: 600 };
-    case 'approved':
-      return { backgroundColor: '#d1e7dd', color: '#0f5132', fontWeight: 600 };
-    case 'rejected':
-      return { backgroundColor: '#f8d7da', color: '#842029', fontWeight: 600 };
-    default:
-      return {};
-  }
-};
+    const base = {
+      padding: '6px 10px',
+      borderRadius: '6px',
+      fontWeight: 500,
+      display: 'inline-block',
+      textTransform: 'capitalize'
+    };
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return { ...base, backgroundColor: '#fff8e1', color: '#9a6d00' };
+      case 'approved':
+        return { ...base, backgroundColor: '#e6f4ea', color: '#207544' };
+      case 'rejected':
+        return { ...base, backgroundColor: '#fbeaea', color: '#b12c2c' };
+      default:
+        return base;
+    }
+  };
 
   return (
-    <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
-      <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
-        📝 Manage Feedback
-      </h2>
+    <div style={{ padding: '40px', fontFamily: 'Inter, sans-serif', backgroundColor: '#f9fafb' }}>
+      <h2 style={{ color: '#1a1a1a', marginBottom: '20px', fontSize: '24px' }}>📋 Manage Feedback</h2>
 
       {message.text && (
         <div style={{
-          position: 'fixed',
-          top: '20px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 1050,
+          backgroundColor: message.type === 'success' ? '#e6f4ea' : '#fdecea',
+          color: message.type === 'success' ? '#2e7d32' : '#b71c1c',
+          border: `1px solid ${message.type === 'success' ? '#c8e6c9' : '#f5c6cb'}`,
+          padding: '12px 20px',
+          borderRadius: '8px',
+          marginBottom: '20px',
           maxWidth: '600px',
-          width: 'calc(100% - 40px)'
+          fontSize: '15px',
+          fontWeight: 500
         }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-            borderRadius: '8px',
-            padding: '12px 16px',
-            fontSize: '16px',
-            fontWeight: '500',
-            boxShadow: '0 6px 15px rgba(0, 0, 0, 0.1)',
-            backgroundColor: message.type === 'success' ? '#d1e7dd' : '#f8d7da',
-            color: message.type === 'success' ? '#0f5132' : '#842029',
-            border: `1px solid ${message.type === 'success' ? '#badbcc' : '#f5c2c7'}`
-          }}>
-            <svg width="20" height="20" role="img" aria-label="icon">
-              <use xlinkHref={`#${message.type === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill'}`} />
-            </svg>
-            <span>{message.text}</span>
-          </div>
+          {message.text}
         </div>
       )}
 
-      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
-        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
-            0 0 0-1.08.022L7.477 9.417 5.384 
-            7.323a.75.75 0 0 0-1.06 
-            1.06L6.97 11.03a.75.75 0 0 0 
-            1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z" />
-        </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
-            0L.165 13.233c-.457.778.091 
-            1.767.98 1.767h13.713c.889 0 
-            1.438-.99.98-1.767L8.982 
-            1.566zM8 5c.535 0 .954.462.9.995l-.35 
-            3.507a.552.552 0 0 1-1.1 
-            0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-        </symbol>
-      </svg>
-
-      <style>{`
-        .feedback-actions {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .feedback-actions select {
-          padding: 6px 10px;
-          border-radius: 6px;
-          border: 1px solid #ccc;
-          font-weight: 500;
-          background-color: #fff;
-          color: #333;
-          transition: border-color 0.2s ease;
-        }
-
-        .feedback-actions button {
-          padding: 6px 12px;
-          background-color: #dc3545;
-          color: #fff;
-          border: none;
-          border-radius: 6px;
-          font-weight: 500;
-          cursor: pointer;
-          transition: background-color 0.2s ease;
-        }
-
-        .feedback-actions button:hover {
-          background-color: #bb2d3b;
-        }
-      `}</style>
-
-      <div style={{ overflowX: 'auto' }}>
+      <div style={{ overflowX: 'auto', backgroundColor: '#fff', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.05)' }}>
         <table style={{
           width: '100%',
-          borderCollapse: 'separate',
-          borderSpacing: '0',
-          background: '#fff',
-          borderRadius: '8px',
-          overflow: 'hidden',
-          boxShadow: '0 4px 10px rgba(0, 0, 0, 0.06)',
-          fontSize: '14px',
-          tableLayout: 'auto'  // ✅ Let column width auto-adjust
+          borderCollapse: 'collapse',
+          minWidth: '1000px'
         }}>
-
-          <thead style={{ backgroundColor: '#2565AE', color: '#fff' }}>
-            <tr>
-              <th style={thStyle}>ID</th>
-              <th style={thStyle}>User</th>
-              <th style={thStyle}>Rating</th>
-              <th style={thStyle}>Comment</th>
-              <th style={thStyle}>Date</th>
-              <th style={thStyle}>Status</th>
-              <th style={thStyle}>Managed By</th>
-              <th style={thStyle}>Actions</th>
+          <thead>
+            <tr style={{ backgroundColor: '#f1f5f9', color: '#333' }}>
+              {['ID', 'User', 'Rating', 'Comment', 'Date', 'Status', 'Managed By', 'Actions'].map(header => (
+                <th key={header} style={thStyle}>{header}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {feedbacks.length > 0 ? (
-              feedbacks.map(feedback => (
-                <tr key={feedback.feedback_id} style={{ backgroundColor: '#f4fbff' }}>
-                  <td style={tdStyle}>{feedback.feedback_id}</td>
-                  <td style={tdStyle}>{feedback.user_name}</td>
-                  <td style={tdStyle}>{feedback.rating}</td>
-                  <td style={tdStyle}>{feedback.comment}</td>
-                  <td style={tdStyle}><td style={tdStyle}> {new Date(feedback.rating_date).toISOString().replace('T', '\u2003\u2003').replace('.000Z', '')}</td></td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(feedback.status) }}>{feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}</td>
-
-                  <td style={tdStyle}>
-                    {feedback.admin_name ? feedback.admin_name : '-'}
-                  </td>
-
-                  <td style={tdStyle}>
-                    <div className="feedback-actions">
-                      <select
-                        value={feedback.status}
-                        onChange={(e) => handleStatusUpdate(feedback.feedback_id, e.target.value)}
-                      >
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
-                      </select>
-                      <button onClick={() => handleDelete(feedback.feedback_id)}>Delete</button>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="8" style={{ textAlign: 'center', padding: '16px', color: '#666' }}>
-                  No feedback available.
+            {feedbacks.length > 0 ? feedbacks.map(feedback => (
+              <tr key={feedback.feedback_id} style={{ borderBottom: '1px solid #eee', backgroundColor: '#fff', transition: 'background 0.2s' }}>
+                <td style={tdStyle}>{feedback.feedback_id}</td>
+                <td style={tdStyle}>{feedback.user_name}</td>
+                <td style={tdStyle}>{feedback.rating}</td>
+                <td style={tdStyle}>{feedback.comment}</td>
+                <td style={tdStyle}>{new Date(feedback.rating_date).toLocaleString()}</td>
+                <td style={tdStyle}><span style={getStatusStyle(feedback.status)}>{feedback.status}</span></td>
+                <td style={tdStyle}>{feedback.admin_name || '-'}</td>
+                <td style={tdStyle}>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <select
+                      value={feedback.status}
+                      onChange={(e) => handleStatusUpdate(feedback.feedback_id, e.target.value)}
+                      style={selectStyle}
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="approved">Approved</option>
+                      <option value="rejected">Rejected</option>
+                    </select>
+                    <button onClick={() => handleDelete(feedback.feedback_id)} style={deleteBtnStyle}>
+                      Delete
+                    </button>
+                  </div>
                 </td>
+              </tr>
+            )) : (
+              <tr>
+                <td colSpan="8" style={{ textAlign: 'center', padding: '20px', color: '#888' }}>No feedback available.</td>
               </tr>
             )}
           </tbody>
@@ -254,17 +173,39 @@ const ManageFeedback = () => {
 };
 
 const thStyle = {
-  padding: '10px 12px',
+  padding: '12px 16px',
   textAlign: 'left',
-  fontWeight: '600',
-  whiteSpace: 'nowrap'  // ✅ Prevent text wrapping for better layout
+  fontSize: '14px',
+  fontWeight: 600,
+  whiteSpace: 'nowrap'
 };
 
 const tdStyle = {
-  padding: '10px 12px',
-  borderBottom: '1px solid #ddd',
+  padding: '12px 16px',
+  fontSize: '14px',
   verticalAlign: 'top',
-  whiteSpace: 'normal',  // ✅ Allow wrapping in data cells
-  wordBreak: 'break-word'
+  color: '#333'
 };
+
+const selectStyle = {
+  padding: '6px 10px',
+  borderRadius: '6px',
+  border: '1px solid #ccc',
+  background: '#fff',
+  fontSize: '14px',
+  color: '#333',
+  cursor: 'pointer'
+};
+
+const deleteBtnStyle = {
+  padding: '6px 12px',
+  backgroundColor: '#e53935',
+  color: '#fff',
+  border: 'none',
+  borderRadius: '6px',
+  fontSize: '14px',
+  cursor: 'pointer',
+  transition: 'background 0.2s'
+};
+
 export default ManageFeedback;

@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+:root {
+  --color-primary: #243D67;
+  --color-secondary: #FF9746;
+  --color-tertiary: #E2E1E7;
+  --color-quaternary: #FFFFF7;
+  --color-accent: #4F4716;
+  --color-royal: #4347AE;
+}
+
 html, body, #root {
   margin: 0;
   padding: 0;

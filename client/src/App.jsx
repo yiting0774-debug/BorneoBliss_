@@ -8,7 +8,7 @@ import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPage from "./pages/deals";
 import PackagesPage from "./pages/packages";
 import TourDetailsPage from "./pages/TourDetails";
-import PackageDetailssPage from "./pages/packageDetails";
+// import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
 import ManageUser from "./pages/user_management";
@@ -53,7 +53,7 @@ export default function App() {
           <Route path="/deals" element={<DealsPage />} />
           <Route path="/packages" element={<PackagesPage />} />
           <Route path="/deals/:id" element={<TourDetailsPage />} />
-          <Route path="/pacakages/:id" element={<PackageDetailsPage />} />
+          {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />

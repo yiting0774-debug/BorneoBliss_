@@ -307,13 +307,28 @@ const ViewBookings = () => {
         </table>
       </div>
 
-      {/* Alert animation style */}
-      <style>{`
-        @keyframes fadein {
-          from { opacity: 0; transform: translateY(-10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+<style>{`
+  @keyframes fadein {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .alert.d-flex.align-items-center {
+    display: flex;
+    flex-direction: row; /* Ensure row direction */
+    align-items: center;
+  }
+
+  .alert .bi {
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+
+  .alert div {
+    flex: 1;
+  }
+`}</style>
+
     </div>
   );
 };

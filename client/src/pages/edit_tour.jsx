@@ -63,7 +63,7 @@ const EditTour = () => {
     formData.append('tour_id', tour_id);
     formData.append('name', name);
     formData.append('description', description);
-    formData.append('price', price);
+    formData.append('price', parseInt(price, 10));
     formData.append('place_type', placeType);
     if (image) {
       formData.append('tour_image', image);
@@ -84,7 +84,6 @@ const EditTour = () => {
       setMessage({ type: 'error', text: 'Error updating tour.' });
     }
   };
-
   return (
     <div
       style={{
@@ -111,7 +110,9 @@ const EditTour = () => {
           }}
         >
           <div
-            className={`alert ${message.type === 'success' ? 'alert-success' : 'alert-danger'} d-flex align-items-center`}
+            className={`alert ${
+              message.type === "success" ? "alert-success" : "alert-danger"
+            } d-flex align-items-center`}
             role="alert"
             style={{
               borderRadius: "8px",
@@ -131,7 +132,7 @@ const EditTour = () => {
             >
               <use
                 xlinkHref={
-                  message.type === 'success'
+                  message.type === "success"
                     ? "#check-circle-fill"
                     : "#exclamation-triangle-fill"
                 }
@@ -162,7 +163,7 @@ const EditTour = () => {
             fontSize: 28,
             textAlign: "center",
             letterSpacing: "0.03em",
-            userSelect: "none"
+            userSelect: "none",
           }}
         >
           Edit Tour
@@ -174,7 +175,9 @@ const EditTour = () => {
             encType="multipart/form-data"
             style={{ display: "flex", flexDirection: "column", gap: 18 }}
           >
-            <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Name:</label>
+            <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
+              Tour Name:
+            </label>
             <input
               id="name"
               type="text"
@@ -190,7 +193,12 @@ const EditTour = () => {
               }}
             />
 
-            <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>Description:</label>
+            <label
+              htmlFor="description"
+              style={{ fontWeight: 600, color: "#164d9e" }}
+            >
+              Description:
+            </label>
             <textarea
               id="description"
               value={description}
@@ -203,15 +211,19 @@ const EditTour = () => {
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
                 resize: "vertical",
-                fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                fontFamily:
+                  "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
               }}
             />
 
-            <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price:</label>
+            <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
+              Price:
+            </label>
             <input
               id="price"
               type="number"
               min="0"
+              step="0.01"
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               required
@@ -224,7 +236,12 @@ const EditTour = () => {
               }}
             />
 
-            <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>Place Type:</label>
+            <label
+              htmlFor="place_type"
+              style={{ fontWeight: 600, color: "#164d9e" }}
+            >
+              Place Type:
+            </label>
             <select
               id="place_type"
               value={placeType}
@@ -245,7 +262,15 @@ const EditTour = () => {
 
             {tour.image_path && (
               <div style={{ textAlign: "center", marginTop: 12 }}>
-                <p style={{ fontWeight: 600, color: "#164d9e", marginBottom: 8 }}>Current Image:</p>
+                <p
+                  style={{
+                    fontWeight: 600,
+                    color: "#164d9e",
+                    marginBottom: 8,
+                  }}
+                >
+                  Current Image:
+                </p>
                 <img
                   src={`http://localhost:5174/uploads/${tour.image_path}`}
                   alt="Current Tour"
@@ -260,7 +285,9 @@ const EditTour = () => {
               </div>
             )}
 
-            <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Image:</label>
+            <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
+              Tour Image:
+            </label>
             <input
               id="image"
               type="file"
@@ -291,28 +318,40 @@ const EditTour = () => {
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.backgroundColor = "#08407e";
-                e.currentTarget.style.boxShadow = "0 8px 20px rgba(8, 64, 126, 0.5)";
+                e.currentTarget.style.boxShadow =
+                  "0 8px 20px rgba(8, 64, 126, 0.5)";
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = "#0b3d91";
-                e.currentTarget.style.boxShadow = "0 6px 15px rgba(11, 61, 145, 0.3)";
+                e.currentTarget.style.boxShadow =
+                  "0 6px 15px rgba(11, 61, 145, 0.3)";
               }}
             >
               Update Tour
             </button>
           </form>
         ) : (
-          <p style={{ textAlign: "center", color: "#164d9e", fontWeight: 600 }}>Loading tour details...</p>
+          <p
+            style={{
+              textAlign: "center",
+              color: "#164d9e",
+              fontWeight: 600,
+            }}
+          >
+            Loading tour details...
+          </p>
         )}
       </div>
-            <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+
+      {/* SVG icons */}
+      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
             0 0 0-1.08.022L7.477 9.417 5.384 
             7.323a.75.75 0 0 0-1.06 
             1.06L6.97 11.03a.75.75 0 0 0 
             1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z"/>
+            0-.01-1.05z" />
         </symbol>
         <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
@@ -322,9 +361,35 @@ const EditTour = () => {
             1.566zM8 5c.535 0 .954.462.9.995l-.35 
             3.507a.552.552 0 0 1-1.1 
             0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
         </symbol>
       </svg>
+
+      {/* ✅ ALERT STYLE FIX */}
+      <style>{`
+        .alert.d-flex.align-items-center {
+          display: flex;
+          flex-direction: row;
+          align-items: center;
+          gap: 12px;
+        }
+
+        .alert-success {
+          background-color: #d1e7dd;
+          color: #0f5132;
+          border: 1px solid #badbcc;
+        }
+
+        .alert-danger {
+          background-color: #f8d7da;
+          color: #842029;
+          border: 1px solid #f5c2c7;
+        }
+
+        .alert svg {
+          flex-shrink: 0;
+        }
+      `}</style>
     </div>
   );
 };

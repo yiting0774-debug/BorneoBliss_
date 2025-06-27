@@ -10,6 +10,7 @@ const nodemailer = require("nodemailer");
 const cookieParser = require("cookie-parser");
 require('dotenv').config(); 
 const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
+const session = require('express-session');
 
 const app = express();
 const port = process.env.PORT || 5174; 
@@ -29,7 +30,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
 app.use(cookieParser()); 
 
-// Connect to the database
 const db = mysql.createConnection({
   host: process.env.DB_HOST, 
   port: process.env.DB_PORT,
@@ -38,7 +38,7 @@ const db = mysql.createConnection({
   database: process.env.DB_NAME 
 });
 
-// Connect to the database
+//Database connection
 db.connect((err) => {
   if (err) {
     console.error('Error connecting to the database: ' + err.stack);
@@ -51,7 +51,7 @@ app.get('/', (req, res) => {
   res.send(`🌴 Welcome to the Borneo Bliss API<br/>Server is up and running smoothly, ready to handle requests.`);
 });
 
-// Ensure upload directories exist
+// Upload Dir
 const uploadDir = (dir) => {
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
@@ -74,12 +74,10 @@ const tourStorage = multer.diskStorage({
     cb(null, Date.now() + '_' + file.originalname);
   }
 });
+
 const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
 const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
-
-
-//session for admin
-const session = require('express-session');
+const upload = multer({ dest: 'uploads/' });
 
 app.use(session({
   secret: 'borneo-bliss-da-goat',
@@ -92,30 +90,27 @@ app.use(session({
   }
 }));
 
-//Admin dashboard
+
+{/*Admin*/}
+
+/********** admin/dashboard *********/
 app.get('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;
-
   if (!adminId) {
     return res.status(401).json({ success: false, message: 'Unauthorized access. Please login.' });
   }
-
   db.query('SELECT * FROM admins WHERE admin_id = ?', [adminId], (err, adminResults) => {
     if (err) {
       console.error('Admin query error:', err);
       return res.status(500).json({ success: false, message: 'Server error' });
     }
-
     if (adminResults.length === 0) {
       return res.status(404).json({ success: false, message: 'Admin not found' });
     }
-
     const admin = adminResults[0];
-
     const dashboardData = {
       admin: { name: admin.name, email: admin.email }
     };
-
     const countQueries = {
       tourCount: 'SELECT COUNT(*) AS count FROM tours',
       bookingCount: 'SELECT COUNT(*) AS count FROM bookings',
@@ -124,10 +119,8 @@ app.get('/admin/dashboard', (req, res) => {
       userCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 1',
       businessCount: 'SELECT COUNT(*) AS count FROM users WHERE account_type = 2'
     };
-
     const keys = Object.keys(countQueries);
     let completed = 0;
-
     keys.forEach(key => {
       db.query(countQueries[key], (err, result) => {
         if (err) {
@@ -148,15 +141,12 @@ app.get('/admin/dashboard', (req, res) => {
   });
 });
 
-// POST update admin name and email
 app.post('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;
   const { name, email } = req.body;
-
   if (!name || !email) {
     return res.status(400).json({ success: false, message: 'Name and email required' });
   }
-
   const updateQuery = 'UPDATE admins SET name = ?, email = ? WHERE admin_id = ?';
   db.query(updateQuery, [name, email, adminId], err => {
     if (err) {
@@ -167,7 +157,7 @@ app.post('/admin/dashboard', (req, res) => {
   });
 });
 
-//destroy session when admin log out
+/********** admin/logout *********/
 app.get('/logout', (req, res) => {
   req.session.destroy(err => {
     if (err) {
@@ -178,8 +168,7 @@ app.get('/logout', (req, res) => {
   });
 });
 
-
-// Admin_management
+/********** admin_management *********/
 app.get('/admin/management', (req, res) => {
   const query = `SELECT admin_id, name, phone, email, admin_id AS managed_by FROM admins`;
   db.query(query, (err, results) => {
@@ -191,16 +180,12 @@ app.get('/admin/management', (req, res) => {
   });
 });
 
-// UPDATE admin
 app.post('/admin_management', (req, res) => {
   const admin = req.session?.admin;
-
   if (!admin) {
     return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
   }
-
   const { admin_id, name, phone, email } = req.body;
-
   if (!admin_id || !name || !email) {
     return res.status(400).json({ message: 'Required fields missing' });
   }
@@ -217,7 +202,7 @@ app.post('/admin_management', (req, res) => {
   });
 });
 
-// DELETE admin
+/********** admin/management *********/
 app.delete('/admin_management/:id', (req, res) => {
   const adminId = req.params.id;
   const query = `DELETE FROM admins WHERE admin_id = ?`;
@@ -234,7 +219,9 @@ app.delete('/admin_management/:id', (req, res) => {
 });
 
 
-// User_management
+{/* User */}
+
+/********** user_management *********/
 app.get('/user_management', (req, res) => {
   const query = `
     SELECT u.user_id, u.name, u.phone, u.email, u.country, u.admin_id,a.name AS admin_name FROM users u LEFT JOIN admins a ON u.admin_id = a.admin_id WHERE u.account_type = '1'`;
@@ -246,10 +233,9 @@ app.get('/user_management', (req, res) => {
     res.json(results);
   });
 });
-
+// POST (Update user)
 app.post('/user_management', (req, res) => {
   const admin = req.session?.admin;
-
   if (!admin) {
     return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
   }
@@ -260,15 +246,17 @@ app.post('/user_management', (req, res) => {
     return res.status(400).json({ message: 'Required fields missing' });
   }
 
+  // If `country` is an object like { name: 'Malaysia', id: 132 }, get just the name
+  const countryName = typeof country === 'object' ? country.name : country;
+
   const query = `
     UPDATE users 
     SET name = ?, phone = ?, email = ?, country = ?, is_admin = ?, admin_id = ?
     WHERE user_id = ?
   `;
-
   db.query(
     query,
-    [name, phone, email, country, isAdmin ? 1 : 0, admin.admin_id, user_id],
+    [name, phone, email, countryName, isAdmin ? 1 : 0, admin.admin_id, user_id],
     (err, result) => {
       if (err) {
         console.error('Error updating user:', err);
@@ -284,22 +272,41 @@ app.post('/user_management', (req, res) => {
   );
 });
 
+// DELETE endpoint to delete user
+app.delete('/user_management/:user_id', (req, res) => {
+  const admin = req.session?.admin;
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
 
-// Business Management 
+  const userId = req.params.user_id;
+  if (!userId) {
+    return res.status(400).json({ message: 'User ID is required.' });
+  }
+
+  const query = `DELETE FROM users WHERE user_id = ?`;
+  db.query(query, [userId], (err, result) => {
+    if (err) {
+      console.error('Error deleting user:', err);
+      return res.status(500).json({ message: 'Error deleting user' });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'User not found or already deleted.' });
+    }
+
+    res.json({ message: 'User deleted successfully!' });
+  });
+});
+
+
+{/* Business */}
+
+/******** Business Management ********/ 
 app.get('/business/management', (req, res) => {
 const query = `
-  SELECT 
-    u.user_id, 
-    u.company_name, 
-    u.business_reg_number, 
-    u.email, 
-    u.phone, 
-    u.account_manager,
-    a.name AS admin_name
-  FROM users u
-  LEFT JOIN admins a ON u.admin_id = a.admin_id
-  WHERE u.account_type = '2'
-`;
+  SELECT u.user_id, u.company_name, u.business_reg_number, u.email, u.phone, u.account_manager, a.name AS admin_name FROM users u
+  LEFT JOIN admins a ON u.admin_id = a.admin_id WHERE u.account_type = '2'`;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
@@ -309,24 +316,16 @@ const query = `
   });
 });
 
-// POST update business user
 app.post('/business/management', (req, res) => {
   const { user_id, company_name, business_reg_number, email, phone, account_manager } = req.body;
   const admin = req.session?.admin;
-
   if (!admin) {
     return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
   }
-
   if (!user_id || !company_name || !email) {
     return res.status(400).json({ message: 'Required fields missing' });
   }
-
-  const sql = `
-    UPDATE users 
-    SET company_name = ?, business_reg_number = ?, email = ?, phone = ?, account_manager = ?, admin_id = ?
-    WHERE user_id = ?
-  `;
+  const sql = `UPDATE users SET company_name = ?, business_reg_number = ?, email = ?, phone = ?, account_manager = ?, admin_id = ? WHERE user_id = ?`;
   db.query(sql, [company_name, business_reg_number, email, phone, account_manager, admin.admin_id, user_id], (err, result) => {
     if (err) {
       console.error('Error updating business user:', err);
@@ -338,45 +337,65 @@ app.post('/business/management', (req, res) => {
     res.json({ message: 'Business user updated successfully!', success: true });
   });
 });
+app.delete('/business/management/:user_id', (req, res) => {
+  const admin = req.session?.admin;
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  const userId = req.params.user_id;
+  if (!userId) {
+    return res.status(400).json({ message: 'User ID is required.' });
+  }
+
+  const query = `DELETE FROM users WHERE user_id = ?`;
+  db.query(query, [userId], (err, result) => {
+    if (err) {
+      console.error('Error deleting user:', err);
+      return res.status(500).json({ message: 'Error deleting user' });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'User not found or already deleted.' });
+    }
+
+    res.json({ message: 'User deleted successfully!' });
+  });
+});
 
 
-//Register 
+
+{/* Register*/}
+
+/******** Registration********/ 
 app.get('/register', (req, res) => {
   res.send('This is the registration page for reguster. Use POST to register.');
 });
-
 app.post('/register', async (req,res) => {
   const {username, password } = req.body;
-
   if (!username || ! password ) {
     return res.json({ success: false, message: 'Username and password required'});
   }
-
   const query= 'SELECT * from users WHERE username = ?';
   db.query(query, [username], async (err, results) => {
     if (err) {
       return res.json({ success: false, message: 'Server error' });
     }
-
     if (results.length > 0) {
       return res.json({ success: false, message: 'Server error' });
       }
-
-  // Hash the password
   const hash = await bcrypt.hash(password, 15);
-
-  // Insert the new user into the database
   const insertQuery = 'INSERT INTO users (username, password) VALUES (?, ?)';
-
   db.query(insertQuery, [username, hash], (err, results) => {
     if (err) { 
       return res.json ({ success: false, message: 'Error registering user'});
    }
-      res.json ({ sucess: 'true', message: 'A ccount registered succesfully'});
+    res.json ({ sucess: 'true', message: 'A ccount registered succesfully'});
     });
   });
 });
 
+/******** Admin registration ********/
 app.post("/admin/registration", async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
     if (!admin_name || !admin_phone || !admin_email || !admin_password) {
@@ -384,13 +403,10 @@ app.post("/admin/registration", async (req, res) => {
   }
   try {
     const hashedPassword = await bcrypt.hash(admin_password, 10);
-
     const sql = "INSERT INTO admins (name, phone, email, password) VALUES (?, ?, ?, ?)";
     db.query(sql, [admin_name, admin_phone, admin_email, hashedPassword], (err, result) => {
       if (err) {
         console.error("Error inserting into database:", err);
-
-        // 🛑 Specific duplicate error feedback
         if (err.code === "ER_DUP_ENTRY") {
           let field = "";
           if (err.sqlMessage.includes("name")) {
@@ -400,15 +416,12 @@ app.post("/admin/registration", async (req, res) => {
           } else if (err.sqlMessage.includes("password")) {
             field = "Password already in use. Please use a different one.";
           }
-
           return res
             .status(400)
             .json({ error: `${field} Please choose another.` });
         }
-
         return res.status(500).json({ error: "Failed to register admin. Please try again." });
       }
-
       return res.status(200).json({ message: "Admin registered successfully!" });
     });
   } catch (err) {
@@ -417,147 +430,91 @@ app.post("/admin/registration", async (req, res) => {
   }
 });
 
-
-//Personal_registration
+/******** Personal registration ********/
 app.get('/personal/registration', (req, res) => {
   res.send('This is the personal registration endpoint. Please send a POST request to register.');
 });
-
-app.post('/personal/registration', async (req, res) => {
-  console.log(req.body); // Log the request body for debugging
-
+app.post('/personal/registration', upload.single('profile_picture'), async (req, res) => {
   const { name, phone, email, country, travel_interest, password } = req.body;
-  const account_type = 1; // Personal account type
-
-  // Validate input
+  const account_type = 1;
+  const profile_picture = req.file ? req.file.filename : '';
   if (!name || !phone || !email || !country || !travel_interest || !password) {
-      return res.json({ message: 'All fields are required' });
+    return res.json({ message: 'All fields are required' });
   }
-
   try {
-      // Hash the password
-      const hashedPassword = await bcrypt.hash(password, 10);
-
-      const sql = `
-        INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, account_type)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-
-      const profile_picture = ""; // default empty profile picture
-
-      // Insert user into the database
-      db.query(
-          sql,
-          [name, phone, email, country, profile_picture, travel_interest, hashedPassword, account_type],
-          (err, result) => {
-              if (err) {
-                  console.error("Registration error:", err);
-                  if (err.code === 'ER_DUP_ENTRY') {
-                      return res.json({ message: 'Email or phone already exists' });
-                  }
-                  return res.json({ message: 'Error during registration.' });
-              }
-              res.json({ message: 'Registration successful!' });
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const sql = `
+      INSERT INTO users (name, phone, email, country, profile_picture, travel_interest, password, account_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+    db.query(
+      sql,
+      [name, phone, email, country, profile_picture, travel_interest, hashedPassword, account_type],
+      (err, result) => {
+        if (err) {
+          console.error("Registration error:", err);
+          if (err.code === 'ER_DUP_ENTRY') {
+            return res.json({ message: 'Email or user already exists' });
           }
-      );
+          return res.json({ message: 'Error during registration.' });
+        }
+        res.json({ success: true, message: 'Registration successful!' });
+      }
+    );
   } catch (err) {
-      console.error('Server error:', err);
-      res.json({ message: 'Server error.' });
+    console.error('Server error:', err);
+    res.json({ message: 'Server error.' });
   }
 });
 
-//Business registration
+/********* Business Registration ***********/
 app.get('/business/registration', (req, res) => {
   res.send('This is the personal registration endpoint. Please send a POST request to register.');
 });
 app.post('/business/registration', async (req, res) => {
   try {
-    const {
-      name,
-      company_name,
-      business_reg_number,
-      phone,
-      email,
-      business_type,
-      description,
-      account_manager,
-      password,
-      account_type,
-    } = req.body;
-
-    if (!account_type || !phone || !email || !password) {
-      return res.status(400).json({ error: 'Required fields missing' });
-    }
-
-    const hashedPassword = await bcrypt.hash(password, 10);
-
-    let query, values;
-
-    if (account_type === 1) {
-      if (!name) {
-        return res.status(400).json({ error: 'Name is required for personal account' });
-      }
-
-      query = `
-        INSERT INTO users (
-          name, phone, email, business_type, description,
-          account_manager, password, account_type
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-      values = [
-        name,
-        phone,
-        email,
-        business_type || '',
-        description || '',
-        account_manager || null,
-        hashedPassword,
-        account_type,
-      ];
-
-    } else if (account_type === 2) {
-      if (!company_name || !business_reg_number) {
-        return res.status(400).json({ error: 'Company name and registration number are required for business account' });
-      }
-
-      query = `
-        INSERT INTO users (
-          name, company_name, business_reg_number, phone, email, business_type,
-          description, account_manager, password, account_type
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      `;
-      values = [
-        '', 
-        company_name,
-        business_reg_number,
-        phone,
-        email,
-        business_type || '',
-        description || '',
-        account_manager || null,
-        hashedPassword,
-        account_type,
-      ];
-    } else {
-      return res.status(400).json({ error: 'Invalid account_type' });
-    }
-
-    db.execute(query, values, (err, results) => {
-      if (err) {
-        console.error('Database error:', err);
-        return res.status(500).json({ error: 'Database error', details: err.message });
-      }
-      return res.json({
-        message: 'Registration successful',
-        userId: results.insertId,
+    const { name, company_name, business_reg_number, phone, email, business_type, description, street, city, state, postal_code, country, full_name, role, contact_email, contact_phone, account_manager, password, confirm_password, security_question, security_answer, account_type = 2 
+  } = req.body;
+    const requiredFields = {
+      1: ['name', 'phone', 'email', 'password'],
+      2: ['company_name', 'business_reg_number', 'phone', 'email', 'password']
+    };
+    const missingFields = requiredFields[account_type] .filter(field => !req.body[field]);
+    if (missingFields.length > 0) {
+      return res.status(400).json({ 
+        success: false,
+        message: `Missing required fields: ${missingFields.join(', ')}`
       });
+    }
+    if (password !== confirm_password) {
+      return res.status(400).json({
+        success: false,
+        message: 'Passwords do not match'
+      });
+    }
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const query = `
+      INSERT INTO users ( name, company_name, business_reg_number, phone, email, business_type, description, account_manager, password, account_type ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+    const values = [ name || company_name,company_name, business_reg_number, phone, email, business_type, description, account_manager, hashedPassword, account_type ];
+    const [results] = await db.promise().execute(query, values);
+    return res.status(201).json({
+      success: true,
+      message: 'Registration successful',
+      userId: results.insertId,
     });
   } catch (err) {
-    console.error('Unexpected error:', err);
-    return res.status(500).json({ error: err.message });
+    console.error('Registration error:', err);
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(400).json({ 
+        success: false,
+        message: 'Email or user already exists' 
+      });
+    }
+    return res.status(500).json({
+      success: false,
+      message: 'Registration failed',
+      error: err.message
+    });
   }
 });
-
 
 // Login Route
 app.post('/login', async (req, res) => {
@@ -1030,7 +987,7 @@ app.get('/book_confirmation', (req, res) => {
     FROM bookings b
     JOIN tours t ON b.tour_id = t.tour_id
     WHERE b.user_id = ?
-    ORDER BY b.booking_id DESC
+    ORDER BY b.booking_id ASC
     LIMIT 1
   `;
 
@@ -1131,7 +1088,7 @@ app.post('/feedback_form', (req, res) => {
     SELECT tour_id 
     FROM bookings 
     WHERE user_id = ? 
-    ORDER BY booking_date DESC 
+    ORDER BY booking_date ASC
     LIMIT 1
   `;
 
@@ -1172,7 +1129,7 @@ app.get('/feedback_management', (req, res) => {
     FROM feedbacks f
     LEFT JOIN admins a ON f.admin_id = a.admin_id
     LEFT JOIN users u ON f.user_id = u.user_id
-    ORDER BY f.feedback_id 
+    ORDER BY f.feedback_id ASC
   `;
   db.query(sql, (err, result) => {
     if (err) {
@@ -1467,7 +1424,7 @@ app.get('/view_booking', (req, res) => {
     JOIN users u ON b.user_id = u.user_id
     JOIN tours t ON b.tour_id = t.tour_id
     LEFT JOIN admins a ON b.admin_id = a.admin_id
-    ORDER BY b.booking_date DESC
+    ORDER BY b.booking_date ASC
   `;
   db.query(query, (err, results) => {
     if (err) {

@@ -232,13 +232,12 @@
 //   );
 // };
 
-// export default AddTour;
 import React, { useState } from "react";
 import axios from "axios";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
-  withCredentials: true
+  withCredentials: true,
 });
 
 const AddTour = () => {
@@ -247,93 +246,131 @@ const AddTour = () => {
     description: '',
     price: '',
     place_type: 'culture',
-    image: '', 
+    image: '',
   });
 
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState({ text: '', type: '' });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (message) setMessage(""); // clear alert on input change
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (message.text) setMessage({ text: '', type: '' });
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
-      setFormData(prev => ({ ...prev, image: file }));
-      if (message) setMessage(""); // clear alert on file input
+      setFormData((prev) => ({ ...prev, image: file }));
+      if (message.text) setMessage({ text: '', type: '' });
     }
   };
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage(""); // clear any previous message
+    setMessage({ text: '', type: '' });
 
     const { name, description, price, place_type, image } = formData;
 
     if (!name || !description || !price || !place_type || !image) {
-      setMessage("❌ Please fill all fields including the image.");
+      setMessage({ text: "❌ Please fill all fields including the image.", type: "error" });
       return;
     }
 
     const data = new FormData();
-    data.append('name', name);
-    data.append('description', description);
-    data.append('price', price);
-    data.append('place_type', place_type);
-    data.append('tour_image', image);
+    data.append("name", name);
+    data.append("description", description);
+    data.append("price", parseFloat(price));
+    data.append("place_type", place_type);
+    data.append("tour_image", image);
 
     try {
       const res = await api.post("/add_tour", data, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
-      setMessage(res.data.message || "✅ Tour added successfully.");
+      setMessage({
+        text: res.data.message || "✅ Tour added successfully.",
+        type: "success",
+      });
 
-      // OPTIONAL: Reset form only on success
+      // Reset form
       setFormData({
         name: '',
         description: '',
         price: '',
         place_type: 'culture',
-        image: ''
+        image: '',
       });
     } catch (error) {
       console.error(error);
-      setMessage("❌ Upload failed.");
+      setMessage({ text: "❌ Upload failed.", type: "error" });
     }
   };
 
   return (
-    <div style={{ maxWidth: 480, margin: "40px auto", padding: 20, fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif", background: "#fff", borderRadius: 8, boxShadow: "0 2px 8px rgba(0,0,0,0.1)" }}>
-      <h2 style={{ marginBottom: 16, fontSize: 28, fontWeight: "700", color: "#0b3d91", textAlign: "center" }}>Add New Tour</h2>
-      
-     {message && (
-        <div style={{
-          position: "fixed",
-          top: "20px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 1050,
-          maxWidth: "600px",
-          width: "calc(100% - 40px)"
-        }}>
-          <div className={`alert ${message.toLowerCase().includes('successfully') ? 'alert-success' : 'alert-danger'} d-flex align-items-center`} role="alert">
-            <svg className="bi flex-shrink-0 me-2" width="24" height="24" role="img" aria-label="icon">
-              <use xlinkHref={message.toLowerCase().includes('successfully') ? "#check-circle-fill" : "#exclamation-triangle-fill"} />
+    <div style={{
+      maxWidth: 480,
+      margin: "40px auto",
+      padding: 20,
+      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+      background: "#fff",
+      borderRadius: 8,
+      boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
+    }}>
+      <h2 style={{ marginBottom: 16, fontSize: 28, fontWeight: "700", color: "#0b3d91", textAlign: "center" }}>
+        Add New Tour
+      </h2>
+
+      {message.text && (
+        <div
+          style={{
+            position: "fixed",
+            top: "20px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 1050,
+            maxWidth: "600px",
+            width: "calc(100% - 40px)",
+          }}
+        >
+          <div
+            className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"}`}
+            role="alert"
+            style={{
+              borderRadius: "8px",
+              padding: "12px 16px",
+              fontSize: "16px",
+              fontWeight: "500",
+              display: "flex", // ⬅️ This aligns icon and text in a row
+              alignItems: "center",
+              gap: "12px",     // ⬅️ Space between icon and text
+              backgroundColor: message.type === "success" ? "#d1e7dd" : "#f8d7da",
+              color: message.type === "success" ? "#0f5132" : "#842029",
+              boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
+            }}
+          >
+            <svg
+              className="bi"
+              width="24"
+              height="24"
+              role="img"
+              aria-label="icon"
+              style={{ flexShrink: 0 }}
+            >
+              <use
+                xlinkHref={
+                  message.type === "success"
+                    ? "#check-circle-fill"
+                    : "#exclamation-triangle-fill"
+                }
+              />
             </svg>
-            <div>
-              {message.toLowerCase().includes('successfully')
-                ? "Tour added successfully."
-                : "Tour added unsuccessfully. Please recheck."}
-            </div>
+            <span>{message.text}</span>
           </div>
         </div>
       )}
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        
         <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Name:</label>
         <input
           id="name"
@@ -375,6 +412,7 @@ const AddTour = () => {
           type="number"
           name="price"
           min="0"
+          step="0.01"
           value={formData.price}
           onChange={handleChange}
           required
@@ -424,11 +462,11 @@ const AddTour = () => {
             padding: "8px",
             transition: "border-color 0.3s ease",
           }}
-            onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
-            onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
+          onFocus={(e) => (e.currentTarget.style.borderColor = "#0b3d91")}
+          onBlur={(e) => (e.currentTarget.style.borderColor = "#b9d4fc")}
         />
 
-        <button 
+        <button
           type="submit"
           style={{
             marginTop: 20,
@@ -443,17 +481,20 @@ const AddTour = () => {
             boxShadow: "0 6px 15px rgba(11, 61, 145, 0.3)",
             transition: "background-color 0.3s ease, box-shadow 0.3s ease",
           }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = "#08407e";
-              e.currentTarget.style.boxShadow = "0 8px 20px rgba(8, 64, 126, 0.5)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = "#0b3d91";
-              e.currentTarget.style.boxShadow = "0 6px 15px rgba(11, 61, 145, 0.3)";              }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.backgroundColor = "#08407e";
+            e.currentTarget.style.boxShadow = "0 8px 20px rgba(8, 64, 126, 0.5)";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.backgroundColor = "#0b3d91";
+            e.currentTarget.style.boxShadow = "0 6px 15px rgba(11, 61, 145, 0.3)";
+          }}
         >
           Upload Tour
         </button>
       </form>
+
+      {/* SVG icons for success/error alerts */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
@@ -461,7 +502,7 @@ const AddTour = () => {
             7.323a.75.75 0 0 0-1.06 
             1.06L6.97 11.03a.75.75 0 0 0 
             1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z"/>
+            0-.01-1.05z" />
         </symbol>
         <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
@@ -471,7 +512,7 @@ const AddTour = () => {
             1.566zM8 5c.535 0 .954.462.9.995l-.35 
             3.507a.552.552 0 0 1-1.1 
             0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
         </symbol>
       </svg>
     </div>

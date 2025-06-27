@@ -1,0 +1,47 @@
+<div class="container">
+  <h1>Select Country, State, and City</h1>
+  <div class="location-div">
+    <select class="country" aria-label="Select Country">
+      <option value="">Select Country</option>
+    </select>
+    <select class="state" aria-label="Select State">
+      <option value="" disabled selected>Select State</option>
+    </select>
+    <select class="city" aria-label="Select City">
+      <option value="" disabled selected>Select City</option>
+    </select>
+  </div> 
+</div>
+
+.container {
+  padding: 25px;
+  padding-top: 28px;
+  border-radius: 12px;
+  border: 3px solid #ddd; /* Changed from 'redirect' to a color */
+  background: #fff;
+  max-width: 600px; /* Added for better layout */
+  margin: 20px auto; /* Center the container */
+}
+
+.container .location-div {
+  display: flex;
+  gap: 15px; /* Space between dropdowns */
+  flex-wrap: wrap; /* Allow wrapping on small screens */
+}
+
+.container select {
+  padding: 10px 15px;
+  border: 2px solid #ccc;
+  border-radius: 6px;
+  background-color: #f8f8f8;
+  cursor: pointer;
+  font-size: 16px;
+  flex-grow: 1; /* Allow dropdowns to grow equally */
+  min-width: 150px; /* Minimum width for each dropdown */
+}
+
+.container select:focus {
+  outline: none;
+  border-color: #4a90e2; /* Blue focus color */
+  box-shadow: 0 0 0 2px rgba(74, 144, 226, 0.2);
+}

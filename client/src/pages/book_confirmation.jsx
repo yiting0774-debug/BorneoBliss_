@@ -160,21 +160,54 @@ const BookConfirmation = () => {
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
+
+      {/* SVG Icons for Alert */}
+      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
+        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+            0 0 0-1.08.022L7.477 9.417 5.384 
+            7.323a.75.75 0 0 0-1.06 
+            1.06L6.97 11.03a.75.75 0 0 0 
+            1.079-.02l3.992-4.99a.75.75 0 0 
+            0-.01-1.05z" />
+        </symbol>
+        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+            0L.165 13.233c-.457.778.091 
+            1.767.98 1.767h13.713c.889 0 
+            1.438-.99.98-1.767L8.982 
+            1.566zM8 5c.535 0 .954.462.9.995l-.35 
+            3.507a.552.552 0 0 1-1.1 
+            0L7.1 5.995A.905.905 0 0 1 8 
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+        </symbol>
+      </svg>
+
       {/* Floating Alert */}
       {message.text && (
         <div className="fixed top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md z-50">
           <div
-            className={`rounded-lg px-4 py-3 shadow-md ${
+            className={`flex items-center gap-3 rounded-lg px-4 py-3 shadow-md border ${
               message.type === 'success'
-                ? 'bg-green-100 text-green-800 border border-green-300'
-                : 'bg-red-100 text-red-800 border border-red-300'
+                ? 'bg-green-100 text-green-800 border-green-300'
+                : 'bg-red-100 text-red-800 border-red-300'
             }`}
           >
-            {message.text}
+            <svg className="bi" width="20" height="20" role="img" aria-label="icon">
+              <use
+                xlinkHref={
+                  message.type === 'success'
+                    ? '#check-circle-fill'
+                    : '#exclamation-triangle-fill'
+                }
+              />
+            </svg>
+            <span className="font-medium">{message.text}</span>
           </div>
         </div>
       )}
 
+      {/* Booking Card */}
       <div className="w-full max-w-md p-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">🎟️ Booking Confirmation</h2>
 

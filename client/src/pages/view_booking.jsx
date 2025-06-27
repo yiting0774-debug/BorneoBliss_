@@ -259,40 +259,42 @@ const ViewBookings = () => {
               <th style={thStyle}>Tour</th>
               <th style={thStyle}>Date</th>
               <th style={thStyle}>Status</th>
+              <th style={thStyle}>Managed By</th>
               <th style={thStyle}>Change Status</th>
             </tr>
           </thead>
           <tbody>
             {bookings.length > 0 ? (
               bookings.map((b) => (
-                <tr key={b.booking_id} style={{ backgroundColor: "#f4fbff" }}>
-                  <td style={tdStyle}>{b.booking_id}</td>
-                  <td style={tdStyle}>{b.user_name}</td>
-                  <td style={tdStyle}>{b.tour_name}</td>
-                  <td style={tdStyle}>{new Date(b.booking_date).toLocaleDateString()}</td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(b.status), fontWeight: "bold", borderRadius: "6px" }}>
-                    {b.status.charAt(0).toUpperCase() + b.status.slice(1)}
-                  </td>
-                  <td style={tdStyle}>
-                    <select
-                      value={b.status}
-                      onChange={(e) => handleStatusChange(b.booking_id, e.target.value)}
-                      style={{
-                        padding: "6px 10px",
-                        borderRadius: "6px",
-                        fontWeight: "500",
-                        border: "1px solid #ccc",
-                        backgroundColor: "#fff",
-                        cursor: "pointer",
-                      }}
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                  </td>
-                </tr>
+              <tr key={b.booking_id} style={{ backgroundColor: "#f4fbff" }}>
+                <td style={tdStyle}>{b.booking_id}</td>
+                <td style={tdStyle}>{b.user_name}</td>
+                <td style={tdStyle}>{b.tour_name}</td>
+                <td style={tdStyle}>{new Date(b.booking_date).toLocaleDateString()}</td>
+                <td style={{ ...tdStyle, ...getStatusStyle(b.status), fontWeight: "bold", borderRadius: "6px" }}>
+                  {b.status.charAt(0).toUpperCase() + b.status.slice(1)}
+                </td>
+                <td style={tdStyle}>{b.admin_name ? b.admin_name : '-'}</td> {/* ✅ NEW COLUMN */}
+                <td style={tdStyle}>
+                  <select
+                    value={b.status}
+                    onChange={(e) => handleStatusChange(b.booking_id, e.target.value)}
+                    style={{
+                      padding: "6px 10px",
+                      borderRadius: "6px",
+                      fontWeight: "500",
+                      border: "1px solid #ccc",
+                      backgroundColor: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="completed">Completed</option>
+                    <option value="cancelled">Cancelled</option>
+                  </select>
+                </td>
+              </tr>
               ))
             ) : (
               <tr>

@@ -27,8 +27,7 @@ app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
-app.use('/uploads/proof', express.static(path.join(__dirname, 'uploads/proof')));
-app.use(cookieParser()); // for accessing cookies
+app.use(cookieParser()); 
 
 // Connect to the database
 const db = mysql.createConnection({
@@ -59,7 +58,6 @@ const uploadDir = (dir) => {
   }
 };
 uploadDir(path.join(__dirname, '../client/src/assets/uploads'));
-uploadDir(path.join(__dirname, 'uploads/proof'));
 
 // Multer storage setup
 const storage = multer.diskStorage({
@@ -76,21 +74,8 @@ const tourStorage = multer.diskStorage({
     cb(null, Date.now() + '_' + file.originalname);
   }
 });
-const uploadTourImage = multer({ storage: tourStorage }).single('image');
-const uploadTourEdit = multer({ storage: tourStorage }).single('image');
-
-// Payment proof storage (backend folder)
-const paymentStorage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, path.join(__dirname, 'uploads/proof'));
-  },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + '_' + file.originalname);
-  }
-});
-const uploadPaymentProof = multer({ storage: paymentStorage }).fields([
-  { name: 'payment_proof', maxCount: 1 }
-]);
+const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
+const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
 
 
 //session for admin
@@ -163,7 +148,6 @@ app.get('/admin/dashboard', (req, res) => {
   });
 });
 
-
 // POST update admin name and email
 app.post('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;
@@ -194,9 +178,66 @@ app.get('/logout', (req, res) => {
   });
 });
 
-// GET users
+
+// Admin_management
+app.get('/admin/management', (req, res) => {
+  const query = `SELECT admin_id, name, phone, email, admin_id AS managed_by FROM admins`;
+  db.query(query, (err, results) => {
+    if (err) {
+      console.error('Error fetching admins:', err);
+      return res.status(500).json({ message: 'Error fetching admins' });
+    }
+    res.json(results);
+  });
+});
+
+// UPDATE admin
+app.post('/admin_management', (req, res) => {
+  const admin = req.session?.admin;
+
+  if (!admin) {
+    return res.status(401).json({ message: 'Unauthorized: Admin login required.' });
+  }
+
+  const { admin_id, name, phone, email } = req.body;
+
+  if (!admin_id || !name || !email) {
+    return res.status(400).json({ message: 'Required fields missing' });
+  }
+  const query = `UPDATE admins SET name = ?, phone = ?, email = ? WHERE admin_id = ?`;
+  db.query(query, [name, phone, email, admin_id], (err, result) => {
+    if (err) {
+      console.error('Error updating admin:', err);
+      return res.status(500).json({ message: 'Error updating admin' });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: 'Admin not found' });
+    }
+    res.json({ message: 'Admin updated successfully!', success: true });
+  });
+});
+
+// DELETE admin
+app.delete('/admin_management/:id', (req, res) => {
+  const adminId = req.params.id;
+  const query = `DELETE FROM admins WHERE admin_id = ?`;
+  db.query(query, [adminId], (err, result) => {
+    if (err) {
+      console.error("Error deleting admin:", err);
+      return res.status(500).json({ message: "Error deleting admin" });
+    }
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Admin not found" });
+    }
+    res.json({ message: "Admin deleted successfully", success: true });
+  });
+});
+
+
+// User_management
 app.get('/user_management', (req, res) => {
-  const query = `SELECT user_id, name, phone, email, country, admin_id FROM users WHERE account_type = '1'`;
+  const query = `
+    SELECT u.user_id, u.name, u.phone, u.email, u.country, u.admin_id,a.name AS admin_name FROM users u LEFT JOIN admins a ON u.admin_id = a.admin_id WHERE u.account_type = '1'`;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
@@ -205,6 +246,7 @@ app.get('/user_management', (req, res) => {
     res.json(results);
   });
 });
+
 app.post('/user_management', (req, res) => {
   const admin = req.session?.admin;
 
@@ -243,14 +285,21 @@ app.post('/user_management', (req, res) => {
 });
 
 
-// Business Management API
-// GET all business users
+// Business Management 
 app.get('/business/management', (req, res) => {
-  const query = `
-    SELECT user_id, company_name, business_reg_number, email, phone, account_manager 
-    FROM users 
-    WHERE account_type = '2'
-  `;
+const query = `
+  SELECT 
+    u.user_id, 
+    u.company_name, 
+    u.business_reg_number, 
+    u.email, 
+    u.phone, 
+    u.account_manager,
+    a.name AS admin_name
+  FROM users u
+  LEFT JOIN admins a ON u.admin_id = a.admin_id
+  WHERE u.account_type = '2'
+`;
   db.query(query, (err, results) => {
     if (err) {
       console.error('Error executing query:', err);
@@ -259,6 +308,7 @@ app.get('/business/management', (req, res) => {
     res.json(results);
   });
 });
+
 // POST update business user
 app.post('/business/management', (req, res) => {
   const { user_id, company_name, business_reg_number, email, phone, account_manager } = req.body;
@@ -326,9 +376,12 @@ app.post('/register', async (req,res) => {
     });
   });
 });
+
 app.post("/admin/registration", async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-
+    if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.status(400).json({ success: false, message: "All fields are required." });
+  }
   try {
     const hashedPassword = await bcrypt.hash(admin_password, 10);
 
@@ -711,9 +764,18 @@ app.post('/reset-password', async (req, res) => {
 
 //Mange tour
 app.get('/manage_tour', (req, res) => {
-  db.query('SELECT * FROM tours', (err, results) => {
+  const query = `
+    SELECT 
+      t.*, 
+      a.name AS admin_name
+    FROM tours t
+    LEFT JOIN admins a ON t.admin_id = a.admin_id
+    ORDER BY t.tour_id ASC
+  `;
+  db.query(query, (err, results) => {
     if (err) {
-      return res.json({ message: 'Error fetching tours' });
+      console.error('Error fetching tours:', err);
+      return res.status(500).json({ message: 'Error fetching tours' });
     }
     res.json(results);
   });
@@ -782,18 +844,17 @@ app.get('/edit_tour', (req, res) => {
       return res.status(404).json({ message: 'Tour not found' });
     }
 
+    console.log("Tour fetched from DB:", results[0]); // ✅ DEBUG HERE
     res.json(results[0]);
   });
 });
+
 
 app.post('/edit_tour', uploadTourEdit, async (req, res) => {
   try {
     const { tour_id, name, description, price, place_type } = req.body;
     const imageFile = req.file;
     const admin_id = req.session?.admin?.admin_id;
-
-    console.log("BODY:", req.body);
-    console.log("SESSION:", req.session);
 
     if (!admin_id) {
       return res.status(401).json({ success: false, message: 'Unauthorized: Admin not logged in.' });
@@ -1106,7 +1167,13 @@ app.post('/feedback_form', (req, res) => {
 
 //Feedback_Management
 app.get('/feedback_management', (req, res) => {
-  const sql = 'SELECT * FROM feedbacks ORDER BY feedback_id DESC';
+    const sql = `
+    SELECT f.*, a.name AS admin_name,u.name AS user_name
+    FROM feedbacks f
+    LEFT JOIN admins a ON f.admin_id = a.admin_id
+    LEFT JOIN users u ON f.user_id = u.user_id
+    ORDER BY f.feedback_id 
+  `;
   db.query(sql, (err, result) => {
     if (err) {
       console.error(err);
@@ -1336,7 +1403,8 @@ app.get("/verify_payment", (req, res) => {
   const query = `
     SELECT 
       p.payment_id, p.user_id, p.booking_id, p.amount, p.status, p.transaction_date, 
-      p.payment_date, u.name AS user_name, b.tour_id, t.name AS tour_name,
+      p.payment_date, p.admin_id, 
+      u.name AS user_name, b.tour_id, t.name AS tour_name,
       a.name AS admin_name
     FROM payments p
     JOIN users u ON p.user_id = u.user_id
@@ -1352,6 +1420,7 @@ app.get("/verify_payment", (req, res) => {
     res.json(results);
   });
 });
+
 
 // Update payment + assign admin
 app.post("/verify_payment", (req, res) => {
@@ -1384,26 +1453,31 @@ app.post("/verify_payment", (req, res) => {
   });
 });
 
-
-
-//View Bookings
+// View Bookings
 app.get('/view_booking', (req, res) => {
   const query = `
-    SELECT b.booking_id, b.status, b.booking_date, u.name AS user_name, t.name AS tour_name
+    SELECT 
+      b.booking_id, 
+      b.status, 
+      b.booking_date, 
+      u.name AS user_name, 
+      t.name AS tour_name,
+      a.name AS admin_name
     FROM bookings b
     JOIN users u ON b.user_id = u.user_id
     JOIN tours t ON b.tour_id = t.tour_id
+    LEFT JOIN admins a ON b.admin_id = a.admin_id
     ORDER BY b.booking_date DESC
   `;
-  
   db.query(query, (err, results) => {
     if (err) {
-      console.error("Error fetching bookings!", err);
-      return res.status(500).json({ message: "Failed to fetch bookings." });
+      console.error('Error executing query:', err);
+      return res.status(500).json({ message: 'Error fetching bookings' });
     }
     res.json(results);
   });
 });
+
 
 // Update Booking
 app.post("/api/bookings/update", (req, res) => {
@@ -1446,7 +1520,7 @@ app.get("/view_tours", (req, res) => {
 });
 
 // Tour details by ID
-app.get("/tour/:id", (req, res) => {
+app.get("/tours/:id", (req, res) => {
   const tourId = req.params.id;
 
   const query = "SELECT * FROM tours WHERE tour_id = ?";

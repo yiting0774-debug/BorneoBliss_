@@ -5,10 +5,10 @@ import Login from "./pages/login";
 import Register from "./pages/registration";
 import PageNotFound from "./pages/PageNotFound";
 import AboutBorneoPage from "./pages/aboutBorneo";
-import DealsPackagesPage from "./pages/DealsPackages";
-import ExperiencePage from "./pages/experience";
-import TravelIdeasPage from "./pages/ideas";
+import DealsPage from "./pages/deals";
+import PackagesPage from "./pages/packages";
 import TourDetailsPage from "./pages/TourDetails";
+import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
 import ManageUser from "./pages/user_management";
@@ -22,6 +22,7 @@ import ViewTour from "./pages/view_tours";
 /* -------------------------------------------------------------------- */
 {/* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
+import AdminManage from "./pages/Admin/management";
 import AdminRegister from "./pages/Admin/registration";
 
 /* -------------------------------------------------------------------- */
@@ -49,10 +50,10 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/borneo" element={<AboutBorneoPage />} />
-          <Route path="/deals-packages" element={<DealsPackagesPage />} />
-          <Route path="/experience" element={<ExperiencePage />} />
-          <Route path="/travel-ideas" element={<TravelIdeasPage />} />
-          <Route path="/tours" element={<TourDetailsPage />} />
+          <Route path="/deals" element={<DealsPage />} />
+          <Route path="/packages" element={<PackagesPage />} />
+          <Route path="/deals/:id" element={<TourDetailsPage />} />
+          <Route path="/pacakages/:id" element={<PackageDetailsPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
@@ -62,10 +63,12 @@ export default function App() {
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
           <Route path="/view_tours" element={<ViewTour />} />
+          <Route path="/order" element={<OrderSummaryPage />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
         <Route path="/admin/dashboard" element={<AdminDashboard />} />
+        <Route path="/admin/management" element={<AdminManage />} />
         <Route path="/admin/registration" element={<AdminRegister />} />
         <Route path="/verify/payment" element={<VerifyPayment />} />
 
@@ -79,9 +82,8 @@ export default function App() {
           {/* Booking & Payment */}
           <Route path="/book_confirmation" element={<BookConfirmation />} />
           <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
-          {/* <Route path="/feedback_form/:id" element={<FeedbackForm />} /> */}
           <Route path="/feedback_form" element={<FeedbackForm />} />
-          <Route path="/feedback/management" element={<ManageFeedback />} />
+          <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
 

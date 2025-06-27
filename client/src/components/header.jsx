@@ -27,9 +27,9 @@ const Header = ({ variant = 'default' }) => {
 
   const defaultLinks = [
     { text: t("about"), href: '/borneo' },
-    { text: t("exp"), href: '/experience' },
-    { text: t("ideas"), href: '/travel-ideas' },
-    { text: `${t("deals")} & ${t("packages")}`, href: '/tours' },
+    // { text: t("blog"), href: '/blog' },
+    { text: t("deals"), href: '/deals' },
+    { text: t("packages"), href: '/packages' },
     { text: t("events"), href: '/events' }
   ];
 
@@ -91,7 +91,7 @@ const Header = ({ variant = 'default' }) => {
   const currentLinks = variant === 'register' ? Links : defaultLinks;
 
   return (
-    <div className="flex justify-between items-center bg-[#4347AE] h-[100px] px-5">
+    <div className="flex justify-between items-center bg-[var(--color-royal)] h-[100px] px-5">
       {/* Logo */}
       <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
         <img src={Logo} alt="Logo" className="h-[60px]" />

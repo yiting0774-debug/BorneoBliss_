@@ -59,7 +59,7 @@ export default function PageNotFound() {
       </div>
 
       <p className="mt-6 text-[18px] md:text-[20px] text-[#856161]">
-        {t("error.not_found")}
+        {t("mssg.not_found")}
       </p>
 
       <button

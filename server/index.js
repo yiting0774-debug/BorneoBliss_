@@ -26,8 +26,7 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
-// app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
-app.use('/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
+app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
 app.use(cookieParser()); 
 
 // Connect to the database
@@ -1454,9 +1453,6 @@ app.post("/verify_payment", (req, res) => {
   });
 });
 
-
-
-//View Bookings
 // View Bookings
 app.get('/view_booking', (req, res) => {
   const query = `
@@ -1524,7 +1520,7 @@ app.get("/view_tours", (req, res) => {
 });
 
 // Tour details by ID
-app.get("/tour/:id", (req, res) => {
+app.get("/tours/:id", (req, res) => {
   const tourId = req.params.id;
 
   const query = "SELECT * FROM tours WHERE tour_id = ?";

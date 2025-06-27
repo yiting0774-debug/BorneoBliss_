@@ -6,9 +6,12 @@
     "home": "Home",
     "acc": "My Account",
     "about": "About Borneo",
+    "stepping": "Stepping into Borneo",
+    "touring": "Touring Borneo",
+    "guide": "Travel Guide",
+    "travel": "Travel",
     "more_about": "More About Borneo",
-    "exp": "Experience",
-    "ideas": "Travel Ideas",
+    "blog": "Blog",
     "deals": "Deals",
     "packages": "Packages",
     "new": "New",
@@ -45,6 +48,7 @@
     "personal_info": "Personal Information",
     "security_info": "Security Information",
     "search": "Search",
+    "clear": "Clear",
     "filter": "Filter",
     "total": "Total",
     "categories": "Categories",
@@ -84,7 +88,9 @@
         "profile": "Profile Picture",
         "question": "Security Question",
         "ans": "Security Answer",
-        "create": "Create Account"
+        "create": "Create Account",
+        "upgrade": "Upgrade to a Borneo Bliss Business Account",
+        "perks": "Exclusive Perks for Businesses & Travel Vendors!"
     },
     "admin": {
         "email": "Email",
@@ -99,10 +105,11 @@
         "state": "State",
         "duration": "Duration"
     },
-    "error": {
+    "mssg": {
         "server": "Server error: ",
         "try_again": "Please try again.",
         "not_found": "Whoops! It looks like you are lost!",
+        "no_deal": "No deals available at this time.",
         "location": "Geolocation failed.",
         "business_register": "Business registration failed.",
         "password_not_match": "Password do not match.",

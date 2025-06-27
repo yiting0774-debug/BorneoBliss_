@@ -804,44 +804,84 @@ app.get('/edit_tour', (req, res) => {
   });
 });
 
-
 app.post('/edit_tour', uploadTourEdit, async (req, res) => {
-  try {
-    const { tour_id, name, description, price, place_type } = req.body;
-    const imageFile = req.file;
-    const admin_id = req.session?.admin?.admin_id;
+  const { tour_id, name, description, price, place_type } = req.body;
+  const admin_id = req.session?.admin?.admin_id;
+  const imageFile = req.file;
 
-    if (!admin_id) {
-      return res.status(401).json({ success: false, message: 'Unauthorized: Admin not logged in.' });
-    }
+  console.log("Body:", req.body);
+  console.log("File:", req.file);
 
-    if (!tour_id || !name || !description || !price || !place_type) {
-      return res.status(400).json({ success: false, message: 'All fields are required.' });
-    }
+  if (!admin_id) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
 
-    let query, params;
+  let query, params;
 
-    if (imageFile) {
-      const imagePath = '/uploads/' + imageFile.filename;
-      query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ? WHERE tour_id = ?`;
-      params = [name, description, price, place_type, imagePath, admin_id, tour_id];
-    } else {
-      query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, admin_id = ? WHERE tour_id = ?`;
-      params = [name, description, price, place_type, admin_id, tour_id];
-    }
+  if (imageFile) {
+    const imagePath = imageFile.filename; // just store filename, not full path
+    query = `
+      UPDATE tours
+      SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ?
+      WHERE tour_id = ?
+    `;
+    params = [name, description, price, place_type, imagePath, admin_id, tour_id];
+  } else {
+    query = `
+      UPDATE tours
+      SET name = ?, description = ?, price = ?, place_type = ?, admin_id = ?
+      WHERE tour_id = ?
+    `;
+    params = [name, description, price, place_type, admin_id, tour_id];
+  }
 
-    const [result] = await db.promise().query(query, params);
+  const [result] = await db.promise().query(query, params);
 
-    if (result.affectedRows > 0) {
-      res.json({ success: true, message: 'Tour updated successfully!' });
-    } else {
-      res.status(404).json({ success: false, message: 'Tour not found.' });
-    }
-  } catch (err) {
-    console.error('Server error:', err);
-    res.status(500).json({ success: false, message: 'Server error occurred.' });
+  if (result.affectedRows > 0) {
+    res.json({ success: true, message: 'Tour updated successfully!' });
+  } else {
+    res.status(404).json({ success: false, message: 'Tour not found' });
   }
 });
+
+
+// app.post('/edit_tour', uploadTourEdit, async (req, res) => {
+//   try {
+//     const { tour_id, name, description, price, place_type } = req.body;
+//     const imageFile = req.file;
+//     const admin_id = req.session?.admin?.admin_id;
+
+//     if (!admin_id) {
+//       return res.status(401).json({ success: false, message: 'Unauthorized: Admin not logged in.' });
+//     }
+
+//     if (!tour_id || !name || !description || !price || !place_type) {
+//       return res.status(400).json({ success: false, message: 'All fields are required.' });
+//     }
+
+//     let query, params;
+
+//     if (imageFile) {
+//       const imagePath = '/uploads/' + imageFile.filename;
+//       query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ? WHERE tour_id = ?`;
+//       params = [name, description, price, place_type, imagePath, admin_id, tour_id];
+//     } else {
+//       query = `UPDATE tours SET name = ?, description = ?, price = ?, place_type = ?, admin_id = ? WHERE tour_id = ?`;
+//       params = [name, description, price, place_type, admin_id, tour_id];
+//     }
+
+//     const [result] = await db.promise().query(query, params);
+
+//     if (result.affectedRows > 0) {
+//       res.json({ success: true, message: 'Tour updated successfully!' });
+//     } else {
+//       res.status(404).json({ success: false, message: 'Tour not found.' });
+//     }
+//   } catch (err) {
+//     console.error('Server error:', err);
+//     res.status(500).json({ success: false, message: 'Server error occurred.' });
+//   }
+// });
 
 //Delete Tour
 app.get('/delete_tour', async (req, res) => {
@@ -1450,6 +1490,8 @@ app.get('/view_booking', (req, res) => {
       b.booking_id, 
       b.status, 
       b.booking_date, 
+      b.check_in_date, 
+      b.check_out_date,
       u.name AS user_name, 
       t.name AS tour_name,
       a.name AS admin_name
@@ -1467,6 +1509,7 @@ app.get('/view_booking', (req, res) => {
     res.json(results);
   });
 });
+
 
 // Update Booking
 app.post("/api/bookings/update", (req, res) => {

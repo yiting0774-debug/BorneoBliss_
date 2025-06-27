@@ -95,7 +95,7 @@ const ManageFeedback = () => {
 
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleString(); // or any other date formatting you prefer
+    return date.toLocaleDateString(); // Shows only the date
   };
 
   const thStyle = {
@@ -118,7 +118,6 @@ const ManageFeedback = () => {
       <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
         📝 Manage Feedback
       </h2>
-
       {message.text && (
         <div style={{
           position: 'fixed',
@@ -231,31 +230,64 @@ const ManageFeedback = () => {
           </thead>
           <tbody>
             {feedbacks.length > 0 ? (
-              feedbacks.map(feedback => (
-                <tr key={feedback.feedback_id} style={{ backgroundColor: '#f4fbff' }}>
-                  <td style={tdStyle}>{feedback.feedback_id}</td>
-                  <td style={tdStyle}>{feedback.user_name}</td>
-                  <td style={tdStyle}>{feedback.tour_name}</td>
-                  <td style={tdStyle}>{feedback.rating}</td>
-                  <td style={tdStyle}>{feedback.comment}</td>
-                  <td style={tdStyle}>{formatDate(feedback.rating_date)}</td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(feedback.status) }}>
-                    {feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1)}
+              feedbacks.map((fb) => (
+                <tr key={fb.feedback_id} style={{ backgroundColor: "#f4fbff" }}>
+                  <td style={tdStyle}>{fb.feedback_id}</td>
+                  <td style={tdStyle}>{fb.user_name}</td>
+                  <td style={tdStyle}>{fb.tour_name}</td>
+                  <td style={tdStyle}>{fb.rating}</td>
+                  <td style={tdStyle}>{fb.comment}</td>
+                  <td style={tdStyle}>{formatDate(fb.rating_date)}</td>
+                  <td style={{ ...tdStyle, ...getStatusStyle(fb.status) }}>
+                    {fb.status.charAt(0).toUpperCase() + fb.status.slice(1)}
                   </td>
+                  <td style={tdStyle}>{fb.admin_name || "-"}</td>
                   <td style={tdStyle}>
-                    {feedback.admin_name ? feedback.admin_name : '-'}
-                  </td>
-                  <td style={tdStyle}>
-                    <div className="feedback-actions">
-                      <select
-                        value={feedback.status}
-                        onChange={(e) => handleStatusUpdate(feedback.feedback_id, e.target.value)}
+                    <div style={{ display: "flex", flexDirection: "row", gap: "6px" }}>
+                      {fb.status === "pending" ? (
+                        <select
+                          onChange={(e) => handleStatusUpdate(fb.feedback_id, e.target.value)}
+                          style={{
+                            padding: "6px 10px",
+                            borderRadius: "6px",
+                            border: "1px solid #ccc",
+                            fontWeight: "500",
+                            backgroundColor: "#fff",
+                            cursor: "pointer",
+                          }}
+                        >
+                          <option value="" disabled>
+                            Pending
+                          </option>
+                          <option value="approved">Approve</option>
+                          <option value="rejected">Reject</option>
+                        </select>
+                      ) : (
+                        <span style={{ fontWeight: "bold", color: "#198754" }}>
+                          Successful
+                        </span>
+                      )}
+                      <button
+                        onClick={() => handleDelete(fb.feedback_id)}
+                        style={{
+                          padding: "6px 12px",
+                          backgroundColor: "#dc3545",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "6px",
+                          fontWeight: "500",
+                          cursor: "pointer",
+                          transition: "background-color 0.2s ease",
+                        }}
+                        onMouseOver={(e) =>
+                          (e.currentTarget.style.backgroundColor = "#bb2d3b")
+                        }
+                        onMouseOut={(e) =>
+                          (e.currentTarget.style.backgroundColor = "#dc3545")
+                        }
                       >
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
-                      </select>
-                      <button onClick={() => handleDelete(feedback.feedback_id)}>Delete</button>
+                        Delete
+                      </button>
                     </div>
                   </td>
                 </tr>

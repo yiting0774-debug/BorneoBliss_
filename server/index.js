@@ -36,7 +36,7 @@ const db = mysql.createConnection({
   user: process.env.DB_USER, 
   password: process.env.DB_PASS, 
   database: process.env.DB_NAME 
-});
+}).promise(); 
 
 //Database connection
 db.connect((err) => {
@@ -1272,6 +1272,140 @@ app.post('/feedback_manage', (req, res) => {
     return res.json({ success: false, message: 'Invalid request' });
   }
 });
+
+function generatePromoCode(length = 8) {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let code = '';
+  for (let i = 0; i < length; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+app.get('/packages', async (req, res) => {
+  try {
+    const [packages] = await db.query('SELECT id, name AS package_name FROM packages');
+    res.json({ success: true, packages });
+  } catch (error) {
+    console.error('Error fetching packages:', error);
+    res.status(500).json({ success: false, message: 'Error fetching packages' });
+  }
+});
+app.get('/discounts', async (req, res) => {
+  try {
+    const [discounts] = await db.query(`
+      SELECT 
+  pd.id,
+  pd.package_id,
+  pd.discount_type,
+  pd.discount_value,
+  pd.valid_to AS valid_until,
+  pd.code_required,
+  pd.promo_code,
+  p.name AS package_name
+FROM package_discounts pd
+JOIN packages p ON pd.package_id = p.id
+WHERE pd.is_active = 1
+    `);
+
+    res.json({ success: true, discounts });
+  } catch (error) {
+    console.error('Error fetching discounts:', error);
+    res.status(500).json({ success: false, message: 'Error fetching discounts' });
+  }
+});
+app.put('/discounts/:id', async (req, res) => {
+  const { id } = req.params;
+  const { discount_type, discount_value, valid_until } = req.body;
+
+  if (!discount_type || !discount_value || !valid_until) {
+    return res.status(400).json({ success: false, message: 'Missing fields' });
+  }
+
+  try {
+    const sql = `
+      UPDATE package_discounts
+      SET discount_type = ?, discount_value = ?, valid_to = ?
+      WHERE id = ? AND is_active = 1
+    `;
+    const [result] = await db.query(sql, [
+      discount_type,
+      discount_value,
+      valid_until,
+      id,
+    ]);
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ success: false, message: 'Discount not found or inactive' });
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Update discount error:', err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+// Delete discount (soft delete)
+app.delete('/admin/discounts/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const [result] = await db.query(
+      'UPDATE package_discounts SET is_active = 0 WHERE id = ?',
+      [id]
+    );
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ success: false, message: 'Discount not found' });
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    console.error('Delete discount error:', err);
+    res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+app.post('/discounts', async (req, res) => {
+  const { package_id, discount_type, discount_value, valid_until, code_required } = req.body;
+
+  if (!package_id || !discount_type || !discount_value || !valid_until) {
+    return res.status(400).json({ success: false, message: 'Missing fields' });
+  }
+
+  try {
+    const codeRequiredFlag = code_required === true || code_required === 'true' ? 1 : 0;
+const promo_code = codeRequiredFlag ? generatePromoCode() : null;
+
+const sql = `
+  INSERT INTO package_discounts 
+  (package_id, discount_type, discount_value, valid_to, code_required, promo_code, is_active)
+  VALUES (?, ?, ?, ?, ?, ?, 1)
+`;
+
+const [result] = await db.query(sql, [
+  package_id,
+  discount_type,
+  discount_value,
+  valid_until,
+  codeRequiredFlag,
+  promo_code
+]);
+
+
+    return res.json({ 
+      success: true, 
+      insertedId: result.insertId, 
+      promo_code: promo_code || null 
+    });
+  } catch (err) {
+    console.error('Insert discount error:', err);
+    return res.status(500).json({ success: false, message: 'Server error' });
+  }
+});
+
+
+
+
 // // Payment Confirmation
 // app.get('/payment_confirmation', (req, res) => {
 //   const { booking_id } = req.params;

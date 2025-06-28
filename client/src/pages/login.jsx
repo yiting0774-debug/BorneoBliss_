@@ -57,7 +57,7 @@ sessionStorage.setItem('user', JSON.stringify({ user, role }));
     sessionStorage.setItem('user_role', 'user');
     navigate('/');
    }
-  }, 3000); // 3 seconds
+  }, 100); // 3 seconds
 
   setLogin(true);
 

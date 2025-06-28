@@ -18,6 +18,8 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
+import AddDiscount from "./pages/AddDiscount";
+import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -98,6 +100,8 @@ export default function App() {
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/ManageDiscount" element={<ManageDiscount />} />
+          <Route path="/AddDiscount" element={<AddDiscount />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

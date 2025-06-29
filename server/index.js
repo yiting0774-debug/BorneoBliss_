@@ -382,7 +382,7 @@ app.delete('/business/management/:user_id', (req, res) => {
       return res.status(404).json({ message: 'User not found or already deleted.' });
     }
 
-    res.json({ message: 'User deleted successfully!' });
+    res.json({ message: 'Business account deleted successfully!' });
   });
 });
 

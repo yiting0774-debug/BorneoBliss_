@@ -656,71 +656,50 @@ const ManageFeedback = () => {
   };
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ fontSize: "24px", margin: 0, color: "#333" }}>
+      <div style={{ marginBottom: '20px' }}>
+        <h2 style={{ fontSize: "24px", margin: 0, marginBottom: '10px', color: "#333" }}>
           📝 Manage Feedback
         </h2>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button 
-            onClick={exportToExcel} 
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#2c3e50',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '14px',
-              transition: 'background-color 0.2s',
-              opacity: feedbacks.length === 0 || exportLoading.excel ? 0.7 : 1,
-              pointerEvents: feedbacks.length === 0 || exportLoading.excel ? 'none' : 'auto'
-            }}
-          >
-            {exportLoading.excel ? 'Exporting...' : 'Export to Excel'}
-          </button>
-          <button 
-            onClick={exportToPDF} 
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#2c3e50',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '14px',
-              transition: 'background-color 0.2s',
-              opacity: feedbacks.length === 0 || exportLoading.pdf ? 0.7 : 1,
-              pointerEvents: feedbacks.length === 0 || exportLoading.pdf ? 'none' : 'auto'
-            }}
-          >
-            {exportLoading.pdf ? 'Exporting...' : 'Export to PDF'}
-          </button>
-          <button 
-            onClick={printTable} 
-            style={{
-              padding: '8px 16px',
-              backgroundColor: '#2c3e50',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              fontSize: '14px',
-              transition: 'background-color 0.2s',
-              opacity: feedbacks.length === 0 || exportLoading.print ? 0.7 : 1,
-              pointerEvents: feedbacks.length === 0 || exportLoading.print ? 'none' : 'auto'
-            }}
-          >
-            {exportLoading.print ? 'Preparing...' : 'Print'}
-          </button>
+              <div style={{ display: 'flex', gap: '5px', marginBottom: '10px', marginTop: '20px' }}>
+          {[
+            {
+              label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
+              onClick: exportToExcel,
+              disabled: feedbacks.length === 0 || exportLoading.excel
+            },
+            {
+              label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
+              onClick: exportToPDF,
+              disabled: feedbacks.length === 0 || exportLoading.pdf
+            },
+            {
+              label: exportLoading.print ? 'Preparing...' : 'Print',
+              onClick: printTable,
+              disabled: feedbacks.length === 0 || exportLoading.print
+            }
+          ].map((btn, idx) => (
+            <button
+              key={idx}
+              onClick={btn.onClick}
+              style={{
+                padding: '8px 16px',
+                backgroundColor: '#2c3e50',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '5px',
+                cursor: btn.disabled ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '14px',
+                transition: 'background-color 0.2s',
+                opacity: btn.disabled ? 0.7 : 1,
+                pointerEvents: btn.disabled ? 'none' : 'auto'
+              }}
+            >
+              {btn.label}
+            </button>
+          ))}
         </div>
       </div>
        {message.text && (

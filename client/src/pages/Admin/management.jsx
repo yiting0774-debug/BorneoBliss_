@@ -319,15 +319,7 @@
 //         </h2>
 //         <button
 //           onClick={() => setShowPopup(true)}
-//           style={{
-//             padding: '8px 16px',
-//             backgroundColor: '#2565AE',
-//             color: 'white',
-//             border: 'none',
-//             borderRadius: 5,
-//             cursor: 'pointer'
-//           }}
-//         >
+//           className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition">
 //           ➕ Add new admin
 //         </button>
 //       </div>
@@ -357,42 +349,45 @@
 //         <span>{message.text}</span>
 //       </div>
 //     )}
-
-//       <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 20 }}>
-//         <thead>
-//           <tr style={{ backgroundColor: '#2565AE', color: '#fff' }}>
-//             <th style={thStyle}>ID</th>
-//             <th style={thStyle}>Name</th>
-//             <th style={thStyle}>Phone</th>
-//             <th style={thStyle}>Email</th>
-//             <th style={thStyle}>Action</th>
-//           </tr>
-//         </thead>
-//         <tbody>
-//           {admins.map(admin => (
-//             <tr key={admin.admin_id} style={{ backgroundColor: '#f4fbff' }}>
-//               <td style={tdStyle}>{admin.admin_id}</td>
-//               <td style={tdStyle}>{admin.name}</td>
-//               <td style={tdStyle}>{admin.phone}</td>
-//               <td style={tdStyle}>{admin.email}</td>
-//               <td style={tdStyle}>
-//                 <button 
-//                   onClick={() => handleEditClick(admin)} 
-//                   style={buttonStyle}
-//                 >
-//                   Edit
-//                 </button>
-//                 <button 
-//                   onClick={() => handleDeleteClick(admin.admin_id)} 
-//                   style={{ ...buttonStyle, backgroundColor: '#dc3545', marginLeft: 10 }}
-//                 >
-//                   Delete
-//                 </button>
-//               </td>
+//       <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-5">
+//         <table className="w-full text-sm text-left">
+//           <thead className="bg-blue-800 text-white">
+//             <tr>
+//               <th className="px-4 py-3 font-medium">#</th>
+//               <th className="px-4 py-3 font-medium">ID</th>
+//               <th className="px-4 py-3 font-medium">Name</th>
+//               <th className="px-4 py-3 font-medium">Phone</th>
+//               <th className="px-4 py-3 font-medium">Email</th>
+//               <th className="px-4 py-3 font-medium">Action</th>
 //             </tr>
-//           ))}
-//         </tbody>
-//       </table>
+//           </thead>
+//           <tbody>
+//             {admins.map((admin, index) => (
+//               <tr key={admin.admin_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+//                 <td className="px-4 py-3">{index + 1}</td>
+//                 <td className="px-4 py-3">{admin.admin_id}</td>
+//                 <td className="px-4 py-3">{admin.name}</td>
+//                 <td className="px-4 py-3">{admin.phone}</td>
+//                 <td className="px-4 py-3">{admin.email}</td>
+//                 <td className="px-4 py-3">
+//                   <button
+//                     onClick={() => handleEditClick(admin)}
+//                     className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2"
+//                   >
+//                     Edit
+//                   </button>
+//                   <button
+//                     onClick={() => handleDeleteClick(admin.admin_id)}
+//                     className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+//                   >
+//                     Delete
+//                   </button>
+//                 </td>
+//               </tr>
+//             ))}
+//           </tbody>
+//         </table>
+//       </div>
 
 //       {/* Edit Admin Modal */}
 //       {editAdmin && (
@@ -741,13 +736,12 @@
 
 // export default AdminManage;
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from "axios";
 import 'react-phone-number-input/style.css';
 import PhoneInput from 'react-phone-number-input';
-import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
+import { FaEye, FaEyeSlash, FaCheckCircle, FaExclamationTriangle } from "react-icons/fa";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -759,6 +753,7 @@ const AdminManage = () => {
   const [editAdmin, setEditAdmin] = useState(null);
   const [formData, setFormData] = useState({ admin_id: '', name: '', phone: '', email: '' });
   const [errors, setErrors] = useState({});
+  const navigate = useNavigate();
   const [message, setMessage] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -767,10 +762,250 @@ const AdminManage = () => {
   const [newAdminForm, setNewAdminForm] = useState({
     name: "", phone: "", email: "", password: "", confirmPassword: ""
   });
+  const [exportLoading, setExportLoading] = useState({
+    excel: false,
+    pdf: false,
+    print: false
+  });
+  const tableRef = useRef(null);
 
-  const navigate = useNavigate();
+  // Helper function to load scripts dynamically
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
 
-  useEffect(() => { fetchAdmins(); }, []);
+  // Format date helper function
+  const formatDate = (dateString) => {
+    if (!dateString) return '-';
+    const date = new Date(dateString);
+    return date.toLocaleDateString();
+  };
+
+  // Export to Excel function
+  const exportToExcel = async () => {
+    if (!admins.length) {
+      setMessage({ text: 'No data to export', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, excel: true }));
+
+    try {
+      // Load SheetJS from CDN
+      await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
+      
+      const worksheet = window.XLSX.utils.json_to_sheet(
+        admins.map((admin, index) => ({
+          '#': index + 1,
+          'ID': admin.admin_id,
+          'Name': admin.name,
+          'Phone': admin.phone,
+          'Email': admin.email,
+          'Created At': formatDate(admin.created_at)
+        }))
+      );
+      
+      const workbook = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Admins");
+      window.XLSX.writeFile(workbook, "Admin_Records.xlsx", { compression: true });
+    } catch (err) {
+      console.error("Excel export error:", err);
+      setMessage({ text: 'Failed to export to Excel', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, excel: false }));
+    }
+  };
+
+  // Export to PDF function
+  const exportToPDF = async () => {
+    if (!admins.length) {
+      setMessage({ text: 'No data to export', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, pdf: true }));
+
+    try {
+      // Load jsPDF and autotable from CDN
+      await Promise.all([
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      ]);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const title = "Admin Records";
+      const headers = [
+        '#',
+        'ID',
+        'Name',
+        'Phone',
+        'Email',
+        'Created At'
+      ];
+      
+      const data = admins.map((admin, index) => [
+        index + 1,
+        admin.admin_id,
+        admin.name,
+        admin.phone,
+        admin.email,
+        formatDate(admin.created_at)
+      ]);
+
+      doc.text(title, 14, 15);
+      doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [245, 245, 245]
+        },
+        margin: { top: 20 },
+        styles: {
+          fontSize: 8,
+          cellPadding: 2,
+          overflow: 'linebreak'
+        }
+      });
+
+      doc.save('Admin_Records.pdf');
+    } catch (err) {
+      console.error("PDF export error:", err);
+      setMessage({ text: 'Failed to export to PDF', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, pdf: false }));
+    }
+  };
+
+  // Print function
+  const printTable = () => {
+    if (!admins.length) {
+      setMessage({ text: 'No data to print', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, print: true }));
+
+    try {
+      const printWindow = window.open('', '_blank');
+      const title = "Admin Records";
+      
+      const htmlContent = `
+        <html>
+          <head>
+            <title>${title}</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              h1 { color: #333; text-align: center; margin-bottom: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              th { background-color: #2980b9; color: white; padding: 10px; text-align: left; }
+              td { padding: 8px 10px; border: 1px solid #ddd; }
+              tr:nth-child(even) { background-color: #f8f9fa; }
+              @media print {
+                @page { size: landscape; margin: 10mm; }
+                body { margin: 0; font-size: 12px; }
+                .no-print { display: none !important; }
+                table { width: 100% !important; }
+                th, td { padding: 6px 8px; }
+              }
+            </style>
+          </head>
+          <body>
+            <h1>${title}</h1>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Created At</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${admins.map((admin, index) => `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td>${admin.admin_id}</td>
+                    <td>${admin.name}</td>
+                    <td>${admin.phone}</td>
+                    <td>${admin.email}</td>
+                    <td>${formatDate(admin.created_at)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+              <button onclick="window.print()" style="
+                padding: 8px 20px;
+                background: #2980b9;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: background 0.2s;
+              ">
+                Print
+              </button>
+              <button onclick="window.close()" style="
+                padding: 8px 20px;
+                background: #dc3545;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                margin-left: 15px;
+                transition: background 0.2s;
+              ">
+                Close
+              </button>
+            </div>
+            <script>
+              // Auto-print when window loads
+              window.onload = function() {
+                setTimeout(() => {
+                  window.print();
+                }, 300);
+              };
+            </script>
+          </body>
+        </html>
+      `;
+
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    } catch (err) {
+      console.error("Print error:", err);
+      setMessage({ text: 'Failed to open print window', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, print: false }));
+    }
+  };
+
+  useEffect(() => { 
+    fetchAdmins(); 
+  }, []);
 
   const fetchAdmins = () => {
     api.get("/admin/management")
@@ -826,7 +1061,7 @@ const AdminManage = () => {
     }
   };
 
-const validateEmail = (email) => {
+  const validateEmail = (email) => {
     const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|net|org|my|co\.uk|edu|gov)$/i;
     const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
     const emailDomain = email.split('@')[1]?.toLowerCase();
@@ -835,7 +1070,7 @@ const validateEmail = (email) => {
     if (!emailRegex.test(email)) return 'Invalid email format.';
     if (!allowedDomains.includes(emailDomain)) return 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
     return '';
-};
+  };
 
   const validatePhone = (phone) => {
     const digits = phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
@@ -845,21 +1080,21 @@ const validateEmail = (email) => {
     return '';
   };
 
-const checkDuplicateEmail = (email, currentAdminId = null, admins) => {
+  const checkDuplicateEmail = (email, currentAdminId = null, admins) => {
     return admins.some(admin => 
-        admin.email.toLowerCase() === email.toLowerCase() && 
-        admin.admin_id !== currentAdminId
+      admin.email.toLowerCase() === email.toLowerCase() && 
+      admin.admin_id !== currentAdminId
     );
-};
+  };
 
-const checkDuplicateName = (name, currentAdminId = null, admins) => {
+  const checkDuplicateName = (name, currentAdminId = null, admins) => {
     return admins.some(admin => 
-        admin.name.toLowerCase() === name.toLowerCase() && 
-        admin.admin_id !== currentAdminId
+      admin.name.toLowerCase() === name.toLowerCase() && 
+      admin.admin_id !== currentAdminId
     );
-};
+  };
 
-const handleSubmit = (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = {};
     const trimmedEmail = formData.email.trim();
@@ -872,15 +1107,15 @@ const handleSubmit = (e) => {
 
     // Check for duplicates
     if (checkDuplicateName(trimmedName, formData.admin_id, admins)) {
-        newErrors.name = "Name already exists.";
+      newErrors.name = "Name already exists.";
     }
 
     if (checkDuplicateEmail(trimmedEmail, formData.admin_id, admins)) {
-        setMessage({ 
-            text: 'This email already exists. Please use a different one.', 
-            type: 'error' 
-        });
-        newErrors.email = "Email already exists.";
+      setMessage({ 
+        text: 'This email already exists. Please use a different one.', 
+        type: 'error' 
+      });
+      newErrors.email = "Email already exists.";
     }
 
     // Validate formats
@@ -891,30 +1126,30 @@ const handleSubmit = (e) => {
     if (phoneError && !newErrors.phone) newErrors.phone = phoneError;
 
     if (Object.keys(newErrors).length > 0) {
-        setErrors(newErrors);
-        return;
+      setErrors(newErrors);
+      return;
     }
 
     setLoading(true);
     api.post("/admin_management", formData)
-        .then(res => {
-            setMessage({ 
-                text: res.data.message, 
-                type: res.data.success ? "success" : "error" 
-            });
-            if (res.data.success) {
-                setAdmins(prev => prev.map(a => a.admin_id === formData.admin_id ? { ...a, ...formData } : a));
-                setEditAdmin(null);
-            }
-        })
-        .catch(() => setMessage({ 
-            text: "Failed to update admin.", 
-            type: "error" 
-        }))
-        .finally(() => setLoading(false));
-};
+      .then(res => {
+        setMessage({ 
+          text: res.data.message, 
+          type: res.data.success ? "success" : "error" 
+        });
+        if (res.data.success) {
+          setAdmins(prev => prev.map(a => a.admin_id === formData.admin_id ? { ...a, ...formData } : a));
+          setEditAdmin(null);
+        }
+      })
+      .catch(() => setMessage({ 
+        text: "Failed to update admin.", 
+        type: "error" 
+      }))
+      .finally(() => setLoading(false));
+  };
 
-const handleNewAdminSubmit = (e) => {
+  const handleNewAdminSubmit = (e) => {
     e.preventDefault();
     let newErrors = {};
     const trimmedEmail = newAdminForm.email.trim();
@@ -926,20 +1161,20 @@ const handleNewAdminSubmit = (e) => {
     if (!newAdminForm.phone) newErrors.phone = "Phone is required.";
     if (newAdminForm.password.length < 8) newErrors.password = "Password must be at least 8 characters.";
     if (newAdminForm.password !== newAdminForm.confirmPassword) {
-        newErrors.confirmPassword = "Passwords do not match.";
+      newErrors.confirmPassword = "Passwords do not match.";
     }
 
     // Check for duplicates
     if (checkDuplicateName(trimmedName, null, admins)) {
-        newErrors.name = "Name already exists.";
+      newErrors.name = "Name already exists.";
     }
 
     if (checkDuplicateEmail(trimmedEmail, null, admins)) {
-        setMessage({ 
-            text: 'This email already exists. Please use a different one.', 
-            type: 'error' 
-        });
-        newErrors.email = "Email already exists.";
+      setMessage({ 
+        text: 'This email already exists. Please use a different one.', 
+        type: 'error' 
+      });
+      newErrors.email = "Email already exists.";
     }
 
     // Validate formats
@@ -950,65 +1185,42 @@ const handleNewAdminSubmit = (e) => {
     if (phoneError && !newErrors.phone) newErrors.phone = phoneError;
 
     if (Object.keys(newErrors).length > 0) {
-        setErrors(newErrors);
-        return;
+      setErrors(newErrors);
+      return;
     }
 
     setLoading(true);
     api.post("/admin/registration", {
-        admin_name: newAdminForm.name,
-        admin_phone: newAdminForm.phone,
-        admin_email: newAdminForm.email,
-        admin_password: newAdminForm.password
+      admin_name: newAdminForm.name,
+      admin_phone: newAdminForm.phone,
+      admin_email: newAdminForm.email,
+      admin_password: newAdminForm.password
     })
     .then(res => {
-    if (res.data.success) {
-      fetchAdmins();
-      setShowPopup(false);
-      setNewAdminForm({ /* reset form */ });
-      setErrors({});
-      // SUCCESS - set type to "success"
+      if (res.data.success) {
+        fetchAdmins();
+        setShowPopup(false);
+        setNewAdminForm({ name: "", phone: "", email: "", password: "", confirmPassword: "" });
+        setErrors({});
+        setMessage({ 
+          text: "Admin created successfully!", 
+          type: "success"
+        });
+      } else {
+        setMessage({ 
+          text: res.data.message || "Failed to create admin", 
+          type: "error" 
+        });
+      }
+    })
+    .catch(() => {
       setMessage({ 
-        text: "Admin created successfully!", 
-        type: "success"  // This is crucial
-      });
-    } else {
-      // ERROR - set type to "error"
-      setMessage({ 
-        text: res.data.message || "Failed to create admin", 
+        text: "Failed to create admin", 
         type: "error" 
       });
-    }
-  })
-  .catch(() => {
-    // ERROR - set type to "error"
-    setMessage({ 
-      text: "Failed to create admin", 
-      type: "error" 
-    });
-  });
-};
-
-// In your message display component:
-{message.text && (
-  <div style={{
-    position: 'fixed',
-    top: '20px',
-    left: '50%',
-    transform: 'translateX(-50%)',
-    zIndex: 10000,
-    backgroundColor: message.type === "success" ? '#d1e7dd' : '#f8d7da',
-    color: message.type === "success" ? '#0f5132' : '#842029',
-    border: `1px solid ${message.type === "success" ? '#badbcc' : '#f5c2c7'}`
-  }}>
-    {message.type === "success" ? (
-      <FaCheckCircle style={{ color: '#0f5132' }} />
-    ) : (
-      <FaExclamationTriangle style={{ color: '#842029' }} />
-    )}
-    <span>{message.text}</span>
-  </div>
-)}
+    })
+    .finally(() => setLoading(false));
+  };
 
   // Styles
   const thStyle = { padding: 10, textAlign: 'left' };
@@ -1049,65 +1261,113 @@ const handleNewAdminSubmit = (e) => {
     marginTop: '-8px',
     marginBottom: '10px'
   };
-  return (
-    <div style={{ padding: 30 }}>
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center",
-        marginBottom: 20
-      }}>
-        <h2 style={{ fontSize: "24px", color: "#333", margin: 0 }}>
-          👥 Manage Admins
-        </h2>
-        {/* <button
-          onClick={() => setShowPopup(true)}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#2565AE',
-            color: 'white',
-            border: 'none',
-            borderRadius: 5,
-            cursor: 'pointer'
-          }}
-        >
-          ➕ Add new admin
-        </button> */}
+  
+return (
+  <div style={{ padding: '30px' }}>
+    <h2 style={{ fontSize: "24px", color: "#333", margin: 0, marginBottom: '20px' }}>
+      👥 Manage Admins
+    </h2>
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+      <div style={{ display: 'flex', gap: '5px' }}>
+        {[
+          {
+            label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
+            onClick: exportToExcel,
+            loading: exportLoading.excel,
+            disabled: admins.length === 0 || exportLoading.excel,
+            type: 'excel'
+          },
+          {
+            label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
+            onClick: exportToPDF,
+            loading: exportLoading.pdf,
+            disabled: admins.length === 0 || exportLoading.pdf,
+            type: 'pdf'
+          },
+          {
+            label: exportLoading.print ? 'Preparing...' : 'Print',
+            onClick: printTable,
+            loading: exportLoading.print,
+            disabled: admins.length === 0 || exportLoading.print,
+            type: 'print'
+          }
+        ].map((btn, idx) => (
+          <button
+            key={idx}
+            onClick={btn.onClick}
+            disabled={btn.disabled}
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#2c3e50', 
+              color: '#fff',           
+              border: 'none',
+              borderRadius: '5px',
+              cursor: btn.disabled ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: btn.disabled ? 0.7 : 1,
+              pointerEvents: btn.disabled ? 'none' : 'auto'
+            }}
+          >
+            {btn.label}
+          </button>
+        ))}
+      </div>
+      {/* RIGHT: Add new admin button */}
+      <button
+        onClick={() => setShowPopup(true)}
+        style={{
+          backgroundColor: '#2565AE',
+          color: '#fff',
+          padding: '8px 16px',
+          border: 'none',
+          borderRadius: '5px',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          fontSize: '14px',
+          height: 'fit-content',
+          whiteSpace: 'nowrap'
+        }}
+      >
+        ➕ Add new admin
+      </button>
+    </div>
 
-        <button
-          onClick={() => setShowPopup(true)}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition">
-          ➕ Add new admin
-        </button>
-      </div>
-    {/* Message Alert - Add this right here */}
-    {message.text && (
-      <div style={{
-        position: 'fixed',
-        top: '20px',
-        left: '50%',
-        transform: 'translateX(-50%)',
-        zIndex: 50,
-        maxWidth: '600px',
-        width: 'calc(100% - 40px)',
-        padding: '12px 16px',
-        borderRadius: '4px',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-        fontWeight: 500,
-        fontSize: '16px',
-        display: 'flex',
-        alignItems: 'center',
-        gap: '8px',
-        backgroundColor: message.type === "success" ? '#d1e7dd' : '#f8d7da',
-        color: message.type === "success" ? '#0f5132' : '#842029',
-        border: `1px solid ${message.type === "success" ? '#badbcc' : '#f5c2c7'}`
-      }}>
-        {message.type === "success" ? <FaCheckCircle /> : <FaExclamationTriangle />}
-        <span>{message.text}</span>
-      </div>
-    )}
-      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-5">
-        <table className="w-full text-sm text-left">
+      {/* Message Alert */}
+      {message.text && (
+        <div style={{
+          position: 'fixed',
+          top: '20px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          zIndex: 50,
+          maxWidth: '600px',
+          width: 'calc(100% - 40px)',
+          padding: '12px 16px',
+          borderRadius: '4px',
+          boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
+          fontWeight: 500,
+          fontSize: '16px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '8px',
+          backgroundColor: message.type === "success" ? '#d1e7dd' : '#f8d7da',
+          color: message.type === "success" ? '#0f5132' : '#842029',
+          border: `1px solid ${message.type === "success" ? '#badbcc' : '#f5c2c7'}`
+        }}>
+          {message.type === "success" ? <FaCheckCircle /> : <FaExclamationTriangle />}
+          <span>{message.text}</span>
+        </div>
+      )}
+
+      {/* Original Table Styling */}
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left table-auto">
           <thead className="bg-blue-800 text-white">
             <tr>
               <th className="px-4 py-3 font-medium">#</th>
@@ -1259,6 +1519,7 @@ const handleNewAdminSubmit = (e) => {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
+                  onBlur={handleBlur}
                   required
                   style={inputStyle}
                 />
@@ -1337,7 +1598,7 @@ const handleNewAdminSubmit = (e) => {
             </h3>
             
             <form onSubmit={handleNewAdminSubmit}>
-              <div style={{}}>
+              <div style={{ marginBottom: '12px' }}>
                 <label>Name:</label>
                 <input
                   type="text"
@@ -1353,7 +1614,7 @@ const handleNewAdminSubmit = (e) => {
                 {errors.name && <div style={errorStyle}>{errors.name}</div>}
               </div>
 
-              <div style={{}}>
+              <div style={{ marginBottom: '12px' }}>
                 <label>Phone:</label>
                 <PhoneInput
                   international
@@ -1384,9 +1645,10 @@ const handleNewAdminSubmit = (e) => {
                   required
                   style={{ ...inputStyle, padding: '8px' }}
                 />
+                {errors.phone && <div style={errorStyle}>{errors.phone}</div>}
               </div>
 
-              <div style={{}}>
+              <div style={{ marginBottom: '12px' }}>
                 <label>Email:</label>
                 <input
                   type="email"
@@ -1403,7 +1665,7 @@ const handleNewAdminSubmit = (e) => {
                 {errors.email && <div style={errorStyle}>{errors.email}</div>}
               </div>
 
-              <div style={{}}>
+              <div style={{ marginBottom: '12px' }}>
                 <label>Password:</label>
                 <div style={{ position: "relative" }}>
                   <input
@@ -1435,7 +1697,7 @@ const handleNewAdminSubmit = (e) => {
                 {errors.password && <div style={errorStyle}>{errors.password}</div>}
               </div>
 
-              <div style={{}}>
+              <div style={{ marginBottom: '12px' }}>
                 <label>Confirm Password:</label>
                 <div style={{ position: "relative" }}>
                   <input

@@ -98,8 +98,7 @@
 //           </div>
 //         </div>
 //       )}
-
-//  {/* Bookings Table */}
+// {/* Bookings Table */}
 // <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
 //   <table className="w-full text-sm text-left">
 //     <thead className="bg-blue-800 text-white">
@@ -151,14 +150,14 @@
 //                   <option value="cancelled">Cancelled</option>
 //                 </select>
 //               ) : (
-//                 <span
-//                   className={`font-bold ${
-//                     booking.status === "confirmed" ? "text-green-700" : "text-red-700"
-//                   }`}
-//                 >
-//                   {booking.status === "confirmed" ? "Confirmed" : "Cancelled"}
-//                 </span>
-//               )}
+//                   <span
+//                     className={`font-bold ${
+//                       booking.status === "confirmed" ? "text-green-700" : "text-green-700"
+//                     }`}
+//                   >
+//                     {booking.status === "confirmed" ? "Successful" : "Successful"}
+//                   </span>
+//                 )}
 //               <button
 //                 onClick={() => handleDelete(booking.booking_id)}
 //                 className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"
@@ -178,9 +177,8 @@
 
 // export default ViewBookings;
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
-import { FaFileExcel, FaFilePdf, FaPrint } from 'react-icons/fa';
 
 const api = axios.create({
   baseURL: 'http://localhost:5174',
@@ -197,6 +195,22 @@ const ViewBookings = () => {
     pdf: false,
     print: false
   });
+  const tableRef = useRef(null);
+
+  // Helper function to load scripts dynamically
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
 
   useEffect(() => {
     fetchBookings();
@@ -216,44 +230,30 @@ const ViewBookings = () => {
     }
   };
 
-  // Helper function to load scripts dynamically
-  const loadScript = (src) => {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
-        resolve();
-        return;
-      }
-      const script = document.createElement('script');
-      script.src = src;
-      script.onload = resolve;
-      script.onerror = reject;
-      document.head.appendChild(script);
-    });
-  };
-
   // Export to Excel function
   const exportToExcel = async () => {
     if (!bookings.length) {
-      showMessage('No bookings to export', 'error');
+      showMessage('No data to export', 'error');
       return;
     }
 
     setExportLoading(prev => ({ ...prev, excel: true }));
 
     try {
+      // Load SheetJS from CDN
       await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
       
       const worksheet = window.XLSX.utils.json_to_sheet(
         bookings.map((booking, index) => ({
           '#': index + 1,
           'Booking ID': booking.booking_id,
-          'User': booking.user_name,
-          'Bookable ID': booking.bookable_id,
-          'Bookable Type': booking.bookable_type,
-          'Check-In Date': booking.check_in_date ? new Date(booking.check_in_date).toLocaleDateString() : "-",
-          'Check-Out Date': booking.check_out_date ? new Date(booking.check_out_date).toLocaleDateString() : "-",
-          'Tickets': booking.ticket_count,
-          'Price (RM)': booking.price,
+          'User': booking.user_name || '-',
+          'Bookable ID': booking.bookable_id || '-',
+          'Type': booking.bookable_type === 'tour' ? 'Tour' : 'Package',
+          'Check-In Date': booking.check_in_date ? formatDate(booking.check_in_date) : '-',
+          'Check-Out Date': booking.check_out_date ? formatDate(booking.check_out_date) : '-',
+          'Tickets': booking.ticket_count || '0',
+          'Price': `RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}`,
           'Status': booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending",
           'Managed By': booking.admin_name || '-'
         }))
@@ -261,7 +261,7 @@ const ViewBookings = () => {
       
       const workbook = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
-      window.XLSX.writeFile(workbook, "Bookings_List.xlsx");
+      window.XLSX.writeFile(workbook, "Bookings.xlsx", { compression: true });
     } catch (err) {
       console.error("Excel export error:", err);
       showMessage('Failed to export to Excel', 'error');
@@ -273,29 +273,30 @@ const ViewBookings = () => {
   // Export to PDF function
   const exportToPDF = async () => {
     if (!bookings.length) {
-      showMessage('No bookings to export', 'error');
+      showMessage('No data to export', 'error');
       return;
     }
 
     setExportLoading(prev => ({ ...prev, pdf: true }));
 
     try {
+      // Load jsPDF and autotable from CDN
       await Promise.all([
         loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
         loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
       ]);
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF('landscape');
-      const title = "Bookings List";
+      const doc = new jsPDF();
+      const title = "Booking Records";
       const headers = [
         '#',
         'Booking ID',
         'User',
         'Bookable ID',
-        'Bookable Type',
-        'Check-In',
-        'Check-Out',
+        'Type',
+        'Check-In Date',
+        'Check-Out Date',
         'Tickets',
         'Price',
         'Status',
@@ -305,13 +306,13 @@ const ViewBookings = () => {
       const data = bookings.map((booking, index) => [
         index + 1,
         booking.booking_id,
-        booking.user_name,
-        booking.bookable_id,
-        booking.bookable_type,
-        booking.check_in_date ? new Date(booking.check_in_date).toLocaleDateString() : "-",
-        booking.check_out_date ? new Date(booking.check_out_date).toLocaleDateString() : "-",
-        booking.ticket_count,
-        `RM${booking.price}`,
+        booking.user_name || '-',
+        booking.bookable_id || '-',
+        booking.bookable_type === 'tour' ? 'Tour' : 'Package',
+        booking.check_in_date ? formatDate(booking.check_in_date) : '-',
+        booking.check_out_date ? formatDate(booking.check_out_date) : '-',
+        booking.ticket_count || '0',
+        `RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}`,
         booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending",
         booking.admin_name || '-'
       ]);
@@ -330,15 +331,10 @@ const ViewBookings = () => {
         alternateRowStyles: {
           fillColor: [245, 245, 245]
         },
-        margin: { top: 20 },
-        styles: {
-          fontSize: 8,
-          cellPadding: 2,
-          overflow: 'linebreak'
-        }
+        margin: { top: 20 }
       });
 
-      doc.save('Bookings_List.pdf');
+      doc.save('Bookings.pdf');
     } catch (err) {
       console.error("PDF export error:", err);
       showMessage('Failed to export to PDF', 'error');
@@ -350,7 +346,7 @@ const ViewBookings = () => {
   // Print function
   const printTable = () => {
     if (!bookings.length) {
-      showMessage('No bookings to print', 'error');
+      showMessage('No data to print', 'error');
       return;
     }
 
@@ -358,7 +354,7 @@ const ViewBookings = () => {
 
     try {
       const printWindow = window.open('', '_blank');
-      const title = "Bookings List";
+      const title = "Booking Records";
       
       const htmlContent = `
         <html>
@@ -367,17 +363,16 @@ const ViewBookings = () => {
             <style>
               body { font-family: Arial, sans-serif; margin: 20px; }
               h1 { color: #333; text-align: center; margin-bottom: 20px; }
-              table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
-              th { background-color: #2980b9; color: white; padding: 8px; text-align: left; }
-              td { padding: 6px 8px; border: 1px solid #ddd; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              th { background-color: #2980b9; color: white; padding: 10px; text-align: left; }
+              td { padding: 8px 10px; border: 1px solid #ddd; }
               tr:nth-child(even) { background-color: #f8f9fa; }
-              .confirmed { color: green; font-weight: bold; }
-              .cancelled { color: red; font-weight: bold; }
-              .pending { color: gray; font-weight: bold; }
               @media print {
                 @page { size: landscape; margin: 10mm; }
-                body { margin: 0; }
+                body { margin: 0; font-size: 12px; }
                 .no-print { display: none !important; }
+                table { width: 100% !important; }
+                th, td { padding: 6px 8px; }
               }
             </style>
           </head>
@@ -390,9 +385,9 @@ const ViewBookings = () => {
                   <th>Booking ID</th>
                   <th>User</th>
                   <th>Bookable ID</th>
-                  <th>Bookable Type</th>
-                  <th>Check-In</th>
-                  <th>Check-Out</th>
+                  <th>Type</th>
+                  <th>Check-In Date</th>
+                  <th>Check-Out Date</th>
                   <th>Tickets</th>
                   <th>Price</th>
                   <th>Status</th>
@@ -404,16 +399,14 @@ const ViewBookings = () => {
                   <tr>
                     <td>${index + 1}</td>
                     <td>${booking.booking_id}</td>
-                    <td>${booking.user_name}</td>
-                    <td>${booking.bookable_id}</td>
-                    <td>${booking.bookable_type}</td>
-                    <td>${booking.check_in_date ? new Date(booking.check_in_date).toLocaleDateString() : "-"}</td>
-                    <td>${booking.check_out_date ? new Date(booking.check_out_date).toLocaleDateString() : "-"}</td>
-                    <td>${booking.ticket_count}</td>
-                    <td>RM${booking.price}</td>
-                    <td class="${booking.status}">
-                      ${booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending"}
-                    </td>
+                    <td>${booking.user_name || '-'}</td>
+                    <td>${booking.bookable_id || '-'}</td>
+                    <td>${booking.bookable_type === 'tour' ? 'Tour' : 'Package'}</td>
+                    <td>${booking.check_in_date ? formatDate(booking.check_in_date) : '-'}</td>
+                    <td>${booking.check_out_date ? formatDate(booking.check_out_date) : '-'}</td>
+                    <td>${booking.ticket_count || '0'}</td>
+                    <td>RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}</td>
+                    <td>${booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending"}</td>
                     <td>${booking.admin_name || '-'}</td>
                   </tr>
                 `).join('')}
@@ -428,6 +421,7 @@ const ViewBookings = () => {
                 border-radius: 4px;
                 cursor: pointer;
                 font-size: 14px;
+                transition: background 0.2s;
               ">
                 Print
               </button>
@@ -440,11 +434,13 @@ const ViewBookings = () => {
                 cursor: pointer;
                 font-size: 14px;
                 margin-left: 15px;
+                transition: background 0.2s;
               ">
                 Close
               </button>
             </div>
             <script>
+              // Auto-print when window loads
               window.onload = function() {
                 setTimeout(() => {
                   window.print();
@@ -490,6 +486,16 @@ const ViewBookings = () => {
     }
   };
 
+  const formatDate = (dateString) => {
+    if (!dateString) return "-";
+    try {
+      const date = new Date(dateString);
+      return isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+    } catch (err) {
+      return "-";
+    }
+  };
+
   const showMessage = (text, type) => {
     setMessage({ text, type });
     setTimeout(() => {
@@ -502,73 +508,52 @@ const ViewBookings = () => {
 
   return (
     <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-        <h2 style={{ fontSize: "24px", color: "#333" }}>
-          🗓️ Bookings Management
-        </h2>
-        <div style={{ display: 'flex', gap: '10px' }}>
-          <button 
-            onClick={exportToExcel}
-            disabled={bookings.length === 0 || exportLoading.excel}
+    <div style={{ marginBottom: '20px' }}>
+      <h2 style={{ fontSize: "24px", margin: 0, color: "#333", marginBottom: '10px' }}>
+        🗓️ Bookings Management
+      </h2>
+      <div style={{ display: 'flex', gap: '5px', marginBottom: '10px', marginTop: '20px' }}>
+        {[
+          {
+            label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
+            onClick: exportToExcel,
+            disabled: loading || bookings.length === 0 || exportLoading.excel
+          },
+          {
+            label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
+            onClick: exportToPDF,
+            disabled: loading || bookings.length === 0 || exportLoading.pdf
+          },
+          {
+            label: exportLoading.print ? 'Preparing...' : 'Print',
+            onClick: printTable,
+            disabled: loading || bookings.length === 0 || exportLoading.print
+          }
+        ].map((btn, idx) => (
+          <button
+            key={idx}
+            onClick={btn.onClick}
             style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
               padding: '8px 16px',
               backgroundColor: '#2c3e50',
               color: '#fff',
               border: 'none',
               borderRadius: '5px',
-              cursor: 'pointer',
-              opacity: bookings.length === 0 || exportLoading.excel ? 0.7 : 1,
-              pointerEvents: bookings.length === 0 || exportLoading.excel ? 'none' : 'auto'
-            }}
-          >
-            <FaFileExcel />
-            {exportLoading.excel ? 'Exporting...' : 'Excel'}
-          </button>
-          <button 
-            onClick={exportToPDF}
-            disabled={bookings.length === 0 || exportLoading.pdf}
-            style={{
+              cursor: btn.disabled ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              padding: '8px 16px',
-              backgroundColor: '#2c3e50',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              opacity: bookings.length === 0 || exportLoading.pdf ? 0.7 : 1,
-              pointerEvents: bookings.length === 0 || exportLoading.pdf ? 'none' : 'auto'
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: btn.disabled ? 0.7 : 1,
+              pointerEvents: btn.disabled ? 'none' : 'auto'
             }}
           >
-            <FaFilePdf />
-            {exportLoading.pdf ? 'Exporting...' : 'PDF'}
+            {btn.label}
           </button>
-          <button 
-            onClick={printTable}
-            disabled={bookings.length === 0 || exportLoading.print}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '8px 16px',
-              backgroundColor: '#2c3e50',
-              color: '#fff',
-              border: 'none',
-              borderRadius: '5px',
-              cursor: 'pointer',
-              opacity: bookings.length === 0 || exportLoading.print ? 0.7 : 1,
-              pointerEvents: bookings.length === 0 || exportLoading.print ? 'none' : 'auto'
-            }}
-          >
-            <FaPrint />
-            {exportLoading.print ? 'Preparing...' : 'Print'}
-          </button>
-        </div>
+        ))}
       </div>
+    </div>
 
       {/* Toast Message */}
       {message.text && (
@@ -592,12 +577,12 @@ const ViewBookings = () => {
 
       {/* Bookings Table */}
       <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
-        <table className="w-full text-sm text-left">
+        <table className="w-full text-sm text-left" ref={tableRef}>
           <thead className="bg-blue-800 text-white">
             <tr>
               {[
                 '#','Booking ID', 'User', 'Bookable ID', 'Bookable Type', 
-                'Check-In-Date', 'Check-Out-Date', 'Tickets', 'Price', 'Status', 'Managed By','Action'
+                'Check-In Date', 'Check-Out Date', 'Tickets', 'Price', 'Status', 'Managed By','Action'
               ].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">{col}</th>
               ))}
@@ -611,8 +596,8 @@ const ViewBookings = () => {
                 <td className="px-4 py-3">{booking.user_name}</td>
                 <td className="px-4 py-3">{booking.bookable_id}</td>
                 <td className="px-4 py-3">{booking.bookable_type}</td>
-                <td className="px-4 py-3">{booking.check_in_date ? new Date(booking.check_in_date).toLocaleDateString() : "-"}</td>
-                <td className="px-4 py-3">{booking.check_out_date ? new Date(booking.check_out_date).toLocaleDateString() : "-"}</td>
+                <td className="px-4 py-3">{booking.check_in_date ? formatDate(booking.check_in_date) : "-"}</td>
+                <td className="px-4 py-3">{booking.check_out_date ? formatDate(booking.check_out_date) : "-"}</td>
                 <td className="px-4 py-3">{booking.ticket_count}</td>
                 <td className="px-4 py-3">RM{booking.price}</td>
                 <td className={`px-4 py-3 font-bold rounded-md ${
@@ -642,14 +627,14 @@ const ViewBookings = () => {
                         <option value="cancelled">Cancelled</option>
                       </select>
                     ) : (
-                      <span
-                        className={`font-bold ${
-                          booking.status === "confirmed" ? "text-green-700" : "text-red-700"
-                        }`}
-                      >
-                        {booking.status === "confirmed" ? "Confirmed" : "Cancelled"}
-                      </span>
-                    )}
+                        <span
+                          className={`font-bold ${
+                            booking.status === "confirmed" ? "text-green-700" : "text-green-700"
+                          }`}
+                        >
+                          {booking.status === "confirmed" ? "Successful" : "Successful"}
+                        </span>
+                      )}
                     <button
                       onClick={() => handleDelete(booking.booking_id)}
                       className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"

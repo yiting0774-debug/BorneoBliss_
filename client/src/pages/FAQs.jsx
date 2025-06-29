@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
+import Header from "../components/header";
+import Footer from "../components/footer";
 
 const faqs = [
   {
@@ -33,6 +35,8 @@ export default function FAQs() {
   };
 
   return (
+            <div>
+            <Header />
     <div className="min-h-screen bg-gradient-to-b from-white to-blue-50 px-6 py-12 md:px-24 text-gray-800">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -84,6 +88,8 @@ export default function FAQs() {
           Still have questions? <span className="text-blue-700 font-semibold">Contact our team</span> — we're happy to help!
         </div>
       </motion.div>
+      </div>
+    <Footer />
     </div>
   );
 }

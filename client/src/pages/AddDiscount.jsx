@@ -32,13 +32,14 @@ export default function AddDiscount() {
     }
   };
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+const handleChange = (e) => {
+  const { name, value } = e.target;
+
+  setFormData((prev) => ({
+    ...prev,
+    [name]: name === 'package_id' ? Number(value) : value,
+  }));
+};
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -118,10 +119,10 @@ export default function AddDiscount() {
           >
             <option value="">-- Choose a Package --</option>
             {packages.map((pkg) => (
-              <option key={pkg.id} value={pkg.id}>
-                {pkg.package_name}
-              </option>
-            ))}
+  <option key={pkg.package_id} value={pkg.package_id}>
+    {pkg.package_name}
+  </option>
+))}
           </select>
         </div>
 

@@ -27,9 +27,9 @@ const Header = ({ variant = 'default' }) => {
 
   const defaultLinks = [
     { text: t("about"), href: '/borneo' },
-    // { text: t("blog"), href: '/blog' },
     { text: t("deals"), href: '/deals' },
     { text: t("packages"), href: '/packages' },
+    { text: t("Blogs"), href: '/Blogs' },
     { text: t("events"), href: '/events' }
   ];
 

@@ -1,8 +1,12 @@
+import Header from "../components/header";
+import Footer from "../components/footer";
 import { motion } from "framer-motion";
 import { MountainSnow, Globe2, Leaf, Users } from "lucide-react";
 
 export default function AboutUs() {
   return (
+    <div>
+    <Header />
     <div className="min-h-screen bg-gradient-to-b from-white to-lime-50 px-6 py-12 md:px-24 text-gray-800">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -63,6 +67,8 @@ export default function AboutUs() {
           Travel deeper. Discover Borneo as few ever do.
         </div>
       </motion.div>
+    </div>
+    <Footer />
     </div>
   );
 }

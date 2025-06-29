@@ -11,6 +11,8 @@ import TourDetailsPage from "./pages/TourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
 import FAQs from "./pages/FAQs";
+import Blogs from "./pages/Blogs";
+import BlogDetail from "./pages/BlogDetail";
 import Account_management from "./pages/account_management";
 import LogoutPage from "./pages/logout";
 import CancellationPolicy from "./pages/CancellationPolicy";
@@ -65,6 +67,8 @@ export default function App() {
           <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
           <Route path="/AboutUs" element={<AboutUs />} />
           <Route path="/FAQs" element={<FAQs />} />
+          <Route path="/Blogs" element={<Blogs />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
           <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
           <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
           {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}

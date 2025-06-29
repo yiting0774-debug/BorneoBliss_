@@ -5,7 +5,7 @@ import Bg from '../assets/loginBackground.jpg';
 import Loading from '../components/loading';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+// import { motion } from 'framer-motion';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -57,7 +57,7 @@ sessionStorage.setItem('user', JSON.stringify({ user, role }));
     sessionStorage.setItem('user_role', 'user');
     navigate('/');
    }
-  }, 100); // 3 seconds
+  }, 1000); // 3 seconds
 
   setLogin(true);
 

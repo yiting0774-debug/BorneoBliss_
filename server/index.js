@@ -23,12 +23,22 @@ const corsOptions = {
 };
 
 app.use(cors({ origin:'http://localhost:5173', credentials: true }));
-app.use(cors(corsOptions));
+// app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
 app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
 app.use(cookieParser()); 
+app.use(session({
+  secret: 'borneo-bliss-da-goat',
+  resave: false,
+  saveUninitialized: false,
+  cookie: { 
+    secure: false, 
+    httpOnly: true,
+    sameSite: 'lax'
+  }
+}));
 
 const db = mysql.createConnection({
   host: process.env.DB_HOST, 
@@ -78,20 +88,6 @@ const tourStorage = multer.diskStorage({
 const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
 const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
 const upload = multer({ dest: 'uploads/' });
-
-app.use(session({
-  secret: 'borneo-bliss-da-goat',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { 
-    secure: false, 
-    httpOnly: true,
-    sameSite: 'lax'
-  }
-}));
-
-
-{/*Admin*/}
 
 /********** admin/dashboard *********/
 app.get('/admin/dashboard', (req, res) => {
@@ -170,7 +166,6 @@ app.get('/admin/dashboard', (req, res) => {
   });
 });
 
-
 app.post('/admin/dashboard', (req, res) => {
   const adminId = req.session.admin?.admin_id;
   const { name, email } = req.body;
@@ -247,9 +242,6 @@ app.delete('/admin_management/:id', (req, res) => {
     res.json({ message: "Admin deleted successfully", success: true });
   });
 });
-
-
-{/* User */}
 
 /********** user_management *********/
 app.get('/user_management', (req, res) => {
@@ -329,9 +321,6 @@ app.delete('/user_management/:user_id', (req, res) => {
   });
 });
 
-
-{/* Business */}
-
 /******** Business Management ********/ 
 app.get('/business/management', (req, res) => {
 const query = `
@@ -367,6 +356,7 @@ app.post('/business/management', (req, res) => {
     res.json({ message: 'Business user updated successfully!', success: true });
   });
 });
+
 app.delete('/business/management/:user_id', (req, res) => {
   const admin = req.session?.admin;
   if (!admin) {
@@ -392,10 +382,6 @@ app.delete('/business/management/:user_id', (req, res) => {
     res.json({ message: 'User deleted successfully!' });
   });
 });
-
-
-
-{/* Register*/}
 
 /******** Registration********/ 
 app.get('/register', (req, res) => {
@@ -629,6 +615,16 @@ app.post('/login', async (req, res) => {
   } catch (error) {
     console.error('Unexpected error:', error);
     return res.json({ success: false, message: 'Unexpected server error' });
+  }
+});
+
+app.get('/admin/profile', (req, res) => {
+  console.log('🛡️ Checking admin session:', req.session.admin);
+
+  if (req.session && req.session.admin) {
+    return res.json({ loggedIn: true, admin: req.session.admin });
+  } else {
+    return res.json({ loggedIn: false });
   }
 });
 
@@ -1283,7 +1279,7 @@ function generatePromoCode(length = 8) {
 }
 app.get('/packages', async (req, res) => {
   try {
-    const [packages] = await db.query('SELECT id, name AS package_name FROM packages');
+    const [packages] = await db.query('SELECT package_id, name AS package_name FROM packages');
     res.json({ success: true, packages });
   } catch (error) {
     console.error('Error fetching packages:', error);
@@ -1303,7 +1299,7 @@ app.get('/discounts', async (req, res) => {
   pd.promo_code,
   p.name AS package_name
 FROM package_discounts pd
-JOIN packages p ON pd.package_id = p.id
+JOIN packages p ON pd.package_id = p.package_id
 WHERE pd.is_active = 1
     `);
 

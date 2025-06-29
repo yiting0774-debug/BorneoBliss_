@@ -1,3 +1,5 @@
+import Header from "../components/header";
+import Footer from "../components/footer";
 import { motion } from "framer-motion";
 import { FaCalendarTimes, FaRegSmileBeam, FaPlaneSlash, FaExclamationTriangle } from "react-icons/fa";
 
@@ -28,6 +30,8 @@ const policies = [
 
 export default function CancellationPolicy() {
   return (
+        <div>
+        <Header />
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white px-6 py-20 md:px-16 text-gray-800 font-sans">
       {/* Hero Section */}
       <motion.div
@@ -65,6 +69,8 @@ export default function CancellationPolicy() {
       <div className="text-center text-sm text-gray-500 mt-16 border-t pt-6">
         Still have questions? <span className="text-blue-700 font-medium">Reach out to our support team</span>.
       </div>
+    </div>
+    <Footer />
     </div>
   );
 }

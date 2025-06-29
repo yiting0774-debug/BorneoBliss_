@@ -1,3 +1,5 @@
+import Header from "../components/header";
+import Footer from "../components/footer";
 import { motion } from "framer-motion";
 import { FaRegFileAlt, FaMoneyCheckAlt, FaGlobeAsia, FaUserShield, FaPassport, FaUmbrellaBeach } from "react-icons/fa";
 
@@ -36,6 +38,8 @@ const terms = [
 
 export default function TermsAndConditions() {
   return (
+            <div>
+        <Header />
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white px-6 py-20 md:px-16 text-gray-800 font-sans">
       {/* Hero Section */}
       <motion.div
@@ -73,6 +77,8 @@ export default function TermsAndConditions() {
       <div className="text-center text-sm text-gray-500 mt-16 border-t pt-6">
         Questions? <span className="text-blue-700 font-medium">Contact our support team</span> — we're here to help.
       </div>
+    </div>
+    <Footer />
     </div>
   );
 }

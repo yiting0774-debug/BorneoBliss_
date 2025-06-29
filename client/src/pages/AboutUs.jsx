@@ -1,18 +1,12 @@
-<<<<<<< Updated upstream
 import Header from "../components/header";
 import Footer from "../components/footer";
-=======
->>>>>>> Stashed changes
 import { motion } from "framer-motion";
 import { MountainSnow, Globe2, Leaf, Users } from "lucide-react";
 
 export default function AboutUs() {
   return (
-<<<<<<< Updated upstream
     <div>
     <Header />
-=======
->>>>>>> Stashed changes
     <div className="min-h-screen bg-gradient-to-b from-white to-lime-50 px-6 py-12 md:px-24 text-gray-800">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -74,10 +68,7 @@ export default function AboutUs() {
         </div>
       </motion.div>
     </div>
-<<<<<<< Updated upstream
     <Footer />
     </div>
-=======
->>>>>>> Stashed changes
   );
 }

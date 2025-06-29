@@ -1,17 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import {
-<<<<<<< Updated upstream
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend,
 } from 'recharts';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
-=======
-  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar
-} from 'recharts';
->>>>>>> Stashed changes
 
 export default function AdminDashboard() {
   const [adminData, setAdminData] = useState(null);
@@ -22,7 +16,6 @@ export default function AdminDashboard() {
     feedbackCount: 0,
     userCount: 0,
     businessCount: 0,
-<<<<<<< Updated upstream
     packageCount: 0,
     discountCount: 0,
   });
@@ -30,11 +23,8 @@ export default function AdminDashboard() {
     paid: 0,
     pending: 0,
     failed: 0,
-=======
->>>>>>> Stashed changes
   });
   const [error, setError] = useState('');
-  const [chartData, setChartData] = useState([]);
 
   useEffect(() => {
     async function fetchData() {
@@ -52,13 +42,9 @@ export default function AdminDashboard() {
             feedbackCount,
             userCount,
             businessCount,
-<<<<<<< Updated upstream
             packageCount,
             discountCount,
             paymentTotals,
-=======
-            trends, // Optional if your backend sends trends
->>>>>>> Stashed changes
           } = response.data;
 
           setAdminData(admin);
@@ -69,25 +55,10 @@ export default function AdminDashboard() {
             feedbackCount,
             userCount,
             businessCount,
-<<<<<<< Updated upstream
             packageCount,
             discountCount,
           });
           setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
-=======
-          });
-
-          // Example trend data fallback
-          setChartData(trends || [
-            { month: 'Jan', bookings: 10, users: 20 },
-            { month: 'Feb', bookings: 14, users: 25 },
-            { month: 'Mar', bookings: 18, users: 32 },
-            { month: 'Apr', bookings: 20, users: 45 },
-            { month: 'May', bookings: 16, users: 40 },
-            { month: 'Jun', bookings: 22, users: 55 },
-          ]);
-
->>>>>>> Stashed changes
           setError('');
         } else {
           setError('Invalid admin data received.');
@@ -102,7 +73,6 @@ export default function AdminDashboard() {
 
   if (error) return <p className="text-red-600 p-6 text-sm">{error}</p>;
   if (!adminData) return <div className="p-6 text-sm text-gray-500">Loading...</div>;
-<<<<<<< Updated upstream
 
   const formatRM = (value) =>
     new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(value);
@@ -178,22 +148,10 @@ const generateReport = () => {
           href="/logout"
           className="mt-4 md:mt-0 inline-block text-sm text-white bg-red-500 px-4 py-2 rounded-md shadow hover:bg-red-600 transition"
         >
-=======
-
-  return (
-    <div className="min-h-screen bg-white text-gray-900 font-sans p-8">
-      <header className="flex items-center justify-between mb-10">
-        <div>
-          <h1 className="text-2xl font-semibold">Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">Welcome back, {adminData.name}</p>
-        </div>
-        <a href="/logout" className="text-sm text-blue-600 hover:underline">
->>>>>>> Stashed changes
           Logout
         </a>
       </header>
 
-<<<<<<< Updated upstream
       {/* Charts */}
       <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
       {/* Payments Overview */}
@@ -284,40 +242,10 @@ const generateReport = () => {
               <Tooltip />
               <Legend verticalAlign="bottom" height={36} />
             </PieChart>
-=======
-      {/* Performance Charts Section */}
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-        {/* Booking Trends */}
-        <div className="border rounded-lg p-5 shadow-sm">
-          <h2 className="text-lg font-semibold mb-3">Booking Trends</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Line type="monotone" dataKey="bookings" stroke="#3b82f6" strokeWidth={2} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* User Growth */}
-        <div className="border rounded-lg p-5 shadow-sm">
-          <h2 className="text-lg font-semibold mb-3">User Growth</h2>
-          <ResponsiveContainer width="100%" height={250}>
-            <BarChart data={chartData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="users" fill="#10b981" />
-            </BarChart>
->>>>>>> Stashed changes
           </ResponsiveContainer>
         </div>
       </section>
 
-<<<<<<< Updated upstream
       {/* Stat Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <StatCard label="Admins" value={1} link="/admin/management" icon="🛡️" />
@@ -329,23 +257,11 @@ const generateReport = () => {
         <StatCard label="Business Accounts" value={stats.businessCount} link="/business/management" icon="🏢" />
         <StatCard label="Packages" value={stats.packageCount} link="/manage_package" icon="🎁" />
         <StatCard label="Discount" value={stats.discountCount} link="/ManageDiscount" icon="🪙" />
-=======
-      {/* Stat Cards Section */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <StatCard label="Admins" value={1} link="/admin/management" />
-        <StatCard label="Tours" value={stats.tourCount} link="/manage_tour" />
-        <StatCard label="Bookings" value={stats.bookingCount} link="/view_booking" />
-        <StatCard label="Payments" value={stats.paymentCount} link="/verify_payment" />
-        <StatCard label="Feedback" value={stats.feedbackCount} link="/feedback_management" />
-        <StatCard label="Users" value={stats.userCount} link="/user_management" />
-        <StatCard label="Business Accounts" value={stats.businessCount} link="/business/management" />
->>>>>>> Stashed changes
       </section>
     </div>
   );
 }
 
-<<<<<<< Updated upstream
 function StatCard({ label, value, link, icon }) {
   return (
     <a
@@ -358,17 +274,6 @@ function StatCard({ label, value, link, icon }) {
       </div>
       <div className="text-3xl font-semibold text-gray-800">{value}</div>
       <div className="text-sm text-blue-600 mt-2 hover:underline">Manage {label}</div>
-=======
-function StatCard({ label, value, link }) {
-  return (
-    <a
-      href={link}
-      className="border border-gray-200 rounded-lg p-5 hover:shadow-sm transition-shadow"
-    >
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="text-2xl font-medium mt-1 mb-2">{value}</div>
-      <div className="text-xs text-blue-600 hover:underline">Manage {label}</div>
->>>>>>> Stashed changes
     </a>
   );
 }

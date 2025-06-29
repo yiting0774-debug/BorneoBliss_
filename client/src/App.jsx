@@ -10,14 +10,15 @@ import PackagesPage from "./pages/packages";
 import TourDetailsPage from "./pages/TourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
-import FAQs from "./pages/FAQs";
-<<<<<<< Updated upstream
 import Blogs from "./pages/Blogs";
 import BlogDetail from "./pages/BlogDetail";
 import Account_management from "./pages/account_management";
 import LogoutPage from "./pages/logout";
-=======
->>>>>>> Stashed changes
+import CancellationPolicy from "./pages/CancellationPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import PrivacyPolicy from "./pages/privacyPolicy";
+import AboutUs from "./pages/AboutUs";
+import FAQs from "./pages/FAQs";
 import CancellationPolicy from "./pages/CancellationPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
@@ -70,11 +71,8 @@ export default function App() {
           <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
           <Route path="/AboutUs" element={<AboutUs />} />
           <Route path="/FAQs" element={<FAQs />} />
-<<<<<<< Updated upstream
           <Route path="/Blogs" element={<Blogs />} />
           <Route path="/blog/:id" element={<BlogDetail />} />
-=======
->>>>>>> Stashed changes
           <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
           <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
           {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}

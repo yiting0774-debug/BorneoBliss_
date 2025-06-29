@@ -23,11 +23,8 @@
     "framer-motion": "^12.19.2",
     "gsap": "^3.13.0",
     "i18next": "^25.0.2",
-<<<<<<< Updated upstream
-    "jspdf-autotable": "^5.0.2",
-=======
->>>>>>> Stashed changes
     "lucide-react": "^0.523.0",
+    "jspdf-autotable": "^5.0.2",
     "react": "^19.1.0",
     "react-country-state-city": "^1.1.12",
     "react-dom": "^19.0.0",

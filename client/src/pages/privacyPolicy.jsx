@@ -1,18 +1,12 @@
-<<<<<<< Updated upstream
 import Header from "../components/header";
 import Footer from "../components/footer";
-=======
->>>>>>> Stashed changes
 import { motion } from "framer-motion";
 import { ShieldCheck, MailOpen, LockKeyhole } from "lucide-react";
 
 export default function privacyPolicy() {
   return (
-<<<<<<< Updated upstream
             <div>
         <Header />
-=======
->>>>>>> Stashed changes
     <div className="min-h-screen bg-gradient-to-b from-white to-blue-50 px-6 py-12 md:px-24 text-gray-800">
       <motion.div
         initial={{ opacity: 0, y: 15 }}
@@ -64,10 +58,7 @@ export default function privacyPolicy() {
         </div>
       </motion.div>
     </div>
-<<<<<<< Updated upstream
     <Footer />
     </div>
-=======
->>>>>>> Stashed changes
   );
 }

@@ -314,6 +314,7 @@ const Notification = ({ message }) => (
 
 function InputField({ id, label, type = 'text', value, onChange, required = false, error, onBlur }) {
   return (
+    
     <div>
       <label htmlFor={id} className="block text-sm mb-1">
         {label}
@@ -398,6 +399,7 @@ export default function BusinessRegister() {
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showCreatePassword, setShowCreatePassword] = useState(false);
 
   const requiredFieldsByStep = {
     1: ['company_name', 'business_reg_number', 'phone', 'email', 'description', 'business_type'],
@@ -616,6 +618,17 @@ useEffect(() => {
       <SvgIcons />
       <Notification message={message} />
       
+      <div className="sticky top-0 z-10 bg-blue-200 text-white flex items-center justify-center py-6 px-6">
+         <div className="flex items-center gap-6 max-w-5xl w-full">
+           <div className="w-24 h-24 rounded-full bg-gray-400 shrink-0" />
+           <div>
+             <h1 className="text-2xl font-bold">Welcome to Borneo Bliss</h1>
+             <p className="mt-2 text-sm">Personalized Travel Experience</p>
+             <p className="text-sm">Create your account to enhance your journey</p>
+           </div>
+         </div>
+       </div>
+
       <form onSubmit={handleSubmit}>
         {step === 1 && (
           <Section step={1} title="Company Information" subtitle="Provide details about your company">
@@ -759,7 +772,6 @@ useEffect(() => {
                 onChange={async (e) => {
                   await handleCitySelect(e.name);
                   handleBlur('city');
-                  setErrors(prev => ({ ...prev, city: '' }));
                 }}
                 placeHolder="Select City"
                 disabled={!stateid}
@@ -863,22 +875,33 @@ useEffect(() => {
           </Section>
         )}
 
-{step === 4 && (
-  <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
+      {step === 4 && (
+        <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
 
-    {/* Create Password */}
-    <div className="mb-6">
-      <InputField
-        id="password"
-        type="password"
-        label="Create Password"
-        value={formData.password}
-        onChange={updateField('password')}
-        onBlur={() => handleBlur('password')}
-        error={touched.password && errors.password}
-        required
-      />
-    </div>
+      {/* Create Password */}
+      <div className="mb-6 relative">
+        <InputField
+          id="password"
+          type={showCreatePassword ? "text" : "password"}
+          label="Create Password"
+          value={formData.password}
+          onChange={updateField('password')}
+          onBlur={() => handleBlur('password')}
+          error={touched.password && errors.password}
+          required
+          className="pr-12"
+        />
+        
+        {/* Toggle Button - moved inside InputField if possible, otherwise positioned absolutely */}
+        <button
+          type="button"
+              className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
+          onClick={() => setShowCreatePassword(!showCreatePassword)}
+          aria-label={showCreatePassword ? "Hide password" : "Show password"}
+        >
+        {showCreatePassword ? <FaEyeSlash /> : <FaEye />}
+        </button>
+      </div>
 
     {/* Confirm Password with Toggle Icon */}
     <div className="mb-6 relative">
@@ -891,7 +914,7 @@ useEffect(() => {
         onBlur={() => handleBlur('confirm_password')}
         error={touched.confirm_password && errors.confirm_password}
         required
-        className="pr-12" // enough padding for the icon
+        className="pr-12" 
       />
 
       {/* Toggle Button */}

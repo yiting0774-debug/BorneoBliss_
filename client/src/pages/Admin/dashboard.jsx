@@ -4,7 +4,9 @@ import Loading from '../../components/loading';
 
 export default function AdminDashboard() {
   const [adminData, setAdminData] = useState(null);
+  const [adminCount, setAdminCount] = useState(0);
   const [tourCount, setTourCount] = useState(0);
+  const [packageCount, setPackageCount] = useState(0);
   const [bookingCount, setBookingCount] = useState(0);
   const [paymentCount, setPaymentCount] = useState(0);
   const [feedbackCount, setFeedbackCount] = useState(0);
@@ -22,7 +24,9 @@ export default function AdminDashboard() {
         if (response.data && response.data.success && response.data.admin) {
           const data = response.data;
           setAdminData(data.admin);
+          setAdminCount(data.adminCount);
           setTourCount(data.tourCount);
+          setPackageCount(data.packageCount);
           setBookingCount(data.bookingCount);
           setPaymentCount(data.paymentCount);
           setFeedbackCount(data.feedbackCount);
@@ -59,8 +63,9 @@ export default function AdminDashboard() {
         <a href="/logout" className="text-blue-600 font-semibold hover:underline">Logout</a>
       </div>
       <div className="flex flex-wrap gap-5">
-         <Card title="Admins" count={tourCount} link="/admin/management" />
+         <Card title="Admins" count={adminCount} link="/admin/management" />
          <Card title="Tours" count={tourCount} link="/manage_tour" />
+         <Card title="Packages" count={packageCount} link="/manage_packages" />
          <Card title="Bookings" count={bookingCount} link="/view_booking" />
          <Card title="Payments" count={paymentCount} link="/verify_payment" />
          <Card title="Feedbacks" count={feedbackCount} link="/feedback_management" />

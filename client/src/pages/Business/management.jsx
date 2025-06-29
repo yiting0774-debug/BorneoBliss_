@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import PhoneInput from 'react-phone-number-input';
 import 'react-phone-number-input/style.css';
@@ -23,6 +23,12 @@ const BusinessManagement = () => {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
   const [deleteLoadingId, setDeleteLoadingId] = useState(null);
+  const [exportLoading, setExportLoading] = useState({
+    excel: false,
+    pdf: false,
+    print: false
+  });
+  const tableRef = useRef(null);
 
   const fetchBusiness = async () => {
     try {
@@ -38,6 +44,233 @@ const BusinessManagement = () => {
   useEffect(() => {
     fetchBusiness();
   }, []);
+
+  // Helper function to load scripts dynamically
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
+
+  // Export to Excel function
+  const exportToExcel = async () => {
+    if (!accounts.length) {
+      setMessage({ text: 'No data to export', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, excel: true }));
+
+    try {
+      // Load SheetJS from CDN
+      await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
+      
+      const worksheet = window.XLSX.utils.json_to_sheet(
+        accounts.map((account, index) => ({
+          '#': index + 1,
+          'Company Name': account.company_name,
+          'Business Reg. No.': account.business_reg_number,
+          'Phone': account.phone,
+          'Email': account.email,
+          'Account Manager': account.account_manager || '-',
+          'Edited by': account.admin_name || '-'
+        }))
+      );
+      
+      const workbook = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Business Accounts");
+      window.XLSX.writeFile(workbook, "Business_Accounts.xlsx", { compression: true });
+    } catch (err) {
+      console.error("Excel export error:", err);
+      setMessage({ text: 'Failed to export to Excel', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, excel: false }));
+    }
+  };
+
+  // Export to PDF function
+  const exportToPDF = async () => {
+    if (!accounts.length) {
+      setMessage({ text: 'No data to export', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, pdf: true }));
+
+    try {
+      // Load jsPDF and autotable from CDN
+      await Promise.all([
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      ]);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const title = "Business Accounts";
+      const headers = [
+        '#',
+        'Company Name',
+        'Business Reg. No.',
+        'Phone',
+        'Email',
+        'Account Manager',
+        'Edited by'
+      ];
+      
+      const data = accounts.map((account, index) => [
+        index + 1,
+        account.company_name,
+        account.business_reg_number,
+        account.phone,
+        account.email,
+        account.account_manager || '-',
+        account.admin_name || '-'
+      ]);
+
+      doc.text(title, 14, 15);
+      doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [245, 245, 245]
+        },
+        margin: { top: 20 }
+      });
+
+      doc.save('Business_Accounts.pdf');
+    } catch (err) {
+      console.error("PDF export error:", err);
+      setMessage({ text: 'Failed to export to PDF', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, pdf: false }));
+    }
+  };
+
+  // Print function
+  const printTable = () => {
+    if (!accounts.length) {
+      setMessage({ text: 'No data to print', type: 'error' });
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, print: true }));
+
+    try {
+      const printWindow = window.open('', '_blank');
+      const title = "Business Accounts";
+      
+      const htmlContent = `
+        <html>
+          <head>
+            <title>${title}</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              h1 { color: #333; text-align: center; margin-bottom: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              th { background-color: #2980b9; color: white; padding: 10px; text-align: left; }
+              td { padding: 8px 10px; border: 1px solid #ddd; }
+              tr:nth-child(even) { background-color: #f8f9fa; }
+              @media print {
+                @page { size: landscape; margin: 10mm; }
+                body { margin: 0; font-size: 12px; }
+                .no-print { display: none !important; }
+                table { width: 100% !important; }
+                th, td { padding: 6px 8px; }
+              }
+            </style>
+          </head>
+          <body>
+            <h1>${title}</h1>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Company Name</th>
+                  <th>Business Reg. No.</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Account Manager</th>
+                  <th>Edited by</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${accounts.map((account, index) => `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td>${account.company_name}</td>
+                    <td>${account.business_reg_number}</td>
+                    <td>${account.phone}</td>
+                    <td>${account.email}</td>
+                    <td>${account.account_manager || '-'}</td>
+                    <td>${account.admin_name || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+              <button onclick="window.print()" style="
+                padding: 8px 20px;
+                background: #2980b9;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: background 0.2s;
+              ">
+                Print
+              </button>
+              <button onclick="window.close()" style="
+                padding: 8px 20px;
+                background: #dc3545;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                margin-left: 15px;
+                transition: background 0.2s;
+              ">
+                Close
+              </button>
+            </div>
+            <script>
+              // Auto-print when window loads
+              window.onload = function() {
+                setTimeout(() => {
+                  window.print();
+                }, 300);
+              };
+            </script>
+          </body>
+        </html>
+      `;
+
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    } catch (err) {
+      console.error("Print error:", err);
+      setMessage({ text: 'Failed to open print window', type: 'error' });
+    } finally {
+      setExportLoading(prev => ({ ...prev, print: false }));
+    }
+  };
 
   const handleEditClick = (acc) => {
     setEditAccount(acc);
@@ -62,13 +295,13 @@ const BusinessManagement = () => {
   };
 
   const handleDelete = (userId) => {
-    if (window.confirm("Are you sure you want to delete this user?")) {
+    if (window.confirm("Are you sure you want to delete this business account?")) {
       setDeleteLoadingId(userId);
 
       api.delete(`/business/management/${userId}`)
         .then(response => {
           setMessage({
-            text: response.data.message || "User deleted successfully",
+            text: response.data.message || "Business account was deleted successfully",
             type: "success"
           });
           setAccounts(prevAccounts => prevAccounts.filter(user => user.user_id !== userId));
@@ -76,7 +309,7 @@ const BusinessManagement = () => {
         .catch(error => {
           console.error("Delete error:", error);
           setMessage({
-            text: error.response?.data?.message || "Failed to delete user",
+            text: error.response?.data?.message || "Failed to delete business account",
             type: "error"
           });
         })
@@ -107,7 +340,7 @@ const BusinessManagement = () => {
 
     if (!phone) {
       newErrors.phone = 'Phone number is required.';
-    } else if (digits.length < 10 || digits.length > 11) {
+    } else if (digits.length < 9 || digits.length > 10) {
       newErrors.phone = 'Phone number must be between 10 and 11 digits.';
     }
 
@@ -165,9 +398,74 @@ const BusinessManagement = () => {
   
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
-      <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
-        🏢 Business Account Management
-      </h2>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+        <h2 style={{ fontSize: "24px", margin: 0, color: "#333" }}>
+          🏢 Business Account Management
+        </h2>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button 
+            onClick={exportToExcel} 
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#2c3e50',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: (loading || accounts.length === 0 || exportLoading.excel) ? 0.7 : 1,
+              pointerEvents: (loading || accounts.length === 0 || exportLoading.excel) ? 'none' : 'auto'
+            }}
+          >
+            {exportLoading.excel ? 'Exporting...' : 'Export to Excel'}
+          </button>
+          <button 
+            onClick={exportToPDF} 
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#2c3e50',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: (loading || accounts.length === 0 || exportLoading.pdf) ? 0.7 : 1,
+              pointerEvents: (loading || accounts.length === 0 || exportLoading.pdf) ? 'none' : 'auto'
+            }}
+          >
+            {exportLoading.pdf ? 'Exporting...' : 'Export to PDF'}
+          </button>
+          <button 
+            onClick={printTable} 
+            style={{
+              padding: '8px 16px',
+              backgroundColor: '#2c3e50',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: (loading || accounts.length === 0 || exportLoading.print) ? 0.7 : 1,
+              pointerEvents: (loading || accounts.length === 0 || exportLoading.print) ? 'none' : 'auto'
+            }}
+          >
+            {exportLoading.print ? 'Preparing...' : 'Print'}
+          </button>
+        </div>
+      </div>
+      
       {message.text && (
         <div
           style={{
@@ -225,11 +523,11 @@ const BusinessManagement = () => {
         </symbol>
       </svg>
 
-      <div className="overflow-x-auto shadow-md rounded-lg bg-white">
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white" ref={tableRef}>
         <table className="w-full text-sm text-left">
           <thead className="bg-blue-800 text-white">
             <tr>
-              {['#', 'Company Name', 'Business Reg. No.', 'Email', 'Phone', 'Account Manager', 'Edited by', 'Action'].map((col) => (
+              {['#', 'Company Name', 'Business Reg. No.', 'Phone', 'Email', 'Account Manager', 'Edited by', 'Action'].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">{col}</th>
               ))}
             </tr>
@@ -249,8 +547,8 @@ const BusinessManagement = () => {
                   <td className="px-4 py-3">{index + 1}</td>
                   <td className="px-4 py-3">{acc.company_name}</td>
                   <td className="px-4 py-3">{acc.business_reg_number}</td>
-                  <td className="px-4 py-3">{acc.email}</td>
                   <td className="px-4 py-3">{acc.phone}</td>
+                  <td className="px-4 py-3">{acc.email}</td>
                   <td className="px-4 py-3">{acc.account_manager || '-'}</td>
                   <td className="px-4 py-3">{acc.admin_name || '-'}</td>
                   <td className="px-4 py-3">
@@ -326,17 +624,28 @@ const BusinessManagement = () => {
             <form onSubmit={handleSubmit}>
               <input type="hidden" name="user_id" value={formData.user_id} />
 
-              <label>Company Name:</label>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500' }}>Company Name:</label>
               <input
                 type="text"
                 name="company_name"
                 value={formData.company_name}
                 onChange={handleChange}
                 required
-                style={inputStyle}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  margin: '0 0 16px 0',
+                  borderRadius: '5px',
+                  border: errors.company_name ? '1px solid red' : '1px solid #ccc'
+                }}
               />
+              {errors.company_name && (
+                <div style={{ color: 'red', fontSize: '13px', marginTop: '-14px', marginBottom: '12px' }}>
+                  {errors.company_name}
+                </div>
+              )}
 
-              <label>Business Reg. No.:</label>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500' }}>Business Reg. No.:</label>
               <input
                 type="text"
                 name="business_reg_number"
@@ -346,10 +655,75 @@ const BusinessManagement = () => {
                   setFormData((prev) => ({ ...prev, business_reg_number: onlyDigits }));
                 }}
                 required
-                style={inputStyle}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  margin: '0 0 16px 0',
+                  borderRadius: '5px',
+                  border: errors.business_reg_number ? '1px solid red' : '1px solid #ccc'
+                }}
               />
+              {errors.business_reg_number && (
+                <div style={{ color: 'red', fontSize: '13px', marginTop: '-14px', marginBottom: '12px' }}>
+                  {errors.business_reg_number}
+                </div>
+              )}
+
+              {/* Phone Field */}
+              <div style={{ marginBottom: '16px' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500' }}>Phone:</label>
+                <PhoneInput
+                  id="phone"
+                  name="phone"
+                  international
+                  defaultCountry="MY"
+                  value={formData.phone}
+                  onChange={(value) => {
+                    const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
+                    setFormData(prev => ({ ...prev, phone: value }));
+
+                    if (digits.length < 9 || digits.length > 10) {
+                      setErrors(prev => ({
+                        ...prev,
+                        phone: "Phone number must be between 10 and 11 digits."
+                      }));
+                    } else {
+                      setErrors(prev => ({ ...prev, phone: "" }));
+                    }
+                  }}
+                  onKeyDown={(e) => {
+                    const isDigit = /^[0-9]$/.test(e.key);
+                    const selection = window.getSelection().toString();
+                    const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+
+                    if (isDigit && digits.length >= 10 && !selection) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onPaste={(e) => {
+                    const pasted = e.clipboardData.getData("text");
+                    const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
+                    if (digits.length > 10) {
+                      e.preventDefault();
+                    }
+                  }}
+                  required
+                  style={{
+                    width: '100%',
+                    padding: '8px',
+                    borderRadius: '5px',
+                    border: errors.phone ? '1px solid red' : '1px solid #ccc'
+                  }}
+                />
+                {errors.phone && (
+                  <div style={{ color: 'red', fontSize: '13px', marginTop: '4px', marginBottom: '4px' }}>
+                    {errors.phone}
+                  </div>
+                )}
+              </div>
+
               {/* Email Field */}
-              <label>Email:</label>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500' }}>Email:</label>
               <input
                 type="email"
                 name="email"
@@ -373,77 +747,70 @@ const BusinessManagement = () => {
                 required
                 autoComplete="off"
                 style={{
-                  ...inputStyle,
-                  marginBottom: errors.email ? '0' : '16px',
-                  borderColor: errors.email ? 'red' : '#ccc'
+                  width: '100%',
+                  padding: '8px',
+                  margin: '0 0 16px 0',
+                  borderRadius: '5px',
+                  border: errors.email ? '1px solid red' : '1px solid #ccc'
                 }}
               />
               {errors.email && (
-                <div style={{ color: 'red', fontSize: '13px', marginBottom: '12px' }}>
+                <div style={{ color: 'red', fontSize: '13px', marginTop: '-14px', marginBottom: '12px' }}>
                   {errors.email}
                 </div>
               )}
 
-              {/* Phone Field */}
-              <div style={{ marginBottom: '12px' }}>
-                <label>Phone:</label>
-                <PhoneInput
-                  id="phone"
-                  name="phone"
-                  international
-                  defaultCountry="MY"
-                  value={formData.phone}
-                  onChange={(value) => {
-                    const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '');
-                    setFormData(prev => ({ ...prev, phone: value }));
-
-                    if (digits.length < 10 || digits.length > 11) {
-                      setErrors(prev => ({
-                        ...prev,
-                        phone: "Phone number must be between 10 and 11 digits."
-                      }));
-                    } else {
-                      setErrors(prev => ({ ...prev, phone: "" }));
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    const isDigit = /^[0-9]$/.test(e.key);
-                    const selection = window.getSelection().toString();
-                    const digits = formData.phone?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
-
-                    // Block typing more than 11 digits (unless text is selected)
-                    if (isDigit && digits.length >= 11 && !selection) {
-                      e.preventDefault();
-                    }
-                  }}
-                  onPaste={(e) => {
-                    const pasted = e.clipboardData.getData("text");
-                    const digits = pasted.replace(/^\+?60/, '').replace(/\D/g, '');
-                    if (digits.length > 11) {
-                      e.preventDefault();
-                    }
-                  }}
-                  required
-                  className="w-full p-2 border border-black rounded-md"
-              />
-                {errors.phone && (
-                  <div style={{ color: "red", fontSize: "12px" }}>{errors.phone}</div>
-                )}
-              </div>
-
-              <label>Account Manager:</label>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '500' }}>Account Manager:</label>
               <input
                 type="text"
                 name="account_manager"
                 value={formData.account_manager}
                 onChange={handleChange}
                 required
-                style={inputStyle}
+                style={{
+                  width: '100%',
+                  padding: '8px',
+                  margin: '0 0 16px 0',
+                  borderRadius: '5px',
+                  border: errors.account_manager ? '1px solid red' : '1px solid #ccc'
+                }}
               />
+              {errors.account_manager && (
+                <div style={{ color: 'red', fontSize: '13px', marginTop: '-14px', marginBottom: '12px' }}>
+                  {errors.account_manager}
+                </div>
+              )}
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: '10px' }}>
-                <button type="submit" style={saveBtnStyle}>Save Changes</button>
-                <button type="button" onClick={() => setEditAccount(null)} style={cancelBtnStyle}>Cancel</button>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '20px' }}>
+                <button 
+                  type="button" 
+                  onClick={() => setEditAccount(null)} 
+                  style={{
+                    padding: '10px 16px',
+                    backgroundColor: '#6c757d',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '5px',
+                    cursor: 'pointer',
+                    minWidth: '100px'
+                  }}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  style={{
+                    padding: '10px 16px',
+                    backgroundColor: '#28a745',
+                    color: '#fff',
+                    border: 'none',
+                    borderRadius: '5px',
+                    cursor: 'pointer',
+                    minWidth: '100px'
+                  }}
+                >
+                  Save Changes
+                </button>
               </div>
             </form>
           </div>
@@ -451,44 +818,6 @@ const BusinessManagement = () => {
       )}
     </div>
   );
-};
-
-const thStyle = {
-  padding: '12px',
-  textAlign: 'left',
-  fontWeight: '600'
-};
-
-const tdStyle = {
-  padding: '10px',
-  borderBottom: '1px solid #ddd'
-};
-
-const inputStyle = {
-  width: '100%',
-  padding: '8px',
-  margin: '8px 0 10px',
-  borderRadius: '5px',
-  border: '1px solid #ccc'
-};
-
-const saveBtnStyle = {
-  padding: '10px 16px',
-  backgroundColor: '#28a745',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '5px',
-  marginRight: '10px',
-  cursor: 'pointer'
-};
-
-const cancelBtnStyle = {
-  padding: '10px 16px',
-  backgroundColor: '#6c757d',
-  color: '#fff',
-  border: 'none',
-  borderRadius: '5px',
-  cursor: 'pointer'
 };
 
 export default BusinessManagement;

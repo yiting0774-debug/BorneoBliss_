@@ -114,6 +114,7 @@ const BusinessManagement = () => {
 
     try {
       const res = await api.post('/business/management', formData);
+<<<<<<< Updated upstream
       setMessage({ text: res.data.message, type: res.data.success ? 'success' : 'error' });
 
       if (res.data.success) {
@@ -122,6 +123,16 @@ const BusinessManagement = () => {
       }
     } catch {
       setMessage({ text: 'Failed to update account.', type: 'error' });
+=======
+      setMessage({ text: res.data.message, type: res.data.success ? "success" : "error" });
+
+      if (res.data.success) {
+        await fetchBusiness(); // refresh data
+        setEditAccount(null);
+      }
+    } catch {
+      setMessage({ text: "Failed to update account.", type: "error" });
+>>>>>>> Stashed changes
     }
   };
 

@@ -695,6 +695,7 @@ const ManageUser = () => {
                       className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
                     >
                       Edit
+<<<<<<< Updated upstream
                     </button>
                     <button
                       onClick={() => handleDelete(user.user_id)}
@@ -708,6 +709,8 @@ const ManageUser = () => {
                         cursor: 'pointer'
                       }}>
                       {deleteLoadingId === user.user_id ? 'Deleting...' : 'Delete'}
+=======
+>>>>>>> Stashed changes
                     </button>
                   </td>
                 </tr>

@@ -1,8 +1,12 @@
+import Header from "../components/header";
+import Footer from "../components/footer";
 import { motion } from "framer-motion";
 import { ShieldCheck, MailOpen, LockKeyhole } from "lucide-react";
 
 export default function privacyPolicy() {
   return (
+            <div>
+        <Header />
     <div className="min-h-screen bg-gradient-to-b from-white to-blue-50 px-6 py-12 md:px-24 text-gray-800">
       <motion.div
         initial={{ opacity: 0, y: 15 }}
@@ -53,6 +57,8 @@ export default function privacyPolicy() {
           Last updated: June 27, 2025
         </div>
       </motion.div>
+    </div>
+    <Footer />
     </div>
   );
 }

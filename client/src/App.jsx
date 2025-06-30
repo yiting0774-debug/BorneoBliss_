@@ -10,14 +10,22 @@ import PackagesPage from "./pages/packages";
 import TourDetailsPage from "./pages/TourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
-import FAQs from "./pages/FAQs";
+import Blogs from "./pages/Blogs";
+import BlogDetail from "./pages/BlogDetail";
 import Account_management from "./pages/account_management";
 import LogoutPage from "./pages/logout";
+import CancellationPolicy from "./pages/CancellationPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import PrivacyPolicy from "./pages/privacyPolicy";
+import AboutUs from "./pages/AboutUs";
+import FAQs from "./pages/FAQs";
 import CancellationPolicy from "./pages/CancellationPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
+import AddDiscount from "./pages/AddDiscount";
+import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -63,6 +71,8 @@ export default function App() {
           <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
           <Route path="/AboutUs" element={<AboutUs />} />
           <Route path="/FAQs" element={<FAQs />} />
+          <Route path="/Blogs" element={<Blogs />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
           <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
           <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
           {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}
@@ -98,6 +108,8 @@ export default function App() {
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/ManageDiscount" element={<ManageDiscount />} />
+          <Route path="/AddDiscount" element={<AddDiscount />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

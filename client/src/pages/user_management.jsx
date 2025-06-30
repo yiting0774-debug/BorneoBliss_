@@ -477,6 +477,7 @@
 // };
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import axios from 'axios';
 import 'react-phone-number-input/style.css';
 import PhoneInput from 'react-phone-number-input';
 import { CountrySelect, StateSelect, CitySelect } from "react-country-state-city";import "react-country-state-city/dist/react-country-state-city.css";
@@ -490,6 +491,11 @@ const ManageUser = () => {
   const [users, setUsers] = useState([]);
   const [editUser, setEditUser] = useState(null);
   const [formData, setFormData] = useState({
+    user_id: '',
+    name: '',
+    phone: '',
+    email: '',
+    country: '',
     user_id: '',
     name: '',
     phone: '',
@@ -509,6 +515,9 @@ const ManageUser = () => {
     api.get('/user_management')
       .then((response) => setUsers(response.data))
       .catch(() => setMessage({ text: 'Failed to fetch users.', type: 'error' }));
+    api.get('/user_management')
+      .then((response) => setUsers(response.data))
+      .catch(() => setMessage({ text: 'Failed to fetch users.', type: 'error' }));
   };
 
   const handleEditClick = (user) => {
@@ -519,6 +528,7 @@ const ManageUser = () => {
       phone: user.phone,
       email: user.email,
       country: user.country,
+      country: user.country,
     });
     setErrors({});
     setMessage({ text: '', type: '' });
@@ -526,21 +536,27 @@ const ManageUser = () => {
 
   const handleChange = (e) => {
     e.target.setCustomValidity('');
+    e.target.setCustomValidity('');
     const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: '' }));
     setFormData((prev) => ({ ...prev, [name]: value }));
     setErrors((prev) => ({ ...prev, [name]: '' }));
   };
 
   const handleBlur = (e) => {
     if (e.target.name === 'email') {
+    if (e.target.name === 'email') {
       const { validity, value } = e.target;
       if (validity.valueMissing) {
+        e.target.setCustomValidity('Please enter your email.');
         e.target.setCustomValidity('Please enter your email.');
       } else if (validity.typeMismatch) {
         e.target.setCustomValidity(
           `Please include an '@' in the email address. '${value}' is missing an '@'.`
         );
       } else {
+        e.target.setCustomValidity('');
         e.target.setCustomValidity('');
       }
     }
@@ -550,6 +566,9 @@ const ManageUser = () => {
     setFormData((prev) => ({ ...prev, phone: value }));
   };
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const newErrors = {};
   const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = {};
@@ -582,11 +601,13 @@ const ManageUser = () => {
     // Email validation
     if (!emailPattern.test(formData.email)) {
       alert('Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).');
+      alert('Please enter a valid email address using Gmail, Hotmail, or Yahoo (e.g., name@gmail.com).');
       return;
     }
 
     const emailDomain = formData.email.split('@')[1]?.toLowerCase();
     if (!allowedDomains.includes(emailDomain)) {
+      alert('Only Gmail, Hotmail, or Yahoo email addresses are allowed.');
       alert('Only Gmail, Hotmail, or Yahoo email addresses are allowed.');
       return;
     }
@@ -643,6 +664,18 @@ const ManageUser = () => {
       .catch(() => setMessage({ text: 'Failed to update user.', type: 'error' }))
       .finally(() => setLoading(false));
   };
+        if (response.data.success) {
+          setUsers((prev) =>
+            prev.map((user) =>
+              user.user_id === formData.user_id ? { ...user, ...formData } : user
+            )
+          );
+          setEditUser(null);
+        }
+      })
+      .catch(() => setMessage({ text: 'Failed to update user.', type: 'error' }))
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
     if (message.text) {
@@ -656,8 +689,13 @@ const ManageUser = () => {
   return (
     <div className="p-8 font-sans">
       <h2 className="text-2xl font-semibold text-gray-800 mb-6">👤 Manage Users</h2>
+    <div className="p-8 font-sans">
+      <h2 className="text-2xl font-semibold text-gray-800 mb-6">👤 Manage Users</h2>
 
       {message.text && (
+        <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-xl rounded-lg px-4 py-3 text-sm font-medium shadow-md 
+          ${message.type === 'success' ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'}`}>
+          {message.text}
         <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 w-full max-w-xl rounded-lg px-4 py-3 text-sm font-medium shadow-md 
           ${message.type === 'success' ? 'bg-green-100 text-green-800 border border-green-300' : 'bg-red-100 text-red-800 border border-red-300'}`}>
           {message.text}
@@ -671,11 +709,19 @@ const ManageUser = () => {
               {['ID', 'Name', 'Phone', 'Email', 'Country', 'Managed By', 'Action'].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">{col}</th>
               ))}
+      <div className="overflow-x-auto shadow-lg rounded-lg bg-white">
+        <table className="w-full text-sm text-left">
+          <thead className="bg-blue-800 text-white">
+            <tr>
+              {['ID', 'Name', 'Phone', 'Email', 'Country', 'Managed By', 'Action'].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
             {users.length === 0 ? (
               <tr>
+                <td colSpan="7" className="text-center px-4 py-5 text-gray-500">
                 <td colSpan="7" className="text-center px-4 py-5 text-gray-500">
                   No users found.
                 </td>
@@ -695,6 +741,7 @@ const ManageUser = () => {
                       className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
                     >
                       Edit
+<<<<<<< Updated upstream
                     </button>
                     <button
                       onClick={() => handleDelete(user.user_id)}
@@ -708,6 +755,8 @@ const ManageUser = () => {
                         cursor: 'pointer'
                       }}>
                       {deleteLoadingId === user.user_id ? 'Deleting...' : 'Delete'}
+=======
+>>>>>>> Stashed changes
                     </button>
                   </td>
                 </tr>
@@ -749,7 +798,34 @@ const ManageUser = () => {
                 />
                 {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
               </div>
+              <div>
+                <label className="block font-medium mb-1">Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  autoComplete="off"
+                  className="w-full px-3 py-2 border rounded-md focus:ring focus:ring-blue-200"
+                />
+                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+              </div>
 
+              <div>
+                <label className="block font-medium mb-1">Phone</label>
+                <PhoneInput
+                  id="phone"
+                  name="phone"
+                  international
+                  defaultCountry="MY"
+                  value={formData.phone}
+                  onChange={handlePhoneChange}
+                  required
+                  className="w-full p-2 border border-gray-300 rounded-md"
+                />
+                {errors.phone && <p className="text-red-500 text-sm mt-1">{errors.phone}</p>}
+              </div>
               <div>
                 <label className="block font-medium mb-1">Phone</label>
                 <PhoneInput
@@ -779,6 +855,20 @@ const ManageUser = () => {
                 />
                 {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
               </div>
+              <div>
+                <label className="block font-medium mb-1">Email</label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  onBlur={handleBlur}
+                  required
+                  autoComplete="off"
+                  className="w-full px-3 py-2 border rounded-md focus:ring focus:ring-blue-200"
+                />
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+              </div>
 
               <div>
                 <label className="block font-medium mb-1">Country</label>
@@ -792,7 +882,29 @@ const ManageUser = () => {
                   className="w-full px-3 py-2 border rounded-md focus:ring focus:ring-blue-200"
                 />
                 {errors.country && <p className="text-red-500 text-sm mt-1">{errors.country}</p>}
+              <div>
+                <label className="block font-medium mb-1">Country</label>
+                <input
+                  type="text"
+                  name="country"
+                  value={formData.country}
+                  onChange={handleChange}
+                  required
+                  autoComplete="off"
+                  className="w-full px-3 py-2 border rounded-md focus:ring focus:ring-blue-200"
+                />
+                {errors.country && <p className="text-red-500 text-sm mt-1">{errors.country}</p>}
               </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className={`w-full py-2 px-4 rounded-md text-white font-medium ${
+                  loading ? 'bg-gray-400' : 'bg-green-600 hover:bg-green-700'
+                }`}
+              >
+                {loading ? 'Updating...' : 'Update User'}
+              </button>
 
               <button
                 type="submit"

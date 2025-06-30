@@ -1056,113 +1056,113 @@ const data = {
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
         // ==============      Blog Post       ==============
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
-        // blogPost: [
-        //     {
-        //         id: 1,
-        //         title: "Discover the Heart of Borneo Through Educational Travel",
-        //         excerpt: "Explore Borneo’s ecosystems, wildlife, and indigenous cultures through immersive, meaningful educational journeys.",
-        //         content: `Borneo is a land where nature and culture come together to create a destination that is as enlightening as it is awe-inspiring. For those who crave deeper meaning in their journeys, educational travel in Borneo offers a unique and transformative experience. Rather than simply observing from a distance, visitors are encouraged to participate, learn, and engage directly with the island's ecosystems, wildlife, and indigenous communities.
+        blogPost: [
+            {
+                id: 1,
+                title: "Discover the Heart of Borneo Through Educational Travel",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxp83xfIWQVRvzMh5-57ub5nybkAc1P1nKpg&s",
+                excerpt: "Explore Borneo’s ecosystems, wildlife, and indigenous cultures through immersive, meaningful educational journeys.",
+                content: `Borneo is a land where nature and culture come together to create a destination that is as enlightening as it is awe-inspiring. For those who crave deeper meaning in their journeys, educational travel in Borneo offers a unique and transformative experience. Rather than simply observing from a distance, visitors are encouraged to participate, learn, and engage directly with the island's ecosystems, wildlife, and indigenous communities.
 
-        //             The journey often begins in places like the Semenggoh Wildlife Centre or the Sepilok Orangutan Rehabilitation Centre, where travelers learn firsthand about the conservation efforts to protect endangered species. These sanctuaries not only give orangutans a second chance at life in the wild but also educate visitors about the threats these animals face due to deforestation and habitat loss. It’s one thing to read about wildlife conservation, but it’s another to see a rehabilitated orangutan swing freely through the trees.
+                    The journey often begins in places like the Semenggoh Wildlife Centre or the Sepilok Orangutan Rehabilitation Centre, where travelers learn firsthand about the conservation efforts to protect endangered species. These sanctuaries not only give orangutans a second chance at life in the wild but also educate visitors about the threats these animals face due to deforestation and habitat loss. It’s one thing to read about wildlife conservation, but it’s another to see a rehabilitated orangutan swing freely through the trees.
 
-        //             Educational experiences don’t end with wildlife. In places like the Sarawak Cultural Village or the longhouses of Batang Ai and Lemanak River, tourists are immersed in the traditions, stories, and crafts of Borneo’s many ethnic groups. You can learn to cook traditional dishes, witness tribal dances, or even participate in ceremonies. These moments create an emotional connection to the people and cultures of Borneo that typical tourist activities often overlook.
+                    Educational experiences don’t end with wildlife. In places like the Sarawak Cultural Village or the longhouses of Batang Ai and Lemanak River, tourists are immersed in the traditions, stories, and crafts of Borneo’s many ethnic groups. You can learn to cook traditional dishes, witness tribal dances, or even participate in ceremonies. These moments create an emotional connection to the people and cultures of Borneo that typical tourist activities often overlook.
 
-        //             For those interested in ecology and geology, destinations like Mulu Caves and the Danum Valley Conservation Area serve as open-air classrooms. Guided tours through ancient limestone formations or primary rainforests allow travelers to explore biodiversity in one of the world’s most ecologically rich areas. These tours are often led by researchers or naturalists who provide scientific insights in an engaging and accessible way.
+                    For those interested in ecology and geology, destinations like Mulu Caves and the Danum Valley Conservation Area serve as open-air classrooms. Guided tours through ancient limestone formations or primary rainforests allow travelers to explore biodiversity in one of the world’s most ecologically rich areas. These tours are often led by researchers or naturalists who provide scientific insights in an engaging and accessible way.
 
-        //             Educational travel in Borneo is perfect for school groups, university students, families, or any traveler who wants to go beyond the surface. These experiences nurture curiosity, inspire action, and instill a profound respect for the environment and cultural heritage of Borneo. In the end, travelers leave not only with photographs and souvenirs but with knowledge, empathy, and a renewed perspective on the world.`,
-        //         author: "Jessica Lee",
-        //         date: "2025-06-24",
-        //         category: "Educational Travel",
-        //         image: "",
-        //         tags: ["Borneo", "Educational Travel", "Wildlife Conservation", "Cultural Immersion"]
-        //     },
-        //     {
-        //         id: 2,
-        //         title: "Travel with Purpose: Why Sustainable Tourism in Borneo Matters",
-        //         excerpt: "Discover how sustainable tourism in Borneo preserves biodiversity and empowers communities while offering meaningful experiences.",
-        //         content: `In today’s world, travel must be more than indulgence—it must be responsible. Sustainable tourism is essential, especially in biodiversity hotspots like Borneo, where the impact of mass tourism and industrial development can be severe. Choosing to travel sustainably is one of the most impactful ways tourists can contribute to the protection of the environment and the well-being of local communities.
+                    Educational travel in Borneo is perfect for school groups, university students, families, or any traveler who wants to go beyond the surface. These experiences nurture curiosity, inspire action, and instill a profound respect for the environment and cultural heritage of Borneo. In the end, travelers leave not only with photographs and souvenirs but with knowledge, empathy, and a renewed perspective on the world.`,
+                author: "Chin Zi Qi",
+                date: "2025-06-24",
+                category: "Educational Travel",
+                tags: ["Borneo", "Educational Travel", "Wildlife Conservation", "Cultural Immersion"]
+            },
+            {
+                id: 2,
+                title: "Travel with Purpose: Why Sustainable Tourism in Borneo Matters",
+                image: "https://www.rainforesttrust.org/app/uploads/2022/01/pygmy-elephants-aspect-ratio-1920-1300.jpg",
+                excerpt: "Discover how sustainable tourism in Borneo preserves biodiversity and empowers communities while offering meaningful experiences.",
+                content: `In today’s world, travel must be more than indulgence—it must be responsible. Sustainable tourism is essential, especially in biodiversity hotspots like Borneo, where the impact of mass tourism and industrial development can be severe. Choosing to travel sustainably is one of the most impactful ways tourists can contribute to the protection of the environment and the well-being of local communities.
 
-        //             Borneo is home to countless endangered species, including the Bornean orangutan, pygmy elephant, and proboscis monkey. It is also a land of complex ecosystems and ancient cultures. Sustainable tourism ensures that when travelers visit, they leave these treasures intact for future generations. This involves choosing eco-certified lodges, minimizing waste, supporting community-based tourism, and respecting local customs.
+                    Borneo is home to countless endangered species, including the Bornean orangutan, pygmy elephant, and proboscis monkey. It is also a land of complex ecosystems and ancient cultures. Sustainable tourism ensures that when travelers visit, they leave these treasures intact for future generations. This involves choosing eco-certified lodges, minimizing waste, supporting community-based tourism, and respecting local customs.
 
-        //             At destinations like the Danum Valley or the Kinabatangan River, sustainable tourism practices include low-impact accommodations, solar energy use, and locally sourced food. Tour operators hire local guides, who not only provide authentic experiences but also ensure that tourism revenue stays within the community. This not only provides livelihoods but also encourages the preservation of traditions and the environment.
+                    At destinations like the Danum Valley or the Kinabatangan River, sustainable tourism practices include low-impact accommodations, solar energy use, and locally sourced food. Tour operators hire local guides, who not only provide authentic experiences but also ensure that tourism revenue stays within the community. This not only provides livelihoods but also encourages the preservation of traditions and the environment.
 
-        //             Visiting tribal communities like those along the Lemanak River or in Long Pasia becomes a mutually enriching exchange when done sustainably. Tourists gain insight into indigenous knowledge and culture, while communities benefit economically and socially. Importantly, tourism can also be a powerful incentive for conservation—if communities see value in preserving their natural surroundings because of tourism, they are more likely to protect them.
+                    Visiting tribal communities like those along the Lemanak River or in Long Pasia becomes a mutually enriching exchange when done sustainably. Tourists gain insight into indigenous knowledge and culture, while communities benefit economically and socially. Importantly, tourism can also be a powerful incentive for conservation—if communities see value in preserving their natural surroundings because of tourism, they are more likely to protect them.
 
-        //             Sustainable tourism doesn’t require sacrificing comfort. It’s about making better choices—using refillable water bottles, avoiding wildlife exploitation, and traveling in small groups to reduce environmental impact. It’s a shift from being a consumer to being a conscious traveler.
+                    Sustainable tourism doesn’t require sacrificing comfort. It’s about making better choices—using refillable water bottles, avoiding wildlife exploitation, and traveling in small groups to reduce environmental impact. It’s a shift from being a consumer to being a conscious traveler.
 
-        //             Traveling with purpose in Borneo is a commitment to stewardship. It means supporting a future where tourism and conservation go hand in hand. The reward? A more fulfilling travel experience, deeper connections, and the peace of knowing your journey is part of a greater good.`,
-        //         author: "Jessica Lee",
-        //         date: "2025-06-24",
-        //         category: "Sustainable Travel",
-        //         image: "",
-        //         tags: ["Borneo", "Sustainable Travel", "Eco-Tourism", "Community Empowerment"]
-        //     },
-        //     {
-        //         id: 3,
-        //         title: "A Life-Changing Journey: My Travel Diary from Borneo",
-        //         excerpt: "Follow one traveler’s unforgettable journey through Borneo—from climbing Mount Kinabalu to heartfelt cultural connections in Long Pasia.",
-        //         content: `There are vacations, and then there are journeys that change the way you see the world. My recent trip to Borneo was definitely the latter. From towering peaks to steamy jungles, and from tribal villages to pristine marine parks, every step was a revelation.
+                    Traveling with purpose in Borneo is a commitment to stewardship. It means supporting a future where tourism and conservation go hand in hand. The reward? A more fulfilling travel experience, deeper connections, and the peace of knowing your journey is part of a greater good.`,
+                author: "Lee Sii Ca",
+                date: "2025-06-24",
+                category: "Sustainable Travel",
+                tags: ["Borneo", "Sustainable Travel", "Eco-Tourism", "Community Empowerment"]
+            },
+            {
+                id: 3,
+                title: "A Life-Changing Journey: My Travel Diary from Borneo",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSH6vF6hFwLEUZwhLKDZlY_KL4g45YOHU867A&s",
+                excerpt: "Follow one traveler’s unforgettable journey through Borneo—from climbing Mount Kinabalu to heartfelt cultural connections in Long Pasia.",
+                content: `There are vacations, and then there are journeys that change the way you see the world. My recent trip to Borneo was definitely the latter. From towering peaks to steamy jungles, and from tribal villages to pristine marine parks, every step was a revelation.
 
-        //             It began with a challenging climb up Mount Kinabalu. I remember the moment I stood at Low's Peak at sunrise—the sky painted in hues of orange and purple, clouds swirling below my feet. It wasn’t just about reaching the summit; it was about the friendships formed with fellow climbers, the guidance of our patient mountain guides, and the sense of accomplishment that comes from pushing your limits.
+                    It began with a challenging climb up Mount Kinabalu. I remember the moment I stood at Low's Peak at sunrise—the sky painted in hues of orange and purple, clouds swirling below my feet. It wasn’t just about reaching the summit; it was about the friendships formed with fellow climbers, the guidance of our patient mountain guides, and the sense of accomplishment that comes from pushing your limits.
 
-        //             From there, I headed to the Danum Valley Conservation Area. No phone signal, no crowds—just dense jungle and the sounds of nature. I spent my days hiking with a naturalist guide who could spot a hornbill from hundreds of meters away. Nights were equally magical: fireflies glowing like lanterns, the calls of gibbons echoing through the forest, and even a rare sighting of a clouded leopard.
+                    From there, I headed to the Danum Valley Conservation Area. No phone signal, no crowds—just dense jungle and the sounds of nature. I spent my days hiking with a naturalist guide who could spot a hornbill from hundreds of meters away. Nights were equally magical: fireflies glowing like lanterns, the calls of gibbons echoing through the forest, and even a rare sighting of a clouded leopard.
 
-        //             But what truly stayed with me was my time in the village of Long Pasia. I stayed with a local family, helped prepare meals, and joined in traditional evening gatherings. They taught me how to harvest jungle herbs, showed me their sacred sites, and shared their dreams for the future. It wasn’t just cultural exchange—it was a heartfelt connection.
+                    But what truly stayed with me was my time in the village of Long Pasia. I stayed with a local family, helped prepare meals, and joined in traditional evening gatherings. They taught me how to harvest jungle herbs, showed me their sacred sites, and shared their dreams for the future. It wasn’t just cultural exchange—it was a heartfelt connection.
 
-        //             My last days were spent by the sea, snorkeling in the coral-rich waters of Tunku Abdul Rahman Marine Park. After so much forest, the marine life felt like another world altogether—colorful, peaceful, alive.
+                    My last days were spent by the sea, snorkeling in the coral-rich waters of Tunku Abdul Rahman Marine Park. After so much forest, the marine life felt like another world altogether—colorful, peaceful, alive.
 
-        //             Looking back, Borneo offered not just adventure, but depth. I came back with more than memories—I came back inspired. This place has a soul, and once you feel it, you never forget.`,
-        //         author: "Jessica Lee",
-        //         date: "2025-06-24",
-        //         category: "Travel Diary",
-        //         image: "",
-        //         tags: ["Borneo", "Travel Diary", "Mount Kinabalu", "Cultural Experience", "Marine Life"]
-        //     },
-        //     {
-        //         id: 4,
-        //         title: "Top 5 Ways to Travel Sustainably in Borneo",
-        //         excerpt: "Make your journey count—here are five simple and effective ways to travel responsibly and protect Borneo’s natural and cultural treasures.",
-        //         content: `Borneo’s extraordinary biodiversity and cultural richness make it a top destination for eco-conscious travelers. But how do you ensure your journey helps rather than harms this precious island? Here are five practical ways to travel sustainably in Borneo.
+                    Looking back, Borneo offered not just adventure, but depth. I came back with more than memories—I came back inspired. This place has a soul, and once you feel it, you never forget.`,
+                author: "Lim Yi Ting",
+                date: "2025-06-24",
+                category: "Travel Diary",
+                tags: ["Borneo", "Travel Diary", "Mount Kinabalu", "Cultural Experience", "Marine Life"]
+            },
+            {
+                id: 4,
+                title: "Top 5 Ways to Travel Sustainably in Borneo",
+                image: "https://media.audleytravel.com/-/media/images/home/southeast-asia/borneo/letterbox-images/hd-hero-images/istock_24697573_female_orangutan_borneo_15975736_3000x1000.jpg?q=79&w=1920&h=685",
+                excerpt: "Make your journey count—here are five simple and effective ways to travel responsibly and protect Borneo’s natural and cultural treasures.",
+                content: `Borneo’s extraordinary biodiversity and cultural richness make it a top destination for eco-conscious travelers. But how do you ensure your journey helps rather than harms this precious island? Here are five practical ways to travel sustainably in Borneo.
 
-        //             1. Stay at Eco-Friendly Accommodations: Look for lodges that use renewable energy, recycle waste, and support local employment. Many jungle lodges and homestays now offer eco-certifications or follow sustainability guidelines. Staying in these places directly supports responsible tourism and reduces your environmental footprint.
+                    1. Stay at Eco-Friendly Accommodations: Look for lodges that use renewable energy, recycle waste, and support local employment. Many jungle lodges and homestays now offer eco-certifications or follow sustainability guidelines. Staying in these places directly supports responsible tourism and reduces your environmental footprint.
 
-        //             2. Respect Wildlife and Natural Habitats: Always observe animals from a safe distance and never feed them. Avoid attractions that exploit wildlife. Join tours led by certified guides who follow ethical practices—this ensures your wildlife encounters are educational, safe, and respectful.
+                    2. Respect Wildlife and Natural Habitats: Always observe animals from a safe distance and never feed them. Avoid attractions that exploit wildlife. Join tours led by certified guides who follow ethical practices—this ensures your wildlife encounters are educational, safe, and respectful.
 
-        //             3. Support Local and Indigenous Communities: Buy crafts from local artisans, eat at family-owned restaurants, and participate in tours run by indigenous guides. This ensures that tourism revenue goes directly to the communities that need it most, helping to preserve cultural heritage and improve livelihoods.
+                    3. Support Local and Indigenous Communities: Buy crafts from local artisans, eat at family-owned restaurants, and participate in tours run by indigenous guides. This ensures that tourism revenue goes directly to the communities that need it most, helping to preserve cultural heritage and improve livelihoods.
 
-        //             4. Minimize Plastic Waste: Borneo’s remote locations can struggle with waste management. Bring a reusable water bottle, tote bag, and travel utensils. Refuse single-use plastics whenever possible and help keep the environment clean for wildlife and future travelers.
+                    4. Minimize Plastic Waste: Borneo’s remote locations can struggle with waste management. Bring a reusable water bottle, tote bag, and travel utensils. Refuse single-use plastics whenever possible and help keep the environment clean for wildlife and future travelers.
 
-        //             5. Choose Small Group Tours: Smaller groups mean less environmental impact and more personalized experiences. You’ll move more quietly through wildlife areas and engage more meaningfully with local communities. Small-scale tourism is less intrusive and often more rewarding.
+                    5. Choose Small Group Tours: Smaller groups mean less environmental impact and more personalized experiences. You’ll move more quietly through wildlife areas and engage more meaningfully with local communities. Small-scale tourism is less intrusive and often more rewarding.
 
-        //             Sustainable travel is about making mindful choices. In Borneo, those choices help protect ancient forests, endangered species, and vibrant cultures. With every responsible decision, you help shape a future where tourism is a force for good.`,
-        //         author: "Jessica Lee",
-        //         date: "2025-06-24",
-        //         category: "Eco Tips",
-        //         image: "",
-        //         tags: ["Borneo", "Sustainable Tips", "Eco Travel", "Responsible Tourism"]
-        //     },
-        //     {
-        //         id: 5,
-        //         title: "Why Borneo Is the Ultimate Destination for Curious Minds",
-        //         excerpt: "From caves to cultures and conservation, Borneo offers immersive learning experiences for travelers who seek more than just sightseeing.",
-        //         content: `If your idea of a perfect trip involves learning, discovery, and meaningful connection, then Borneo should be at the top of your travel list. This island, shared by Malaysia, Indonesia, and Brunei, is a melting pot of biodiversity, tradition, and adventure—an ideal destination for curious minds.
+                    Sustainable travel is about making mindful choices. In Borneo, those choices help protect ancient forests, endangered species, and vibrant cultures. With every responsible decision, you help shape a future where tourism is a force for good.`,
+                author: "Chin Zi Qi",
+                date: "2025-06-24",
+                category: "Eco Tips",
+                tags: ["Borneo", "Sustainable Tips", "Eco Travel", "Responsible Tourism"]
+            },
+            {
+                id: 5,
+                title: "Why Borneo Is the Ultimate Destination for Curious Minds",
+                image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWAYt8HWieoXmJ1HjRxN7PHpAWtdvYXtTdPg&s",
+                excerpt: "From caves to cultures and conservation, Borneo offers immersive learning experiences for travelers who seek more than just sightseeing.",
+                content: `If your idea of a perfect trip involves learning, discovery, and meaningful connection, then Borneo should be at the top of your travel list. This island, shared by Malaysia, Indonesia, and Brunei, is a melting pot of biodiversity, tradition, and adventure—an ideal destination for curious minds.
 
-        //             What makes Borneo so special is its ability to teach through experience. It’s not just about watching wildlife—it’s about understanding their behavior, learning about their habitat, and contributing to their conservation. At places like the Labuk Bay Proboscis Monkey Sanctuary or the Kinabatangan River, visitors can observe animals in their natural settings while learning from expert guides.
+                    What makes Borneo so special is its ability to teach through experience. It’s not just about watching wildlife—it’s about understanding their behavior, learning about their habitat, and contributing to their conservation. At places like the Labuk Bay Proboscis Monkey Sanctuary or the Kinabatangan River, visitors can observe animals in their natural settings while learning from expert guides.
 
-        //             Cultural experiences in Borneo go far beyond surface-level performances. When you stay in a traditional longhouse or join a community event, you get a window into centuries-old customs and ways of life. You’ll hear stories passed down through generations, taste homemade dishes, and witness the resilience of indigenous cultures facing modern challenges.
+                    Cultural experiences in Borneo go far beyond surface-level performances. When you stay in a traditional longhouse or join a community event, you get a window into centuries-old customs and ways of life. You’ll hear stories passed down through generations, taste homemade dishes, and witness the resilience of indigenous cultures facing modern challenges.
 
-        //             Even Borneo’s landscapes tell a story. Trekking through the Mulu Caves isn’t just physically thrilling—it’s a geological journey through millions of years. Exploring the rainforest at night with a guide in Kubah National Park reveals a hidden world of nocturnal life that most travelers never see.
+                    Even Borneo’s landscapes tell a story. Trekking through the Mulu Caves isn’t just physically thrilling—it’s a geological journey through millions of years. Exploring the rainforest at night with a guide in Kubah National Park reveals a hidden world of nocturnal life that most travelers never see.
 
-        //             Borneo caters to inquisitive travelers with a wide range of experiences: nature walks, cultural exchanges, conservation volunteering, and hands-on learning. Whether you're traveling solo, with a partner, or as a family, you’ll find that every step of your journey comes with new insights.
+                    Borneo caters to inquisitive travelers with a wide range of experiences: nature walks, cultural exchanges, conservation volunteering, and hands-on learning. Whether you're traveling solo, with a partner, or as a family, you’ll find that every step of your journey comes with new insights.
 
-        //             In Borneo, curiosity isn’t just welcomed—it’s rewarded. And for those who seek to understand the world, not just see it, there is no better classroom than this island of wonders.`,
-        //         author: "Jessica Lee",
-        //         date: "2025-06-24",
-        //         category: "Experiential Travel",
-        //         image: "",
-        //         tags: ["Borneo", "Experiential Travel", "Adventure Learning", "Cultural Exploration"]
-        //     }
-        // ],
+                    In Borneo, curiosity isn’t just welcomed—it’s rewarded. And for those who seek to understand the world, not just see it, there is no better classroom than this island of wonders.`,
+                author: "Lee Sii Ca",
+                date: "2025-06-24",
+                category: "Experiential Travel",
+                tags: ["Borneo", "Experiential Travel", "Adventure Learning", "Cultural Exploration"]
+            }
+        ],
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
         // ============    About Borneo Page    =============
         // >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>

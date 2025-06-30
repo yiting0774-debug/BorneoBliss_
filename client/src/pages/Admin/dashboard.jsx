@@ -6,6 +6,8 @@ import {
 } from 'recharts';
 import Loading from '../../components/loading';
 import Sidebar from '../../components/sidebar';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
 
 export default function AdminDashboard() {
   const [adminData, setAdminData] = useState(null);
@@ -16,6 +18,8 @@ export default function AdminDashboard() {
     feedbackCount: 0,
     userCount: 0,
     businessCount: 0,
+    packageCount: 0,
+    discountCount: 0,
   });
   const [paymentTotals, setPaymentTotals] = useState({
     paid: 0,
@@ -40,6 +44,8 @@ export default function AdminDashboard() {
             feedbackCount,
             userCount,
             businessCount,
+            packageCount,
+            discountCount,
             paymentTotals,
           } = response.data;
 
@@ -51,6 +57,8 @@ export default function AdminDashboard() {
             feedbackCount,
             userCount,
             businessCount,
+            packageCount,
+            discountCount,
           });
           setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
           setError('');
@@ -87,6 +95,47 @@ export default function AdminDashboard() {
   }
   
   const pieColors = ['#3b82f6', '#10b981'];
+const generateReport = () => {
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text('Admin Dashboard Report', 14, 20);
+
+  const generalStats = [
+    ['Admins', '1'],
+    ['Tours', stats.tourCount],
+    ['Bookings', stats.bookingCount],
+    ['Payments', stats.paymentCount],
+    ['Feedback', stats.feedbackCount],
+    ['Users', stats.userCount],
+    ['Business Accounts', stats.businessCount],
+    ['Packages', stats.packageCount],
+    ['Discounts', stats.discountCount],
+  ];
+
+  const paymentStats = [
+    ['Paid', formatRM(paymentTotals.paid)],
+    ['Pending', formatRM(paymentTotals.pending)],
+    ['Failed', formatRM(paymentTotals.failed)],
+  ];
+
+  // General Stats Table
+  doc.autoTable({
+    startY: 30,
+    head: [['Category', 'Value']],
+    body: generalStats,
+    theme: 'grid',
+  });
+
+  // Payment Stats Table
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 10,
+    head: [['Payment Status', 'Amount']],
+    body: paymentStats,
+    theme: 'striped',
+  });
+
+  doc.save('admin_dashboard_report.pdf');
+};
 
   return (
     <div className="min-h-screen bg-gradient-to-tr from-gray-50 to-white text-gray-900 font-sans px-4 md:px-10 py-8">
@@ -98,6 +147,12 @@ export default function AdminDashboard() {
           <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
           <p className="text-sm text-gray-500 mt-1">Welcome back, {adminData.name} 👋</p>
         </div>
+        <button
+  onClick={generateReport}
+  className="mt-4 md:mt-0 inline-block text-sm text-white bg-blue-600 px-4 py-2 rounded-md shadow hover:bg-blue-700 transition"
+>
+  Download Report
+</button>
         <a
           href="/logout"
           className="mt-4 md:mt-0 inline-block text-sm text-white bg-red-500 px-4 py-2 rounded-md shadow hover:bg-red-600 transition"
@@ -208,6 +263,8 @@ export default function AdminDashboard() {
         <StatCard label="Feedback" value={stats.feedbackCount} link="/feedback_management" icon="💬" />
         <StatCard label="Users" value={stats.userCount} link="/user_management" icon="👤" />
         <StatCard label="Business Accounts" value={stats.businessCount} link="/business/management" icon="🏢" />
+        <StatCard label="Packages" value={stats.packageCount} link="/manage_package" icon="🎁" />
+        <StatCard label="Discount" value={stats.discountCount} link="/ManageDiscount" icon="🪙" />
       </section>
     </div>
   );

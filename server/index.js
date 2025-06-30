@@ -429,14 +429,21 @@ app.post('/register', async (req, res) => {
 
 
 /******** Admin registration ********/
+/******** Admin registration ********/
 app.post("/admin/registration", async (req, res) => {
   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
-    if (!admin_name || !admin_phone || !admin_email || !admin_password) {
-    return res.status(400).json({ success: false, message: "All fields are required." });
+  
+  if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+    return res.status(400).json({ 
+      success: false, 
+      message: "All fields are required." 
+    });
   }
+
   try {
     const hashedPassword = await bcrypt.hash(admin_password, 10);
     const sql = "INSERT INTO admins (name, phone, email, password) VALUES (?, ?, ?, ?)";
+    
     db.query(sql, [admin_name, admin_phone, admin_email, hashedPassword], (err, result) => {
       if (err) {
         console.error("Error inserting into database:", err);
@@ -446,22 +453,63 @@ app.post("/admin/registration", async (req, res) => {
             field = "Admin name is already taken.";
           } else if (err.sqlMessage.includes("email")) {
             field = "Email address is already registered.";
-          } else if (err.sqlMessage.includes("password")) {
-            field = "Password already in use. Please use a different one.";
           }
-          return res
-            .status(400)
-            .json({ error: `${field} Please choose another.` });
+          return res.status(400).json({ 
+            success: false,
+            message: `${field} Please choose another.`
+          });
         }
-        return res.status(500).json({ error: "Failed to register admin. Please try again." });
+        return res.status(500).json({ 
+          success: false,
+          message: "Failed to register admin. Please try again." 
+        });
       }
-      return res.status(200).json({ message: "Admin registered successfully!" });
+      return res.status(200).json({ 
+        success: true,  // THIS IS CRUCIAL
+        message: "Admin registered successfully!" 
+      });
     });
   } catch (err) {
     console.error("Hashing error:", err);
-    return res.status(500).json({ error: "Internal server error" });
+    return res.status(500).json({ 
+      success: false,
+      message: "Internal server error" 
+    });
   }
 });
+// app.post("/admin/registration", async (req, res) => {
+//   const { admin_name, admin_phone, admin_email, admin_password } = req.body;
+//     if (!admin_name || !admin_phone || !admin_email || !admin_password) {
+//     return res.status(400).json({ success: false, message: "All fields are required." });
+//   }
+//   try {
+//     const hashedPassword = await bcrypt.hash(admin_password, 10);
+//     const sql = "INSERT INTO admins (name, phone, email, password) VALUES (?, ?, ?, ?)";
+//     db.query(sql, [admin_name, admin_phone, admin_email, hashedPassword], (err, result) => {
+//       if (err) {
+//         console.error("Error inserting into database:", err);
+//         if (err.code === "ER_DUP_ENTRY") {
+//           let field = "";
+//           if (err.sqlMessage.includes("name")) {
+//             field = "Admin name is already taken.";
+//           } else if (err.sqlMessage.includes("email")) {
+//             field = "Email address is already registered.";
+//           } else if (err.sqlMessage.includes("password")) {
+//             field = "Password already in use. Please use a different one.";
+//           }
+//           return res
+//             .status(400)
+//             .json({ error: `${field} Please choose another.` });
+//         }
+//         return res.status(500).json({ error: "Failed to register admin. Please try again." });
+//       }
+//       return res.status(200).json({ message: "Admin registered successfully!" });
+//     });
+//   } catch (err) {
+//     console.error("Hashing error:", err);
+//     return res.status(500).json({ error: "Internal server error" });
+//   }
+// });
 
 /******** Personal registration ********/
 app.get('/personal/registration', (req, res) => {
@@ -1413,87 +1461,7 @@ app.post("/verify_payment/delete", (req, res) => {
     res.json({ success: true, message: "Payment deleted successfully." });
   });
 });
-
-
-// //View Bookings
-// app.get('/view_booking', (req, res) => {
-//   const query = `
-//     SELECT 
-//       b.booking_id, 
-//       b.status, 
-//       b.booking_date, 
-//       b.check_in_date, 
-//       b.check_out_date,
-//       u.name AS user_name, 
-//       t.name AS tour_name,
-//       a.name AS admin_name
-//     FROM bookings b
-//     JOIN users u ON b.user_id = u.user_id
-//     JOIN tours t ON b.tour_id = t.tour_id
-//     LEFT JOIN admins a ON b.admin_id = a.admin_id
-//     ORDER BY b.booking_date ASC
-//   `;
-//   db.query(query, (err, results) => {
-//     if (err) {
-//       console.error('Error executing query:', err);
-//       return res.status(500).json({ message: 'Error fetching bookings' });
-//     }
-//     res.json(results);
-//   });
-// });
-// app.post("/api/bookings/update", (req, res) => {
-//   const { booking_id, new_status } = req.body;
-//   const admin = req.session?.admin;
-
-//   if (!admin) {
-//     return res.status(401).json({ message: "Unauthorized: Admin login required." });
-//   }
-
-//   if (!booking_id || !new_status) {
-//     return res.status(400).json({ message: "Missing booking_id or new_status" });
-//   }
-
-//   const sql = "UPDATE bookings SET status = ?, admin_id = ? WHERE booking_id = ?";
-//   db.query(sql, [new_status, admin.admin_id, booking_id], (err, result) => {
-//     if (err) {
-//       console.error("Error updating booking:", err);
-//       return res.status(500).json({ message: "Failed to update booking." });
-//     }
-
-//     if (result.affectedRows === 0) {
-//       return res.status(404).json({ message: "Booking not found." });
-//     }
-
-//     res.json({ message: "Booking status updated successfully!" });
-//   });
-// });
-// app.post('/view_booking/delete', (req, res) => {
-//   const { booking_id } = req.body;
-//   const admin = req.session?.admin;
-
-//   if (!admin) {
-//     return res.status(401).json({ message: "Unauthorized: Admin login required." });
-//   }
-
-//   if (!booking_id) {
-//     return res.status(400).json({ message: "Missing booking_id." });
-//   }
-
-//   const sql = "DELETE FROM bookings WHERE booking_id = ?";
-//   db.query(sql, [booking_id], (err, result) => {
-//     if (err) {
-//       console.error("Error deleting booking:", err);
-//       return res.status(500).json({ message: "Failed to delete booking." });
-//     }
-
-//     if (result.affectedRows === 0) {
-//       return res.status(404).json({ message: "Booking not found." });
-//     }
-
-//     res.json({ success: true, message: "Booking deleted successfully." });
-//   });
-// });
-// View Bookings
+// View Bookings with improved admin handling
 app.get('/view_booking', (req, res) => {
   const query = `
     SELECT 
@@ -1506,55 +1474,36 @@ app.get('/view_booking', (req, res) => {
       b.bulk_order,
       b.bookable_id,
       b.bookable_type,
+      b.admin_id,
       u.name AS user_name,
+CASE
+  WHEN b.admin_id IS NOT NULL AND a.name IS NOT NULL THEN a.name
+  WHEN b.admin_id IS NOT NULL THEN CONCAT('Admin', b.admin_id)
+  WHEN b.status IN ('confirmed', 'cancelled') THEN '-'
+  ELSE NULL
+END AS admin_name,
+a.email AS admin_email,
 
-      -- Get resource name based on type
+      -- Resource details
       CASE 
         WHEN b.bookable_type = 'tour' THEN t.name
         WHEN b.bookable_type = 'package' THEN p.name
         ELSE 'Unknown'
       END AS resource_name,
 
-      -- Admin name from admins table
-      a.name AS admin_name,
-
-      -- Price depending on type
       CASE
         WHEN b.bookable_type = 'tour' THEN t.price
         WHEN b.bookable_type = 'package' THEN p.price
         ELSE NULL
-      END AS price,
-
-      -- Duration (only for package)
-      CASE
-        WHEN b.bookable_type = 'package' THEN p.duration_days
-        ELSE NULL
-      END AS duration_days,
-
-      -- Image path (optional for frontend)
-      CASE
-        WHEN b.bookable_type = 'tour' THEN t.image_path
-        WHEN b.bookable_type = 'package' THEN p.image_path
-        ELSE NULL
-      END AS image_path
+      END AS price
 
     FROM bookings b
-
-    -- Join with users table
-    JOIN users u ON b.user_id = u.user_id
-
-    -- Join with tours if bookable_type = 'tour'
-    LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
-
-    -- Join with packages if bookable_type = 'package'
-    LEFT JOIN packages p ON b.bookable_type = 'package' AND b.bookable_id = p.package_id
-
-    -- Join with admins to get admin name
+    LEFT JOIN users u ON b.user_id = u.user_id
     LEFT JOIN admins a ON b.admin_id = a.admin_id
-
-    ORDER BY b.booking_date ASC
+    LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
+    LEFT JOIN packages p ON b.bookable_type = 'package' AND b.bookable_id = p.package_id
+    ORDER BY b.booking_date DESC
   `;
-
   db.query(query, (err, results) => {
     if (err) {
       console.error('Database error:', err);
@@ -1564,9 +1513,64 @@ app.get('/view_booking', (req, res) => {
         error: err.message
       });
     }
+    
+    // Log sample data for debugging
+    if (results.length > 0) {
+      console.log('Sample booking:', {
+        id: results[0].booking_id,
+        admin_id: results[0].admin_id,
+        admin_name: results[0].admin_name
+      });
+    }
+    
     res.json({
       success: true,
       data: results
+    });
+  });
+});
+
+// Update Booking Status with Admin Tracking
+app.post('/view_booking', (req, res) => {
+  const bookingId = req.body.id;
+  const adminId = req.session?.admin?.admin_id;
+
+  if (!adminId) {
+    return res.status(401).json({ 
+      success: false, 
+      message: 'Admin not authenticated' 
+    });
+  }
+
+  const { status } = req.body;
+
+  const sql = `
+    UPDATE bookings 
+    SET status = ?, admin_id = ?
+    WHERE booking_id = ?
+  `;
+
+  db.query(sql, [status, adminId, bookingId], (err, result) => {
+    if (err) {
+      console.error('Update error:', err);
+      return res.status(500).json({ 
+        success: false, 
+        message: 'Database update failed',
+        error: err.message 
+      });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ 
+        success: false, 
+        message: 'Booking not found' 
+      });
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Booking updated successfully',
+      admin_id: adminId
     });
   });
 });
@@ -1632,94 +1636,226 @@ app.post('/api/bookings/create', (req, res) => {
   });
 });
 
-// Update Booking
-app.put('/api/bookings/:id', (req, res) => {
-  const bookingId = req.params.id;
-  const {
-    status,
-    check_in_date,
-    check_out_date,
-    ticket_count,
-    bulk_order,
-    bookable_id,
-    bookable_type
-  } = req.body;
+// app.get('/view_booking', (req, res) => {
+//   const query = `
+//     SELECT 
+//       b.booking_id, 
+//       b.status, 
+//       b.booking_date, 
+//       b.check_in_date, 
+//       b.check_out_date,
+//       b.ticket_count,
+//       b.bulk_order,
+//       b.bookable_id,
+//       b.bookable_type,
+//       u.name AS user_name,
+//       a.name AS admin_name,
 
-  // Validate bookable_type if provided
-  if (bookable_type && !['tour', 'package'].includes(bookable_type)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid bookable type"
-    });
-  }
+//       -- Get resource name based on type
+//       CASE 
+//         WHEN b.bookable_type = 'tour' THEN t.name
+//         WHEN b.bookable_type = 'package' THEN p.name
+//         ELSE 'Unknown'
+//       END AS resource_name,
 
-  // Build dynamic update query
-  const updates = [];
-  const values = [];
+//       -- Price depending on type
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.price
+//         WHEN b.bookable_type = 'package' THEN p.price
+//         ELSE NULL
+//       END AS price,
 
-  if (status !== undefined) {
-    updates.push("status = ?");
-    values.push(status);
-  }
-  if (check_in_date !== undefined) {
-    updates.push("check_in_date = ?");
-    values.push(check_in_date);
-  }
-  if (check_out_date !== undefined) {
-    updates.push("check_out_date = ?");
-    values.push(check_out_date);
-  }
-  if (ticket_count !== undefined) {
-    updates.push("ticket_count = ?");
-    values.push(ticket_count);
-  }
-  if (bulk_order !== undefined) {
-    updates.push("bulk_order = ?");
-    values.push(bulk_order);
-  }
-  if (bookable_id !== undefined) {
-    updates.push("bookable_id = ?");
-    values.push(bookable_id);
-  }
-  if (bookable_type !== undefined) {
-    updates.push("bookable_type = ?");
-    values.push(bookable_type);
-  }
+//       -- Duration (only for package)
+//       CASE
+//         WHEN b.bookable_type = 'package' THEN p.duration_days
+//         ELSE NULL
+//       END AS duration_days,
 
-  if (updates.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "No fields to update"
-    });
-  }
+//       -- Image path (optional for frontend)
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.image_path
+//         WHEN b.bookable_type = 'package' THEN p.image_path
+//         ELSE NULL
+//       END AS image_path
 
-  values.push(bookingId);
+//     FROM bookings b
+//     JOIN users u ON b.user_id = u.user_id
+//     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
+//     LEFT JOIN packages p ON b.bookable_type = 'package' AND b.bookable_id = p.package_id
+//     LEFT JOIN admins a ON p.admin_id = a.admin_id
+//     ORDER BY b.booking_date ASC
+//   `;
 
-  const sql = `UPDATE bookings SET ${updates.join(', ')} WHERE booking_id = ?`;
+//   db.query(query, (err, results) => {
+//     if (err) {
+//       console.error('Database error:', err);
+//       return res.status(500).json({ 
+//         success: false,
+//         message: 'Failed to fetch bookings',
+//         error: err.message
+//       });
+//     }
+//     res.json({
+//       success: true,
+//       data: results
+//     });
+//   });
+// });
 
-  db.query(sql, values, (err, result) => {
-    if (err) {
-      console.error('Update error:', err);
-      return res.status(500).json({
-        success: false,
-        message: "Failed to update booking",
-        error: err.message
-      });
-    }
+// // Create Booking
+// app.post('/api/bookings/create', (req, res) => {
+//   const {
+//     user_id,
+//     bookable_id,
+//     bookable_type,
+//     status = 'pending',
+//     booking_date = new Date(),
+//     check_in_date,
+//     check_out_date,
+//     ticket_count = 1,
+//     bulk_order = false
+//   } = req.body;
 
-    if (result.affectedRows === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "Booking not found"
-      });
-    }
+//   // Validation
+//   if (!user_id || !bookable_id || !bookable_type) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Missing required fields"
+//     });
+//   }
 
-    res.json({
-      success: true,
-      message: "Booking updated successfully"
-    });
-  });
-});
+//   if (!['tour', 'package'].includes(bookable_type)) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Invalid bookable type"
+//     });
+//   }
+
+//   const sql = `
+//     INSERT INTO bookings (
+//       user_id, bookable_id, bookable_type, status,
+//       booking_date, check_in_date, check_out_date,
+//       ticket_count, bulk_order
+//     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+//   `;
+
+//   const values = [
+//     user_id, bookable_id, bookable_type, status,
+//     booking_date, check_in_date, check_out_date,
+//     ticket_count, bulk_order
+//   ];
+
+//   db.query(sql, values, (err, result) => {
+//     if (err) {
+//       console.error('Create booking error:', err);
+//       return res.status(500).json({
+//         success: false,
+//         message: "Failed to create booking",
+//         error: err.message
+//       });
+//     }
+
+//     res.status(201).json({
+//       success: true,
+//       message: "Booking created successfully",
+//       booking_id: result.insertId
+//     });
+//   });
+// });
+
+// // Update Booking
+// app.post('/view_booking', (req, res) => {
+//   const bookingId = req.params.id;
+//   const {
+//     status,
+//     check_in_date,
+//     check_out_date,
+//     ticket_count,
+//     bulk_order,
+//     bookable_id,
+//     bookable_type,
+//     admin_id
+//   } = req.body;
+
+//   // Validate bookable_type if provided
+//   if (bookable_type && !['tour', 'package'].includes(bookable_type)) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Invalid bookable type"
+//     });
+//   }
+
+//   // Build dynamic update query
+//   const updates = [];
+//   const values = [];
+
+//   if (status !== undefined) {
+//     updates.push("status = ?");
+//     values.push(status);
+//   }
+//   if (check_in_date !== undefined) {
+//     updates.push("check_in_date = ?");
+//     values.push(check_in_date);
+//   }
+//   if (check_out_date !== undefined) {
+//     updates.push("check_out_date = ?");
+//     values.push(check_out_date);
+//   }
+//   if (ticket_count !== undefined) {
+//     updates.push("ticket_count = ?");
+//     values.push(ticket_count);
+//   }
+//   if (bulk_order !== undefined) {
+//     updates.push("bulk_order = ?");
+//     values.push(bulk_order);
+//   }
+//   if (bookable_id !== undefined) {
+//     updates.push("bookable_id = ?");
+//     values.push(bookable_id);
+//   }
+//   if (bookable_type !== undefined) {
+//     updates.push("bookable_type = ?");
+//     values.push(bookable_type);
+//   }
+//   if (admin_id !== undefined) {
+//   updates.push("admin_id = ?");
+//   values.push(admin_id);
+// }
+
+//   if (updates.length === 0) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "No fields to update"
+//     });
+//   }
+
+//   values.push(bookingId);
+
+//   const sql = `UPDATE bookings SET ${updates.join(', ')} WHERE booking_id = ?`;
+
+//   db.query(sql, values, (err, result) => {
+//     if (err) {
+//       console.error('Update error:', err);
+//       return res.status(500).json({
+//         success: false,
+//         message: "Failed to update booking",
+//         error: err.message
+//       });
+//     }
+
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Booking not found"
+//       });
+//     }
+
+//     res.json({
+//       success: true,
+//       message: "Booking updated successfully"
+//     });
+//   });
+// });
 
 // Delete Booking
 app.delete('/api/bookings/:id', (req, res) => {
@@ -1752,7 +1888,7 @@ app.delete('/api/bookings/:id', (req, res) => {
 });
 
 //Manage_Packages
-app.get('/packages_management', (req, res) => {
+app.get('/manage_packages', (req, res) => {
   const sql = `
     SELECT p.*, a.name AS admin_name 
     FROM packages p
@@ -1764,6 +1900,7 @@ app.get('/packages_management', (req, res) => {
     res.json(result);
   });
 });
+
 
 //Add Packages
 app.post('/add_packages', uploadPackageImage, (req, res) => {

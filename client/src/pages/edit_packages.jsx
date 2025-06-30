@@ -61,7 +61,7 @@ const EditPackages = () => {
     if (message.text) {
       const timer = setTimeout(() => {
         setMessage({ type: '', text: '' });
-      }, 5000);
+      }, 3000);
       return () => clearTimeout(timer);
     }
   }, [message]);

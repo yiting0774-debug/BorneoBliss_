@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 const api = axios.create({
@@ -13,10 +13,21 @@ const AddPackages = () => {
     price: '',
     duration_days: '',
     image: '',
-    admin_id: 1, // optionally hardcoded or derived from session
+    admin_id: 1,
   });
 
   const [message, setMessage] = useState({ text: '', type: '' });
+
+  // Auto-dismiss message after 5 seconds
+  useEffect(() => {
+    let timer;
+    if (message.text) {
+      timer = setTimeout(() => {
+        setMessage({ text: '', type: '' });
+      }, 3000); 
+    }
+    return () => clearTimeout(timer); // Cleanup on unmount
+  }, [message.text]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -49,7 +60,7 @@ const AddPackages = () => {
     data.append("price", parseFloat(price));
     data.append("duration_days", parseInt(duration_days));
     data.append("admin_id", admin_id);
-    data.append("package_image", image);// field should match backend multer handler
+    data.append("package_image", image);
 
     try {
       const res = await api.post("/add_packages", data, {
@@ -61,6 +72,7 @@ const AddPackages = () => {
         type: "success",
       });
 
+      // Reset form
       setFormData({
         name: '',
         description: '',
@@ -142,7 +154,7 @@ const AddPackages = () => {
           style={inputStyle}
         />
 
-        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price (USD):</label>
+        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price (RM):</label>
         <input
           id="price"
           type="number"

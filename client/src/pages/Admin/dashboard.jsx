@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import Loading from '../../components/loading';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminDashboard() {
+  const { t } = useTranslation();
   const [adminData, setAdminData] = useState(null);
   const [adminCount, setAdminCount] = useState(0);
   const [tourCount, setTourCount] = useState(0);
@@ -50,39 +52,41 @@ export default function AdminDashboard() {
 
   if (!adminData) {
     // Fallback if no adminData after loading
-    return <div>No admin data available.</div>;
+    return <div>{t("mssg.no_admin")}</div>;
   }
 
   return (
     <div className="font-sans p-6 bg-gray-100 min-h-screen">
       <div className="flex justify-between items-start mb-6">
         <div>
-          <h2 className="text-2xl font-bold">Welcome, {adminData.name}</h2>
-          <p className="text-gray-600">Admin Email: {adminData.email}</p>
+          <h2 className="text-2xl font-bold">{t("welcome")}, {adminData.name}</h2>
+          <p className="text-gray-600">{t("admin.mail")}: {adminData.email}</p>
         </div>
-        <a href="/logout" className="text-blue-600 font-semibold hover:underline">Logout</a>
+        <a href="/logout" className="text-blue-600 font-semibold hover:underline">{t("logout").toUpperCase()}</a>
       </div>
-      <div className="flex flex-wrap gap-5">
-         <Card title="Admins" count={adminCount} link="/admin/management" />
-         <Card title="Tours" count={tourCount} link="/manage_tour" />
-         <Card title="Packages" count={packageCount} link="/manage_packages" />
-         <Card title="Bookings" count={bookingCount} link="/view_booking" />
-         <Card title="Payments" count={paymentCount} link="/verify_payment" />
-         <Card title="Feedbacks" count={feedbackCount} link="/feedback_management" />
-         <Card title="Users" count={userCount} link="/user_management" />
-         <Card title="Business Accounts" count={businessCount} link="/business/management" />
-      </div>
+        <div className="flex flex-wrap gap-5">
+          <Card titleKey="admin" count={adminCount} link="/admin/management" />
+          <Card titleKey="tour" count={tourCount} link="/manage_tour" />
+          <Card titleKey="packages" count={packageCount} link="/manage_packages" />
+          <Card titleKey="book" count={bookingCount} link="/view_booking" />
+          <Card titleKey="payment" count={paymentCount} link="/verify_payment" />
+          <Card titleKey="feedback" count={feedbackCount} link="/feedback_management" />
+          <Card titleKey="user" count={userCount} link="/user_management" />
+          <Card titleKey="ba" count={businessCount} link="/business/management" />
+        </div>
     </div>
   );
 }
 
-function Card({ title, count, link }) {
+function Card({ titleKey, count, link }) {
+  const { t } = useTranslation();
+
   return (
     <div className="bg-white border border-gray-300 p-5 rounded-lg shadow-md w-64">
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      <p className="text-gray-700 mb-3">Total: {count}</p>
+      <h3 className="text-xl font-semibold mb-2">{t(`admin.${titleKey}`)}</h3>
+      <p className="text-gray-700 mb-3">{t("admin.total")}: {count}</p>
       <a href={link} className="text-blue-500 hover:underline">
-        Manage {title}
+        {t(`admin.manage_${titleKey}`)}
       </a>
     </div>
   );

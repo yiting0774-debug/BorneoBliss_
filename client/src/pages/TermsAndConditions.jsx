@@ -1,6 +1,5 @@
 import Header from "../components/header";
 import Footer from "../components/footer";
-import { motion } from "framer-motion";
 import { FaRegFileAlt, FaMoneyCheckAlt, FaGlobeAsia, FaUserShield, FaPassport, FaUmbrellaBeach } from "react-icons/fa";
 
 const terms = [

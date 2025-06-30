@@ -141,7 +141,7 @@ const generateReport = () => {
     <div className="min-h-screen bg-gradient-to-tr from-gray-50 to-white text-gray-900 font-sans px-4 md:px-10 py-8">
       <header className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
 
-        <Sidebar />
+        {/* <Sidebar /> */}
 
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>

@@ -1,6 +1,5 @@
 import Header from "../components/header";
 import Footer from "../components/footer";
-import { motion } from "framer-motion";
 import { ShieldCheck, MailOpen, LockKeyhole } from "lucide-react";
 
 export default function privacyPolicy() {

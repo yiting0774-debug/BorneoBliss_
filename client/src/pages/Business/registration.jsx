@@ -278,7 +278,7 @@ import axios from 'axios';
 import Header from '../../components/header';
 import Footer from '../../components/footer';
 import PhoneInput from 'react-phone-number-input';
-import { useTranslation } from 'react-i18next'; 
+// import { useTranslation } from 'react-i18next'; 
 import 'react-phone-number-input/style.css';
 import { CitySelect, CountrySelect, StateSelect } from "react-country-state-city";
 import "react-country-state-city/dist/react-country-state-city.css";
@@ -381,7 +381,7 @@ function StepActions({ step, setStep, isFinal = false, onNext }) {
 }
 
 export default function BusinessRegister() {
-  const { t } = useTranslation();
+  // const { t } = useTranslation();
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState({ text: '', type: '' });
   const [formData, setFormData] = useState({
@@ -394,7 +394,7 @@ export default function BusinessRegister() {
   const [touched, setTouched] = useState({});
   const [countryid, setCountryid] = useState(0);
   const [stateid, setStateid] = useState(0);
-  const [countryCode, setCountryCode] = useState('');
+  // const [countryCode, setCountryCode] = useState('');
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState('');
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -701,7 +701,7 @@ useEffect(() => {
                     postal_code: ''
                   }));
                   setCountryid(e.id);
-                  setCountryCode(e.iso2);
+                  // setCountryCode(e.iso2);
                   setErrors(prev => ({ ...prev, country: '', state: '', city: '' }));
                 }}
                 placeHolder="Select Country"

@@ -1,6 +1,5 @@
 import Header from "../components/header";
 import Footer from "../components/footer";
-import { motion } from "framer-motion";
 import { FaCalendarTimes, FaRegSmileBeam, FaPlaneSlash, FaExclamationTriangle } from "react-icons/fa";
 
 const policies = [

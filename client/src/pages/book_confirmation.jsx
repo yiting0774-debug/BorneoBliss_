@@ -6,6 +6,7 @@ const BookConfirmation = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const booking_id = location.state?.booking_id;
+
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(null);
   const [message, setMessage] = useState({ text: '', type: '' });

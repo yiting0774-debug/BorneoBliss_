@@ -98,42 +98,35 @@ export default function ForgotPassword() {
     }
   };
 
-    const handleReset = async (e) => {
-      e.preventDefault();
-      setMessage({ text: '', type: '' });
+  const handleReset = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setMessage({ text: '', type: '' });
 
-      if (formData.newPassword.length < 8) {
-        setFormData(prev => ({ ...prev, newPassword: '' })); // clear input
-        setMessage({ text: 'Password must be at least 8 characters long. Please re-enter.', type: 'error' });
-        return;
+    try {
+      const res = await fetch('http://localhost:5174/reset-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          name: formData.username, 
+          otp: formData.otp, 
+          newPassword: formData.newPassword 
+        })
+      });
+      const data = await res.json();
+
+      if (res.ok) {
+        setMessage({ text: data.message, type: 'success' });
+        setTimeout(() => navigate('/login'), 2000);
+      } else {
+        throw new Error(data.message || 'Password reset failed');
       }
-
-      setLoading(true);
-
-      try {
-        const res = await fetch('http://localhost:5174/reset-password', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ 
-            name: formData.username, 
-            otp: formData.otp, 
-            newPassword: formData.newPassword 
-          })
-        });
-        const data = await res.json();
-
-        if (res.ok) {
-          setMessage({ text: data.message, type: 'success' });
-          setTimeout(() => navigate('/login'), 2000);
-        } else {
-          throw new Error(data.message || 'Password reset failed');
-        }
-      } catch (error) {
-        handleError(error, error.message || 'An error occurred during password reset.');
-      } finally {
-        setLoading(false);
-      }
-    };
+    } catch (error) {
+      handleError(error, error.message || 'An error occurred during password reset.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -193,10 +186,10 @@ export default function ForgotPassword() {
               <p className="mb-4">OTP will be sent to: <strong>{formData.email}</strong></p>
               <button
                 onClick={handleSendOtp}
-                disabled={loading}
+                disabled={<Loading />}
                 className="w-full p-2 text-white bg-blue-600 rounded-md hover:bg-blue-700 disabled:bg-gray-400"
               >
-                {loading ? 'Sending OTP...' : 'Send OTP'}
+                {<Loading /> ? 'Sending OTP...' : 'Send OTP'}
               </button>
             </div>
           )}
@@ -238,7 +231,7 @@ export default function ForgotPassword() {
                   onChange={handleChange}
                   disabled={loading}
                   required
-                  minLength={8}
+                  minLength={6}
                   className="w-full p-2 mt-1 border rounded-md"
                 />
               </div>

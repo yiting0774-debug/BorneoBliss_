@@ -22,9 +22,6 @@ export default function PaymentConfirmation() {
   const [error, setError] = useState("");
   const [fetchError, setFetchError] = useState("");
   const [uploadError, setUploadError] = useState("");
-  const [paymentProof, setPaymentProof] = useState(null);
-  const [paymentMethod, setPaymentMethod] = useState('');
-  const [error, setError] = useState('');
 
   const [contact, setContact] = useState({ firstName: "", lastName: "", email: "", phone: "" });
   const [activity, setActivity] = useState({
@@ -325,12 +322,6 @@ export default function PaymentConfirmation() {
                 </div>
               )}
 
-              {/* {paymentMethod === 'stripe' && (
-                <button onClick={handleStripe} className="w-full px-6 py-3 bg-black text-white rounded hover:bg-gray-800">
-                  Proceed with Stripe
-                </button>
-              )} */}
-
               <button
                 onClick={handleFinalSubmit}
                 disabled={
@@ -345,49 +336,6 @@ export default function PaymentConfirmation() {
               >
                 {paymentMethod === "bank" ? "Continue to Upload Payment Proof" : "Submit Payment"}
               </button>
-              {paymentMethod === 'stripe' && (
-                <button onClick={handleStripe} className="w-full px-6 py-3 bg-black text-white rounded hover:bg-gray-800">
-                  Proceed with Stripe
-                </button>
-              )}
-
-              {/* Upload Payment Proof */}
-              <div className="mt-6">
-                <h4 className="font-semibold text-sm mb-2">Upload Payment Proof</h4>
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={(e) => setPaymentProof(e.target.files[0])}
-                  className="mb-2"
-              />
-                <button
-                  onClick={async () => {
-                    if (!paymentProof) return alert("Please select a file.");
-
-                    const formData = new FormData();
-                    formData.append("payment__proof", paymentProof);
-                    formData.append("booking_id", tourId); // or booking_id if different
-
-                    try {
-                      const res = await axios.post(
-                        "http://localhost:5174/upload_payment_proof",
-                        formData,
-                        {
-                          headers: { "Content-Type": "multipart/form-data" },
-                          withCredentials: true
-                        }
-                      );
-                      alert(res.data.message || "Uploaded!");
-                    } catch (err) {
-                      console.error(err);
-                      alert("Upload failed.");
-                    }
-                  }}
-                  className="bg-green-600 text-white px-4 py-2 rounded"
-                >
-                  Submit Proof
-                </button>
-              </div>
             </>
           ) : (
             <p className="text-sm text-gray-500">Please complete Step ② first.</p>

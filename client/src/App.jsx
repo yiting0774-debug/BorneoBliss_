@@ -16,11 +16,11 @@ import Account_management from "./pages/account_management";
 import LogoutPage from "./pages/logout";
 import CancellationPolicy from "./pages/CancellationPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
-// import PrivacyPolicy from "./pages/privacyPolicy";
-// import AboutUs from "./pages/AboutUs";
+import PrivacyPolicy from "./pages/privacyPolicy";
+import AboutUs from "./pages/AboutUs";
 import FAQs from "./pages/FAQs";
-// import CancellationPolicy from "./pages/CancellationPolicy";
-// import TermsAndConditions from "./pages/TermsAndConditions";
+import CancellationPolicy from "./pages/CancellationPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
@@ -34,9 +34,6 @@ import DeleteTour from "./pages/delete_tour";
 import UpdateTour from "./pages/update_tour";
 import BookTour from "./pages/book_tour";
 import ViewTour from "./pages/view_tours";
-import AddPackages from "./pages/add_packages";
-import EditPackages from "./pages/edit_packages.jsx";
-import ManagePackages from "./pages/manage_packages.jsx";
 /* -------------------------------------------------------------------- */
 {/* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
@@ -113,9 +110,6 @@ export default function App() {
           <Route path="/view_booking" element={<ViewBookings />} />
           <Route path="/ManageDiscount" element={<ManageDiscount />} />
           <Route path="/AddDiscount" element={<AddDiscount />} />
-          <Route path="/add_packages" element={<AddPackages />} />
-          <Route path="/edit_packages" element={<EditPackages />} />
-          <Route path="/manage_packages" element={<ManagePackages />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

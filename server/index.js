@@ -485,7 +485,7 @@ app.post('/personal/registration', upload.single('profile_picture'), async (req,
         if (err) {
           console.error("Registration error:", err);
           if (err.code === 'ER_DUP_ENTRY') {
-            return res.json({ message: 'Email or user already exists' });
+            return res.json({ message: 'This email already exists. Please enter a different email address.' });
           }
           return res.json({ message: 'Error during registration.' });
         }

@@ -361,75 +361,207 @@ const VerifyPayment = () => {
   };
 
   // Export to PDF function
-  const exportToPDF = async () => {
-    if (!payments.length) {
-      setMessage({ text: 'No data to export', type: 'error' });
-      return;
+// Export to PDF function - Fixed Version
+const exportToPDF = async () => {
+  if (!payments.length) {
+    setMessage({ text: 'No data to export', type: 'error' });
+    return;
+  }
+
+  setExportLoading(prev => ({ ...prev, pdf: true }));
+
+  try {
+    // 1. Load dependencies with retry and timeout
+    const loadWithRetry = async (url, retries = 3) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          await loadScript(url);
+          return;
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+    };
+
+    await Promise.race([
+      Promise.all([
+        loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      ]),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('PDF export timed out')), 15000))
+    ]);
+
+    if (!window.jspdf?.jsPDF) {
+      throw new Error('PDF library not properly initialized');
     }
 
-    setExportLoading(prev => ({ ...prev, pdf: true }));
+    const { jsPDF } = window.jspdf;
+    
+    // 2. Create PDF document with better metadata
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      compress: true
+    });
 
-    try {
-      // Load jsPDF and autotable from CDN
-      await Promise.all([
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
-      ]);
+    doc.setProperties({
+      title: 'Payment Records',
+      subject: 'Payment verification records',
+      author: 'Your Application Name',
+      keywords: 'payments, records, export',
+      creator: 'Your Application Name'
+    });
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const title = "Payment Records";
-      const headers = [
-        '#',
-        'Payment ID',
-        'User',
-        'Booking ID',
-        'Type',
-        'Amount',
-        'Status',
-        'Transaction Date',
-        'Payment Proof',
-        'Managed By'
-      ];
-      
-      const data = payments.map((payment, index) => [
-        index + 1,
-        payment.payment_id,
-        payment.user_name || '-',
-        payment.booking_id || '-',
-        payment.bookable_type === 'tour' ? 'Tour' : 'Package',
-        `RM ${payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"}`,
-        payment.status === "paid" ? "Paid" : payment.status === "failed" ? "Failed" : "Pending",
-        formatDate(payment.transaction_date),
-        payment.payment_proof || '-',
-        payment.admin_name || '-'
-      ]);
+    const title = "Payment Records";
+    const headers = [
+      '#',
+      'Payment ID',
+      'User',
+      'Booking ID',
+      'Type',
+      'Amount',
+      'Status',
+      'Transaction Date',
+      'Payment Proof',
+      'Managed By'
+    ];
+    
+    // 3. Prepare data with proper error handling
+    const data = payments.map((payment, index) => {
+      try {
+        return [
+          index + 1,
+          payment.payment_id || '-',
+          payment.user_name || '-',
+          payment.booking_id || '-',
+          payment.bookable_type === 'tour' ? 'Tour' : 'Package',
+          `RM ${payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"}`,
+          payment.status === "paid" ? "Paid" : 
+            payment.status === "failed" ? "Failed" : "Pending",
+          payment.transaction_date ? formatDate(payment.transaction_date) : '-',
+          payment.payment_proof || '-',
+          payment.admin_name || '-'
+        ];
+      } catch (err) {
+        console.error('Error processing payment:', payment, err);
+        return Array(headers.length).fill('ERROR');
+      }
+    }).filter(row => !row.includes('ERROR'));
 
-      doc.text(title, 14, 15);
+    // 4. Add title and page number
+    doc.setFontSize(16);
+    doc.text(title, 14, 15);
+    doc.setFontSize(10);
+    doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
+
+    // 5. Configure table styles
+    const tableConfig = {
+      head: [headers],
+      startY: 20,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [41, 128, 185],
+        textColor: 255,
+        fontStyle: 'bold',
+        fontSize: 9
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245]
+      },
+      margin: { top: 20 },
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        overflow: 'linebreak',
+        minCellHeight: 8
+      },
+      columnStyles: {
+        0: { cellWidth: 8 }, // #
+        1: { cellWidth: 25 }, // Payment ID
+        2: { cellWidth: 20 }, // User
+        3: { cellWidth: 20 }, // Booking ID
+        4: { cellWidth: 15 }, // Type
+        5: { cellWidth: 15 }, // Amount
+        6: { cellWidth: 15 }, // Status
+        7: { cellWidth: 20 }, // Transaction Date
+        8: { cellWidth: 30 }, // Payment Proof
+        9: { cellWidth: 20 }  // Managed By
+      }
+    };
+
+    // 6. Process in chunks with page numbers
+    const itemsPerPage = 40;
+    let pageNumber = 1;
+
+    if (data.length > itemsPerPage) {
+      for (let i = 0; i < data.length; i += itemsPerPage) {
+        if (i > 0) {
+          doc.addPage();
+          pageNumber++;
+          doc.text(`Page ${pageNumber}`, doc.internal.pageSize.width - 20, 15);
+        }
+        
+        const pageData = data.slice(i, i + itemsPerPage);
+        
+        doc.autoTable({
+          ...tableConfig,
+          body: pageData,
+          didDrawPage: (data) => {
+            // Footer with page number
+            doc.setFontSize(8);
+            doc.text(
+              `Page ${pageNumber} of ${Math.ceil(data.length / itemsPerPage)}`,
+              data.settings.margin.left,
+              doc.internal.pageSize.height - 10
+            );
+          }
+        });
+
+        // Small delay to prevent UI freezing
+        if (i + itemsPerPage < data.length) {
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      }
+    } else {
       doc.autoTable({
-        head: [headers],
+        ...tableConfig,
         body: data,
-        startY: 20,
-        theme: 'grid',
-        headStyles: {
-          fillColor: [41, 128, 185],
-          textColor: 255,
-          fontStyle: 'bold'
-        },
-        alternateRowStyles: {
-          fillColor: [245, 245, 245]
-        },
-        margin: { top: 20 }
+        didDrawPage: (data) => {
+          // Footer with page number
+          doc.setFontSize(8);
+          doc.text(
+            'Page 1 of 1',
+            data.settings.margin.left,
+            doc.internal.pageSize.height - 10
+          );
+        }
       });
-
-      doc.save('Payments.pdf');
-    } catch (err) {
-      console.error("PDF export error:", err);
-      setMessage({ text: 'Failed to export to PDF', type: 'error' });
-    } finally {
-      setExportLoading(prev => ({ ...prev, pdf: false }));
     }
-  };
+
+    // 7. Save the PDF
+    doc.save('Payment_Records.pdf');
+    
+    setMessage({ 
+      type: 'success' 
+    });
+
+  } catch (err) {
+    console.error("PDF export error:", {
+      error: err,
+      paymentsCount: payments.length,
+      timestamp: new Date().toISOString()
+    });
+    
+    setMessage({ 
+      text: `PDF export failed: ${err.message}`,
+      type: 'error' 
+    });
+    
+  } finally {
+    setExportLoading(prev => ({ ...prev, pdf: false }));
+  }
+};
 
   // Print function
   const printTable = () => {

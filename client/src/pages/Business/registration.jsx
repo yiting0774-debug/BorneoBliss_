@@ -283,6 +283,7 @@ import 'react-phone-number-input/style.css';
 import { CitySelect, CountrySelect, StateSelect } from "react-country-state-city";
 import "react-country-state-city/dist/react-country-state-city.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import { useNavigate } from 'react-router-dom';
 
 const SvgIcons = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="hidden">
@@ -383,6 +384,7 @@ function StepActions({ step, setStep, isFinal = false, onNext }) {
 
 export default function BusinessRegister() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [message, setMessage] = useState({ text: '', type: '' });
   const [formData, setFormData] = useState({
@@ -577,14 +579,18 @@ const handleSubmit = async (e) => {
   e.preventDefault();
 
   const submissionErrors = {};
-  Object.keys(requiredFieldsByStep).flatMap(step => requiredFieldsByStep[step]).forEach(field => {
-    const error = validateField(field, formData[field]);
-    if (error) submissionErrors[field] = error;
-  });
+  Object.keys(requiredFieldsByStep)
+    .flatMap(step => requiredFieldsByStep[step])
+    .forEach(field => {
+      const error = validateField(field, formData[field]);
+      if (error) submissionErrors[field] = error;
+    });
 
   if (Object.keys(submissionErrors).length > 0) {
     setErrors(submissionErrors);
-    setTouched(Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true])));
+    setTouched(
+      Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true]))
+    );
     setMessage({ type: 'error', text: 'Please fix all errors before submitting' });
     return;
   }
@@ -595,15 +601,22 @@ const handleSubmit = async (e) => {
       name: formData.company_name,
     });
 
-    setMessage({ type: 'success', text: res.data.message || 'Registration successful!' });
+    if (res.data && res.data.success) {
+      setMessage({ type: 'success', text: res.data.message || 'Registration successful!' });
+      setTimeout(() => navigate('/login'), 2000);
+    } else {
+      throw new Error(res.data?.message || 'Registration failed.');
+    }
+
   } catch (error) {
     console.error("Submission error:", error.response?.data || error.message);
-    setMessage({ 
-      type: 'error', 
-      text: error.response?.data?.message || 'Registration failed. Please try again.' 
+    setMessage({
+      type: 'error',
+      text: error.response?.data?.message || error.message || 'Registration failed. Please try again.'
     });
   }
-}; 
+};
+
 
 useEffect(() => {
   if (message.text) {

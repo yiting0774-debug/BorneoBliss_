@@ -790,109 +790,266 @@ const AdminManage = () => {
     const date = new Date(dateString);
     return date.toLocaleDateString();
   };
+// Export to Excel function with enhanced error handling
+const exportToExcel = async () => {
+  if (!admins?.length) {
+    setMessage({ text: 'No admin data to export', type: 'error' });
+    return;
+  }
 
-  // Export to Excel function
-  const exportToExcel = async () => {
-    if (!admins.length) {
-      setMessage({ text: 'No data to export', type: 'error' });
-      return;
-    }
+  setExportLoading(prev => ({ ...prev, excel: true }));
 
-    setExportLoading(prev => ({ ...prev, excel: true }));
-
-    try {
-      // Load SheetJS from CDN
-      await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
-      
-      const worksheet = window.XLSX.utils.json_to_sheet(
-        admins.map((admin, index) => ({
-          '#': index + 1,
-          'ID': admin.admin_id,
-          'Name': admin.name,
-          'Phone': admin.phone,
-          'Email': admin.email,
-          'Created At': formatDate(admin.created_at)
-        }))
-      );
-      
-      const workbook = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Admins");
-      window.XLSX.writeFile(workbook, "Admin_Records.xlsx", { compression: true });
-    } catch (err) {
-      console.error("Excel export error:", err);
-      setMessage({ text: 'Failed to export to Excel', type: 'error' });
-    } finally {
-      setExportLoading(prev => ({ ...prev, excel: false }));
-    }
-  };
-
-  // Export to PDF function
-  const exportToPDF = async () => {
-    if (!admins.length) {
-      setMessage({ text: 'No data to export', type: 'error' });
-      return;
-    }
-
-    setExportLoading(prev => ({ ...prev, pdf: true }));
-
-    try {
-      // Load jsPDF and autotable from CDN
-      await Promise.all([
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
-      ]);
-
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const title = "Admin Records";
-      const headers = [
-        '#',
-        'ID',
-        'Name',
-        'Phone',
-        'Email',
-        'Created At'
-      ];
-      
-      const data = admins.map((admin, index) => [
-        index + 1,
-        admin.admin_id,
-        admin.name,
-        admin.phone,
-        admin.email,
-        formatDate(admin.created_at)
-      ]);
-
-      doc.text(title, 14, 15);
-      doc.autoTable({
-        head: [headers],
-        body: data,
-        startY: 20,
-        theme: 'grid',
-        headStyles: {
-          fillColor: [41, 128, 185],
-          textColor: 255,
-          fontStyle: 'bold'
-        },
-        alternateRowStyles: {
-          fillColor: [245, 245, 245]
-        },
-        margin: { top: 20 },
-        styles: {
-          fontSize: 8,
-          cellPadding: 2,
-          overflow: 'linebreak'
+  try {
+    // 1. Enhanced script loading with retry and timeout
+    const loadWithRetry = async (url, retries = 3) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          await loadScript(url);
+          return;
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(resolve => setTimeout(resolve, 1000));
         }
-      });
+      }
+    };
 
-      doc.save('Admin_Records.pdf');
-    } catch (err) {
-      console.error("PDF export error:", err);
-      setMessage({ text: 'Failed to export to PDF', type: 'error' });
-    } finally {
-      setExportLoading(prev => ({ ...prev, pdf: false }));
+    await Promise.race([
+      loadWithRetry('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js'),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('Excel export timed out')), 10000))
+    ]);
+
+    if (!window.XLSX) {
+      throw new Error('Excel library not loaded properly');
     }
-  };
+
+    // 2. Safe data preparation with error handling
+    const excelData = admins.map((admin, index) => {
+      try {
+        return {
+          '#': index + 1,
+          'ID': admin.admin_id || '-',
+          'Name': admin.name || '-',
+          'Phone': admin.phone || '-',
+          'Email': admin.email || '-',
+          'Created At': admin.created_at ? formatDate(admin.created_at) : '-'
+        };
+      } catch (err) {
+        console.error('Error processing admin:', admin, err);
+        return null;
+      }
+    }).filter(Boolean);
+
+    if (excelData.length === 0) {
+      throw new Error('No valid data to export after processing');
+    }
+
+    // 3. Create worksheet and workbook
+    const worksheet = window.XLSX.utils.json_to_sheet(excelData);
+    const workbook = window.XLSX.utils.book_new();
+    window.XLSX.utils.book_append_sheet(workbook, worksheet, "Admins");
+    
+    // 4. Save with timestamp in filename
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    window.XLSX.writeFile(workbook, `Admin_Records_${timestamp}.xlsx`, { 
+      compression: true,
+      bookType: 'xlsx'
+    });
+
+    setMessage({ 
+      type: 'success' 
+    });
+
+  } catch (err) {
+    console.error("Excel export error:", {
+      error: err,
+      adminsCount: admins.length,
+      timestamp: new Date().toISOString()
+    });
+    
+    setMessage({ 
+      text: `Excel export failed: ${err.message}`,
+      type: 'error' 
+    });
+  } finally {
+    setExportLoading(prev => ({ ...prev, excel: false }));
+  }
+};
+
+// Export to PDF function with enhanced error handling
+const exportToPDF = async () => {
+  if (!admins?.length) {
+    setMessage({ text: 'No admin data to export', type: 'error' });
+    return;
+  }
+
+  setExportLoading(prev => ({ ...prev, pdf: true }));
+
+  try {
+    // 1. Enhanced script loading with retry and timeout
+    const loadWithRetry = async (url, retries = 3) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          await loadScript(url);
+          return;
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          await new Promise(resolve => setTimeout(resolve, 1000));
+        }
+      }
+    };
+
+    await Promise.race([
+      Promise.all([
+        loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      ]),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('PDF export timed out')), 15000))
+    ]);
+
+    if (!window.jspdf?.jsPDF) {
+      throw new Error('PDF library not loaded properly');
+    }
+
+    const { jsPDF } = window.jspdf;
+    
+    // 2. Create PDF with metadata and landscape orientation
+    const doc = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      compress: true
+    });
+
+    doc.setProperties({
+      title: 'Admin Records',
+      subject: 'Admin management records',
+      author: 'Your Application',
+      keywords: 'admins, export, records'
+    });
+
+    const title = "Admin Records";
+    const headers = ['#', 'ID', 'Name', 'Phone', 'Email', 'Created At'];
+    
+    // 3. Safe data preparation with error handling
+    const data = admins.map((admin, index) => {
+      try {
+        return [
+          index + 1,
+          admin.admin_id || '-',
+          admin.name || '-',
+          admin.phone || '-',
+          admin.email || '-',
+          admin.created_at ? formatDate(admin.created_at) : '-'
+        ];
+      } catch (err) {
+        console.error('Error processing admin:', admin, err);
+        return Array(headers.length).fill('ERROR');
+      }
+    }).filter(row => !row.includes('ERROR'));
+
+    if (data.length === 0) {
+      throw new Error('No valid data to export after processing');
+    }
+
+    // 4. Add title and page info
+    doc.setFontSize(16);
+    doc.text(title, 14, 15);
+    doc.setFontSize(10);
+    doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
+
+    // 5. Configure table with proper column widths
+    const tableConfig = {
+      head: [headers],
+      startY: 20,
+      theme: 'grid',
+      headStyles: {
+        fillColor: [41, 128, 185],
+        textColor: 255,
+        fontStyle: 'bold',
+        fontSize: 9
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245]
+      },
+      margin: { top: 20 },
+      styles: {
+        fontSize: 8,
+        cellPadding: 2,
+        overflow: 'linebreak',
+        minCellHeight: 8
+      },
+      columnStyles: {
+        0: { cellWidth: 8 },   // #
+        1: { cellWidth: 15 },  // ID
+        2: { cellWidth: 30 },  // Name
+        3: { cellWidth: 20 },  // Phone
+        4: { cellWidth: 40 },  // Email (wider for email addresses)
+        5: { cellWidth: 20 }   // Created At
+      },
+      didDrawPage: (data) => {
+        // Footer with page number
+        doc.setFontSize(8);
+        doc.text(
+          `Page ${data.pageNumber} of ${data.pageCount}`,
+          data.settings.margin.left,
+          doc.internal.pageSize.height - 10
+        );
+      }
+    };
+
+    // 6. Process data in chunks if needed
+    const itemsPerPage = 40;
+    if (data.length > itemsPerPage) {
+      let pageNumber = 1;
+      
+      for (let i = 0; i < data.length; i += itemsPerPage) {
+        if (i > 0) {
+          doc.addPage();
+          pageNumber++;
+          doc.text(`Page ${pageNumber}`, doc.internal.pageSize.width - 20, 15);
+        }
+        
+        const pageData = data.slice(i, i + itemsPerPage);
+        doc.autoTable({
+          ...tableConfig,
+          body: pageData,
+          pageNumber: pageNumber
+        });
+
+        // Small delay to prevent UI freezing
+        await new Promise(resolve => setTimeout(resolve, 50));
+      }
+    } else {
+      doc.autoTable({
+        ...tableConfig,
+        body: data,
+        pageNumber: 1,
+        pageCount: 1
+      });
+    }
+
+    // 7. Save with timestamp in filename
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    doc.save(`Admin_Records_${timestamp}.pdf`);
+    
+    setMessage({ 
+      type: 'success' 
+    });
+
+  } catch (err) {
+    console.error("PDF export error:", {
+      error: err,
+      adminsCount: admins.length,
+      timestamp: new Date().toISOString()
+    });
+    
+    setMessage({ 
+      text: `PDF export failed: ${err.message}`,
+      type: 'error' 
+    });
+  } finally {
+    setExportLoading(prev => ({ ...prev, pdf: false }));
+  }
+};
 
   // Print function
   const printTable = () => {

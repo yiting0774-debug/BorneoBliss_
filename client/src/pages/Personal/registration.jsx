@@ -52,7 +52,8 @@ export default function PersonalRegister() {
   const [postalCodeError, setPostalCodeError] = useState('');
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+   const [showCreatePassword, setShowCreatePassword] = useState(false);
+   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const securityQuestions = [
     "What was your first pet's name?",
@@ -706,30 +707,43 @@ const handleSubmit = async (e) => {
                         )}
                       </div>
 
-                      {/* Password */}
-                      <div>
-                        <label htmlFor="password" className="block mb-1 font-medium text-gray-700">Password *</label>
-                        <input
-                          id="password"
-                          type="password"
-                          name="password"
-                          value={formData.password}
-                          onChange={handleChange}
-                          onBlur={() => handleBlur('password')}
-                          className={`w-full p-2 border rounded-md ${
-                            touched.password && errors.password ? 'border-red-500' : 'border-gray-300'
-                          } focus:ring-blue-500 focus:border-blue-500`}
-                          placeholder="Enter password"
-                          aria-invalid={!!errors.password}
-                          aria-describedby="password-error"
-                        />
-                        {touched.password && errors.password && (
-                          <p id="password-error" className="mt-1 text-sm text-red-600">{errors.password}</p>
-                        )}
-                      </div>
+{/* Password */}
+<div className="relative mb-4">
+  <label htmlFor="password" className="block mb-1 font-medium text-gray-700">Password *</label>
+
+  <div className="relative">
+    <input
+      id="password"
+      type={showCreatePassword ? "text" : "password"}
+      name="password"
+      value={formData.password}
+      onChange={handleChange}
+      onBlur={() => handleBlur('password')}
+      className={`w-full p-2 pr-10 border rounded-md ${
+        touched.password && errors.password ? 'border-red-500' : 'border-gray-300'
+      } focus:ring-blue-500 focus:border-blue-500`}
+      placeholder="Enter password"
+      aria-invalid={!!errors.password}
+      aria-describedby="password-error"
+    />
+
+    <button
+      type="button"
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800"
+      onClick={() => setShowCreatePassword(!showCreatePassword)}
+      aria-label={showCreatePassword ? "Hide password" : "Show password"}
+    >
+      {showCreatePassword ? <FaEyeSlash /> : <FaEye />}
+    </button>
+  </div>
+
+  {touched.password && errors.password && (
+    <p id="password-error" className="mt-1 text-sm text-red-600">{errors.password}</p>
+  )}
+</div>
 
 {/* Confirm Password */}
-<div className="relative">
+<div className="relative mb-4">
   <label htmlFor="confirmPassword" className="block mb-1 font-medium text-gray-700">
     Confirm Password *
   </label>
@@ -743,8 +757,8 @@ const handleSubmit = async (e) => {
       onChange={handleChange}
       onBlur={() => handleBlur('confirmPassword')}
       className={`w-full p-2 pr-10 border rounded-md ${
-        touched.confirmPassword && errors.confirmPassword 
-          ? 'border-red-500' 
+        touched.confirmPassword && errors.confirmPassword
+          ? 'border-red-500'
           : 'border-gray-300'
       } focus:ring-blue-500 focus:border-blue-500`}
       placeholder="Confirm password"
@@ -752,7 +766,6 @@ const handleSubmit = async (e) => {
       aria-describedby="confirmPassword-error"
     />
 
-    {/* Toggle Icon Button - Centered Vertically */}
     <button
       type="button"
       className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800"

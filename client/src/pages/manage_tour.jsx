@@ -313,69 +313,171 @@ const ManageTours = () => {
   };
 
   const exportToPDF = async () => {
-    if (!tours.length) {
-      setMessage({ text: 'No data to export', type: 'error' });
+    if (!tours?.length) {
+      setMessage({ text: 'No tour data to export', type: 'error' });
       return;
     }
 
     setExportLoading(prev => ({ ...prev, pdf: true }));
 
     try {
-      await Promise.all([
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      // 1. Enhanced script loading with retry and timeout
+      const loadWithRetry = async (url, retries = 3) => {
+        for (let i = 0; i < retries; i++) {
+          try {
+            await loadScript(url);
+            return;
+          } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        }
+      };
+
+      await Promise.race([
+        Promise.all([
+          loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+          loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+        ]),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('PDF export timed out')), 15000))
       ]);
+
+      if (!window.jspdf?.jsPDF) {
+        throw new Error('PDF library not loaded properly');
+      }
 
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-      const title = "Tour Records";
-      const headers = [
-        '#',
-        'ID',
-        'Name',
-        'Description',
-        'Price',
-        'Edited By'
-      ];
       
-      const data = tours.map((tour, index) => [
-        index + 1,
-        tour.tour_id,
-        tour.name,
-        tour.description,
-        `$${tour.price}`,
-        tour.admin_name || '-'
-      ]);
+      // 2. Create PDF with metadata and landscape orientation
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        compress: true
+      });
 
+      doc.setProperties({
+        title: 'Tour Records',
+        subject: 'Tour management records',
+        author: 'Your Application',
+        keywords: 'tours, export, records'
+      });
+
+      const title = "Tour Records";
+      const headers = ['#', 'ID', 'Name', 'Description', 'Price', 'Edited By'];
+      
+      // 3. Safe data preparation with error handling
+      const data = tours.map((tour, index) => {
+        try {
+          return [
+            index + 1,
+            tour.tour_id || '-',
+            tour.name || '-',
+            tour.description || '-',
+            `$${tour.price ? parseFloat(tour.price).toFixed(2) : "0.00"}`,
+            tour.admin_name || '-'
+          ];
+        } catch (err) {
+          console.error('Error processing tour:', tour, err);
+          return Array(headers.length).fill('ERROR');
+        }
+      }).filter(row => !row.includes('ERROR'));
+
+      // 4. Add title and page info
+      doc.setFontSize(16);
       doc.text(title, 14, 15);
-      doc.autoTable({
+      doc.setFontSize(10);
+      doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
+
+      // 5. Configure table with proper column widths
+      const tableConfig = {
         head: [headers],
-        body: data,
         startY: 20,
         theme: 'grid',
         headStyles: {
           fillColor: [41, 128, 185],
           textColor: 255,
-          fontStyle: 'bold'
+          fontStyle: 'bold',
+          fontSize: 9
         },
         alternateRowStyles: {
           fillColor: [245, 245, 245]
-        },
-        columnStyles: {
-          3: { cellWidth: 'auto', minCellHeight: 10 }
         },
         margin: { top: 20 },
         styles: {
           fontSize: 8,
           cellPadding: 2,
-          overflow: 'linebreak'
+          overflow: 'linebreak',
+          minCellHeight: 8
+        },
+        columnStyles: {
+          0: { cellWidth: 8 },   // #
+          1: { cellWidth: 15 },  // ID
+          2: { cellWidth: 25 },  // Name
+          3: { cellWidth: 60 },  // Description (wider for text)
+          4: { cellWidth: 15 },  // Price
+          5: { cellWidth: 20 }   // Edited By
+        },
+        didDrawPage: (data) => {
+          // Footer with page number
+          doc.setFontSize(8);
+          doc.text(
+            `Page ${data.pageNumber} of ${data.pageCount}`,
+            data.settings.margin.left,
+            doc.internal.pageSize.height - 10
+          );
         }
+      };
+
+      // 6. Process data in chunks if needed
+      const itemsPerPage = 40;
+      if (data.length > itemsPerPage) {
+        let pageNumber = 1;
+        
+        for (let i = 0; i < data.length; i += itemsPerPage) {
+          if (i > 0) {
+            doc.addPage();
+            pageNumber++;
+            doc.text(`Page ${pageNumber}`, doc.internal.pageSize.width - 20, 15);
+          }
+          
+          const pageData = data.slice(i, i + itemsPerPage);
+          doc.autoTable({
+            ...tableConfig,
+            body: pageData,
+            pageNumber: pageNumber
+          });
+
+          // Small delay to prevent UI freezing
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      } else {
+        doc.autoTable({
+          ...tableConfig,
+          body: data,
+          pageNumber: 1,
+          pageCount: 1
+        });
+      }
+
+      // 7. Save with timestamp in filename
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      doc.save(`Tour_Records_${timestamp}.pdf`);
+      
+      setMessage({ 
+        type: 'success' 
       });
 
-      doc.save('Tour_Records.pdf');
     } catch (err) {
-      console.error("PDF export error:", err);
-      setMessage({ text: 'Failed to export to PDF', type: 'error' });
+      console.error("PDF export error:", {
+        error: err,
+        toursCount: tours.length,
+        timestamp: new Date().toISOString()
+      });
+      
+      setMessage({ 
+        text: `PDF export failed: ${err.message}`,
+        type: 'error' 
+      });
     } finally {
       setExportLoading(prev => ({ ...prev, pdf: false }));
     }

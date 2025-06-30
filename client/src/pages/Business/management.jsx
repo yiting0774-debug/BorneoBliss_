@@ -95,67 +95,187 @@ const BusinessManagement = () => {
       setExportLoading(prev => ({ ...prev, excel: false }));
     }
   };
-
-  // Export to PDF function
+    
   const exportToPDF = async () => {
-    if (!accounts.length) {
-      setMessage({ text: 'No data to export', type: 'error' });
+    if (!accounts?.length) {
+      setMessage({ text: 'No business account data to export', type: 'error' });
       return;
     }
 
     setExportLoading(prev => ({ ...prev, pdf: true }));
 
     try {
-      // Load jsPDF and autotable from CDN
-      await Promise.all([
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
-        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      // 1. Enhanced script loading with retry and timeout
+      const loadWithRetry = async (url, retries = 3) => {
+        for (let i = 0; i < retries; i++) {
+          try {
+            await loadScript(url);
+            return;
+          } catch (err) {
+            if (i === retries - 1) throw err;
+            await new Promise(resolve => setTimeout(resolve, 1000));
+          }
+        }
+      };
+
+      await Promise.race([
+        Promise.all([
+          loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+          loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+        ]),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('PDF export timed out')), 15000))
       ]);
 
+      if (!window.jspdf?.jsPDF) {
+        throw new Error('PDF library not loaded properly');
+      }
+
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      
+      // 2. Create PDF with metadata and landscape orientation
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm',
+        compress: true
+      });
+
+      doc.setProperties({
+        title: 'Business Accounts',
+        subject: 'Business account records',
+        author: 'Your Application',
+        keywords: 'business, accounts, export'
+      });
+
       const title = "Business Accounts";
       const headers = [
         '#',
         'Company Name',
         'Business Reg. No.',
-        'Phone',
+        'Phone', 
         'Email',
         'Account Manager',
         'Edited by'
       ];
       
-      const data = accounts.map((account, index) => [
-        index + 1,
-        account.company_name,
-        account.business_reg_number,
-        account.phone,
-        account.email,
-        account.account_manager || '-',
-        account.admin_name || '-'
-      ]);
+      // 3. Safe data preparation with error handling
+      const data = accounts.map((account, index) => {
+        try {
+          return [
+            index + 1,
+            account.company_name || '-',
+            account.business_reg_number || '-',
+            account.phone || '-',
+            account.email || '-',
+            account.account_manager || '-',
+            account.admin_name || '-'
+          ];
+        } catch (err) {
+          console.error('Error processing account:', account, err);
+          return Array(headers.length).fill('ERROR');
+        }
+      }).filter(row => !row.includes('ERROR'));
 
+      if (data.length === 0) {
+        throw new Error('No valid data to export after processing');
+      }
+
+      // 4. Add title and page info
+      doc.setFontSize(16);
       doc.text(title, 14, 15);
-      doc.autoTable({
+      doc.setFontSize(10);
+      doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
+
+      // 5. Configure table with optimized column widths
+      const tableConfig = {
         head: [headers],
-        body: data,
         startY: 20,
         theme: 'grid',
         headStyles: {
           fillColor: [41, 128, 185],
           textColor: 255,
-          fontStyle: 'bold'
+          fontStyle: 'bold',
+          fontSize: 9
         },
         alternateRowStyles: {
           fillColor: [245, 245, 245]
         },
-        margin: { top: 20 }
+        margin: { top: 20 },
+        styles: {
+          fontSize: 8,
+          cellPadding: 2,
+          overflow: 'linebreak',
+          minCellHeight: 8
+        },
+        columnStyles: {
+          0: { cellWidth: 8 },    // #
+          1: { cellWidth: 35 },   // Company Name
+          2: { cellWidth: 25 },   // Business Reg. No.
+          3: { cellWidth: 20 },   // Phone
+          4: { cellWidth: 40 },   // Email
+          5: { cellWidth: 25 },   // Account Manager
+          6: { cellWidth: 25 }    // Edited by
+        },
+        didDrawPage: (data) => {
+          // Footer with page number
+          doc.setFontSize(8);
+          doc.text(
+            `Page ${data.pageNumber} of ${data.pageCount}`,
+            data.settings.margin.left,
+            doc.internal.pageSize.height - 10
+          );
+        }
+      };
+
+      // 6. Process data in chunks if needed
+      const itemsPerPage = 40;
+      if (data.length > itemsPerPage) {
+        let pageNumber = 1;
+        
+        for (let i = 0; i < data.length; i += itemsPerPage) {
+          if (i > 0) {
+            doc.addPage();
+            pageNumber++;
+            doc.text(`Page ${pageNumber}`, doc.internal.pageSize.width - 20, 15);
+          }
+          
+          const pageData = data.slice(i, i + itemsPerPage);
+          doc.autoTable({
+            ...tableConfig,
+            body: pageData,
+            pageNumber: pageNumber
+          });
+
+          // Small delay to prevent UI freezing
+          await new Promise(resolve => setTimeout(resolve, 50));
+        }
+      } else {
+        doc.autoTable({
+          ...tableConfig,
+          body: data,
+          pageNumber: 1,
+          pageCount: 1
+        });
+      }
+
+      // 7. Save with timestamp in filename
+      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+      doc.save(`Business_Accounts_${timestamp}.pdf`);
+      
+      setMessage({ 
+        type: 'success' 
       });
 
-      doc.save('Business_Accounts.pdf');
     } catch (err) {
-      console.error("PDF export error:", err);
-      setMessage({ text: 'Failed to export to PDF', type: 'error' });
+      console.error("PDF export error:", {
+        error: err,
+        accountsCount: accounts.length,
+        timestamp: new Date().toISOString()
+      });
+      
+      setMessage({ 
+        text: `PDF export failed: ${err.message}`,
+        type: 'error' 
+      });
     } finally {
       setExportLoading(prev => ({ ...prev, pdf: false }));
     }

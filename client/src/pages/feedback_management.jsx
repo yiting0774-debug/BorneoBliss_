@@ -278,8 +278,6 @@
 // };
 
 // export default ManageFeedback;
-
-
 import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
@@ -298,22 +296,52 @@ const ManageFeedback = () => {
   });
   const tableRef = useRef(null);
 
-  // Helper function to load scripts dynamically
+  // Enhanced script loader with timeout
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) {
         resolve();
         return;
       }
+      
       const script = document.createElement('script');
       script.src = src;
-      script.onload = resolve;
-      script.onerror = reject;
+      
+      const timeout = setTimeout(() => {
+        reject(new Error(`Script load timeout for ${src}`));
+        document.head.removeChild(script);
+      }, 15000); // 15 second timeout
+      
+      script.onload = () => {
+        clearTimeout(timeout);
+        resolve();
+      };
+      script.onerror = () => {
+        clearTimeout(timeout);
+        reject(new Error(`Failed to load script ${src}`));
+        document.head.removeChild(script);
+      };
+      
       document.head.appendChild(script);
     });
   };
 
+  // Preload PDF libraries when component mounts
   useEffect(() => {
+    const preloadLibraries = async () => {
+      try {
+        await Promise.all([
+          loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+          loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+        ]);
+        console.log('PDF libraries preloaded successfully');
+      } catch (err) {
+        console.warn('Failed to preload PDF libraries:', err.message);
+      }
+    };
+
+    preloadLibraries();
+
     const fetchFeedbacks = async () => {
       try {
         const res = await api.get('/feedback_management');
@@ -327,6 +355,16 @@ const ManageFeedback = () => {
     fetchFeedbacks();
   }, []);
 
+  // Format date helper
+  const formatDate = (dateString) => {
+    try {
+      const date = new Date(dateString);
+      return isNaN(date) ? dateString : date.toLocaleDateString();
+    } catch {
+      return dateString;
+    }
+  };
+
   // Export to Excel function
   const exportToExcel = async () => {
     if (!feedbacks.length) {
@@ -337,9 +375,12 @@ const ManageFeedback = () => {
     setExportLoading(prev => ({ ...prev, excel: true }));
 
     try {
-      // Load SheetJS from CDN
       await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
       
+      if (!window.XLSX) {
+        throw new Error('Excel library not loaded');
+      }
+
       const worksheet = window.XLSX.utils.json_to_sheet(
         feedbacks.map((feedback, index) => ({
           '#': index + 1,
@@ -348,7 +389,9 @@ const ManageFeedback = () => {
           'Tour/Package': feedback.tour_name,
           'Type': feedback.bookable_type,
           'Rating': feedback.rating,
-          'Comment': feedback.comment,
+          'Comment': feedback.comment.length > 300 
+            ? feedback.comment.substring(0, 300) + '...' 
+            : feedback.comment,
           'Date': formatDate(feedback.rating_date),
           'Status': feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1),
           'Managed By': feedback.admin_name || '-'
@@ -360,13 +403,30 @@ const ManageFeedback = () => {
       window.XLSX.writeFile(workbook, "Feedback_Records.xlsx", { compression: true });
     } catch (err) {
       console.error("Excel export error:", err);
-      setMessage({ text: 'Failed to export to Excel', type: 'error' });
+      setMessage({ 
+        text: `Failed to export to Excel: ${err.message}`,
+        type: 'error' 
+      });
     } finally {
       setExportLoading(prev => ({ ...prev, excel: false }));
     }
   };
 
-  // Export to PDF function
+  // Enhanced PDF export with retry mechanism
+  const exportToPDFWithRetry = async (retries = 2) => {
+    try {
+      await exportToPDF();
+    } catch (error) {
+      if (retries > 0) {
+        console.log(`Retrying PDF export... (${retries} attempts left)`);
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        await exportToPDFWithRetry(retries - 1);
+      } else {
+        throw error;
+      }
+    }
+  };
+
   const exportToPDF = async () => {
     if (!feedbacks.length) {
       setMessage({ text: 'No data to export', type: 'error' });
@@ -376,26 +436,26 @@ const ManageFeedback = () => {
     setExportLoading(prev => ({ ...prev, pdf: true }));
 
     try {
-      // Load jsPDF and autotable from CDN
+      // Load required libraries
       await Promise.all([
         loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
         loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
       ]);
 
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        throw new Error('PDF library not properly initialized');
+      }
+
       const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
+      const doc = new jsPDF({
+        orientation: 'landscape',
+        unit: 'mm'
+      });
+
       const title = "Feedback Records";
       const headers = [
-        '#',
-        'ID',
-        'User',
-        'Tour/Package',
-        'Type',
-        'Rating',
-        'Comment',
-        'Date',
-        'Status',
-        'Managed By'
+        '#', 'ID', 'User', 'Tour/Package', 'Type', 'Rating', 
+        'Comment', 'Date', 'Status', 'Managed By'
       ];
       
       const data = feedbacks.map((feedback, index) => [
@@ -405,41 +465,79 @@ const ManageFeedback = () => {
         feedback.tour_name,
         feedback.bookable_type,
         feedback.rating,
-        feedback.comment,
+        feedback.comment.length > 100 
+          ? feedback.comment.substring(0, 100) + '...' 
+          : feedback.comment,
         formatDate(feedback.rating_date),
         feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1),
         feedback.admin_name || '-'
       ]);
 
       doc.text(title, 14, 15);
-      doc.autoTable({
-        head: [headers],
-        body: data,
-        startY: 20,
-        theme: 'grid',
-        headStyles: {
-          fillColor: [41, 128, 185],
-          textColor: 255,
-          fontStyle: 'bold'
-        },
-        alternateRowStyles: {
-          fillColor: [245, 245, 245]
-        },
-        columnStyles: {
-          6: { cellWidth: 'auto', minCellHeight: 10 } // Comment column
-        },
-        margin: { top: 20 },
-        styles: {
-          fontSize: 8,
-          cellPadding: 2,
-          overflow: 'linebreak'
+
+      // Handle large datasets with pagination
+      const itemsPerPage = 40;
+      if (data.length > itemsPerPage) {
+        for (let i = 0; i < data.length; i += itemsPerPage) {
+          if (i > 0) doc.addPage();
+          doc.autoTable({
+            head: [headers],
+            body: data.slice(i, i + itemsPerPage),
+            startY: i === 0 ? 20 : 15,
+            theme: 'grid',
+            headStyles: {
+              fillColor: [41, 128, 185],
+              textColor: 255,
+              fontStyle: 'bold'
+            },
+            alternateRowStyles: {
+              fillColor: [245, 245, 245]
+            },
+            columnStyles: {
+              6: { cellWidth: 'auto', minCellHeight: 10 } // Comment column
+            },
+            margin: { top: 20 },
+            styles: {
+              fontSize: 8,
+              cellPadding: 2,
+              overflow: 'linebreak'
+            }
+          });
         }
-      });
+      } else {
+        doc.autoTable({
+          head: [headers],
+          body: data,
+          startY: 20,
+          theme: 'grid',
+          headStyles: {
+            fillColor: [41, 128, 185],
+            textColor: 255,
+            fontStyle: 'bold'
+          },
+          alternateRowStyles: {
+            fillColor: [245, 245, 245]
+          },
+          columnStyles: {
+            6: { cellWidth: 'auto', minCellHeight: 10 }
+          },
+          margin: { top: 20 },
+          styles: {
+            fontSize: 8,
+            cellPadding: 2,
+            overflow: 'linebreak'
+          }
+        });
+      }
 
       doc.save('Feedback_Records.pdf');
     } catch (err) {
       console.error("PDF export error:", err);
-      setMessage({ text: 'Failed to export to PDF', type: 'error' });
+      setMessage({ 
+        text: `Failed to export to PDF: ${err.message}`,
+        type: 'error' 
+      });
+      throw err;
     } finally {
       setExportLoading(prev => ({ ...prev, pdf: false }));
     }
@@ -459,6 +557,7 @@ const ManageFeedback = () => {
       const title = "Feedback Records";
       
       const htmlContent = `
+        <!DOCTYPE html>
         <html>
           <head>
             <title>${title}</title>
@@ -545,7 +644,6 @@ const ManageFeedback = () => {
               </button>
             </div>
             <script>
-              // Auto-print when window loads
               window.onload = function() {
                 setTimeout(() => {
                   window.print();
@@ -566,6 +664,7 @@ const ManageFeedback = () => {
       setExportLoading(prev => ({ ...prev, print: false }));
     }
   };
+
   const handleStatusUpdate = async (feedbackId, newStatus) => {
     try {
       const res = await api.post('/feedback_manage', {
@@ -617,50 +716,18 @@ const ManageFeedback = () => {
     if (message.text) {
       const timer = setTimeout(() => {
         setMessage({ text: '', type: '' });
-      }, 3000);
+      }, 5000);
       return () => clearTimeout(timer);
     }
   }, [message]);
 
-  const getStatusStyle = (status) => {
-    switch (status.toLowerCase()) {
-      case 'pending':
-        return { backgroundColor: '#fff3cd', color: '#664d03', fontWeight: 600 };
-      case 'approved':
-        return { backgroundColor: '#d1e7dd', color: '#0f5132', fontWeight: 600 };
-      case 'rejected':
-        return { backgroundColor: '#f8d7da', color: '#842029', fontWeight: 600 };
-      default:
-        return {};
-    }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString();
-  };
-
-  const thStyle = {
-    padding: '10px 12px',
-    textAlign: 'left',
-    fontWeight: '600',
-    whiteSpace: 'nowrap'
-  };
-
-  const tdStyle = {
-    padding: '10px 12px',
-    borderBottom: '1px solid #ddd',
-    verticalAlign: 'top',
-    whiteSpace: 'normal',
-    wordBreak: 'break-word'
-  };
   return (
     <div style={{ padding: '30px', fontFamily: 'Segoe UI, sans-serif' }}>
       <div style={{ marginBottom: '20px' }}>
         <h2 style={{ fontSize: "24px", margin: 0, marginBottom: '10px', color: "#333" }}>
           📝 Manage Feedback
         </h2>
-              <div style={{ display: 'flex', gap: '5px', marginBottom: '10px', marginTop: '20px' }}>
+        <div style={{ display: 'flex', gap: '5px', marginBottom: '10px', marginTop: '20px' }}>
           {[
             {
               label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
@@ -669,7 +736,7 @@ const ManageFeedback = () => {
             },
             {
               label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
-              onClick: exportToPDF,
+              onClick: exportToPDFWithRetry,
               disabled: feedbacks.length === 0 || exportLoading.pdf
             },
             {
@@ -681,6 +748,7 @@ const ManageFeedback = () => {
             <button
               key={idx}
               onClick={btn.onClick}
+              disabled={btn.disabled}
               style={{
                 padding: '8px 16px',
                 backgroundColor: '#2c3e50',
@@ -693,8 +761,7 @@ const ManageFeedback = () => {
                 gap: '8px',
                 fontSize: '14px',
                 transition: 'background-color 0.2s',
-                opacity: btn.disabled ? 0.7 : 1,
-                pointerEvents: btn.disabled ? 'none' : 'auto'
+                opacity: btn.disabled ? 0.7 : 1
               }}
             >
               {btn.label}
@@ -702,7 +769,8 @@ const ManageFeedback = () => {
           ))}
         </div>
       </div>
-       {message.text && (
+
+      {message.text && (
         <div style={{
           position: 'fixed',
           top: '20px',
@@ -721,77 +789,33 @@ const ManageFeedback = () => {
             fontSize: '16px',
             fontWeight: '500',
             boxShadow: '0 6px 15px rgba(0, 0, 0, 0.1)',
-            backgroundColor: message.type === 'success' ? '#d1e7dd' : '#f8d7da',
-            color: message.type === 'success' ? '#0f5132' : '#842029',
-            border: `1px solid ${message.type === 'success' ? '#badbcc' : '#f5c2c7'}`
+            backgroundColor: message.type === 'success' ? '#d1e7dd' : 
+                           message.type === 'error' ? '#f8d7da' : '#fff3cd',
+            color: message.type === 'success' ? '#0f5132' : 
+                 message.type === 'error' ? '#842029' : '#664d03',
+            border: `1px solid ${message.type === 'success' ? '#badbcc' : 
+                     message.type === 'error' ? '#f5c2c7' : '#ffecb5'}`
           }}>
             <svg width="20" height="20" role="img" aria-label="icon">
-              <use xlinkHref={`#${message.type === 'success' ? 'check-circle-fill' : 'exclamation-triangle-fill'}`} />
+              {message.type === 'success' ? (
+                <path fill="currentColor" d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
+              ) : message.type === 'error' ? (
+                <path fill="currentColor" d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+              ) : (
+                <path fill="currentColor" d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+              )}
             </svg>
             <span>{message.text}</span>
           </div>
         </div>
       )}
 
-      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
-        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
-            0 0 0-1.08.022L7.477 9.417 5.384 
-            7.323a.75.75 0 0 0-1.06 
-            1.06L6.97 11.03a.75.75 0 0 0 
-            1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z" />
-        </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
-            0L.165 13.233c-.457.778.091 
-            1.767.98 1.767h13.713c.889 0 
-            1.438-.99.98-1.767L8.982 
-            1.566zM8 5c.535 0 .954.462.9.995l-.35 
-            3.507a.552.552 0 0 1-1.1 
-            0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-        </symbol>
-      </svg>
-
-      <style>{`
-        .feedback-actions {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .feedback-actions select {
-          padding: 6px 10px;
-          border-radius: 6px;
-          border: 1px solid #ccc;
-          font-weight: 500;
-          background-color: #fff;
-          color: #333;
-          transition: border-color 0.2s ease;
-        }
-
-        .feedback-actions button {
-          padding: 6px 12px;
-          background-color: #dc3545;
-          color: #fff;
-          border: none;
-          border-radius: 6px;
-          font-weight: 500;
-          cursor: pointer;
-          transition: background-color 0.2s ease;
-        }
-
-        .feedback-actions button:hover {
-          background-color: #bb2d3b;
-        }
-      `}</style>
       <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
         <table className="w-full text-sm text-left table-auto">
           <thead className="bg-blue-800 text-white">
             <tr>
               {[
-                '#', 'ID', 'User', 'Tour/Pakcage Name', 'Bookable Type','Rating', 'Comment',
+                '#', 'ID', 'User', 'Tour/Package Name', 'Bookable Type', 'Rating', 'Comment',
                 'Date', 'Status', 'Managed By', 'Actions'
               ].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">{col}</th>
@@ -821,7 +845,6 @@ const ManageFeedback = () => {
                   </td>
                   <td className="px-4 py-3">{fb.admin_name || '-'}</td>
                   <td className="px-4 py-3">
-                    {/* Fixed width container for consistent layout */}
                     <div className="flex items-center justify-between gap-2 w-44">
                       {fb.status === "pending" ? (
                         <select
@@ -849,7 +872,7 @@ const ManageFeedback = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="10" className="text-center px-4 py-5 text-gray-500">
+                <td colSpan="11" className="text-center px-4 py-5 text-gray-500">
                   No feedback available.
                 </td>
               </tr>

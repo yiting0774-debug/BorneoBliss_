@@ -2,8 +2,10 @@ import React, { useEffect } from "react";
 import { FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import emptyImage from "../assets/empty.webp";
+import { useTranslation } from "react-i18next";
 
 export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   const handleCheckout = () => {
@@ -106,13 +108,13 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       }`}
     >
       <div className="p-4 border-b bg-white flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Your Cart</h2>
+        <h2 className="text-xl font-semibold">{t("c.title")}</h2>
         <button onClick={onClose} className="text-gray-500 hover:text-black">✕</button>
       </div>
 
       <div className="p-4 space-y-4 overflow-y-auto max-h-[60%]">
         {cartItems.length === 0 ? (
-          <div className="text-gray-500">Your cart is empty.</div>
+          <div className="text-gray-500">{t("mssg.emp_cart")}</div>
         ) : (
           cartItems.map((item, index) => (
             <div key={index} className="flex gap-4 items-start">
@@ -168,7 +170,7 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
 
       <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t">
         <div className="flex justify-between mb-4 font-semibold">
-          <span>Subtotal</span>
+          <span>{t("c.subtotal")}</span>
           <span>RM{subtotal}</span>
         </div>
         <button

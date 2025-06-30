@@ -34,12 +34,11 @@ export default function Login() {
     setError('');
 
     try {
-      const res = await axios.post('http://localhost:5174/login', {
-        username,
-        password
-      }, {
-        withCredentials: true
-      });
+      const res = await axios.post(
+        'http://localhost:5174/login',
+        { username, password },
+        { withCredentials: true }
+      );
 
       if (res.data.success) {
         const user = res.data.user;
@@ -48,15 +47,25 @@ export default function Login() {
         sessionStorage.setItem('user', JSON.stringify({ user, role }));
         sessionStorage.setItem('user_id', user.user_id);
 
-        // Handle redirect path from sessionStorage or ?redirect=
         let redirectPath = sessionStorage.getItem('redirect_after_login');
         const params = new URLSearchParams(window.location.search);
         if (!redirectPath && params.get('redirect')) {
           redirectPath = params.get('redirect');
         }
 
+        setLogin(true);
+
+        if (remember) {
+          localStorage.setItem('rememberedUser', JSON.stringify({ username, role }));
+        } else {
+          localStorage.removeItem('rememberedUser');
+        }
+
+        setUsername('');
+        setPassword('');
+        setRemember(false);
+
         setTimeout(() => {
-          // Clear redirect/session flags
           sessionStorage.removeItem('redirect_after_login');
           sessionStorage.removeItem('open_cart_after_login');
 
@@ -70,20 +79,9 @@ export default function Login() {
             navigate('/');
           }
         }, 3000);
-
-        setLogin(true);
-
-        if (remember) {
-          localStorage.setItem('rememberedUser', JSON.stringify({ username, role }));
-        } else {
-          localStorage.removeItem('rememberedUser');
-        }
-
-        setUsername('');
-        setPassword('');
-        setRemember(false);
       } else {
         setError(res.data.message || 'Invalid login credentials');
+        localStorage.removeItem('rememberedUser');
       }
     } catch (err) {
       setError('Invalid login credentials.');
@@ -112,7 +110,9 @@ export default function Login() {
               </div>
 
               <form onSubmit={handleLogin} className="flex flex-col z-20 px-6 py-6">
-                <h3 className="text-center text-xl font-semibold mb-6">{t('welcome_back')}</h3>
+                <h3 className="text-center text-xl font-semibold mb-6">
+                  {t('welcome_back')}
+                </h3>
 
                 {error && (
                   <div className="text-red-600 text-center mb-4">{error}</div>
@@ -192,7 +192,8 @@ export default function Login() {
           </div>
         ) : (
           <div className="text-center text-2xl font-semibold text-white">
-            {t('welcome')}, {JSON.parse(sessionStorage.getItem('user'))?.user?.name}!
+            {t('welcome')},{' '}
+            {JSON.parse(sessionStorage.getItem('user'))?.user?.name || username}!
           </div>
         )}
       </div>

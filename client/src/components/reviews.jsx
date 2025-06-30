@@ -21,7 +21,7 @@ export default function Reviews() {
     return (
         <div className="p-6 bg-gray-50">
         <h3 className="text-xl font-bold mb-2">{t("review.cus")}</h3>
-        <p className="mb-4">See what our happy customers have to say.</p>
+        <p className="mb-4">{t("mssg.customer")}</p>
         <div className="flex gap-4 mb-6">
             <button className="border px-4 py-2">{t("review.write").toUpperCase()}</button>
             <button className="border px-4 py-2">{t("review.ask").toUpperCase()}</button>
@@ -36,7 +36,7 @@ export default function Reviews() {
                 </div>
             ))
             ) : (
-            <p className="text-gray-500 col-span-full">No review yet.</p>
+            <p className="text-gray-500 col-span-full">{t("no_review")}</p>
             )}
         </div>
         </div>

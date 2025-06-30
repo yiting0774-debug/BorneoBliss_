@@ -1462,7 +1462,6 @@ app.post("/verify_payment/delete", (req, res) => {
     res.json({ success: true, message: "Payment deleted successfully." });
   });
 });
-
 // View Bookings with improved admin handling
 app.get('/view_booking', (req, res) => {
   const query = `

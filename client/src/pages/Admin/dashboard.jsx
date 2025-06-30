@@ -5,11 +5,13 @@ import {
   PieChart, Pie, Cell, Legend,
 } from 'recharts';
 import Loading from '../../components/loading';
-import Sidebar from '../../components/sidebar';
+// import Sidebar from '../../components/sidebar';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
+// import { useTranslation } from 'react-i18next';
 
 export default function AdminDashboard() {
+  // const { t } = useTranslation();
   const [adminData, setAdminData] = useState(null);
   const [stats, setStats] = useState({
     tourCount: 0,

@@ -65,9 +65,7 @@ const EditTour = () => {
     formData.append('description', description);
     formData.append('price', parseInt(price, 10));
     formData.append('place_type', placeType);
-    if (image) {
-      formData.append('tour_image', image);
-    }
+    if (image) formData.append('tour_image', image); 
 
     try {
       const response = await api.post(`/edit_tour`, formData, {

@@ -1,9 +1,7 @@
-import { defineConfig } from 'vite'
-import tailwindcss from "@tailwindcss/vite"
-import react from '@vitejs/plugin-react'
-import path from 'path';
+import { defineConfig } from 'vite';
+import tailwindcss from "@tailwindcss/vite";
+import react from '@vitejs/plugin-react';
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
@@ -11,7 +9,11 @@ export default defineConfig({
   ],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, 'src'),
-    },
+      // Remove the xlsx alias if it's causing problems
+    }
   },
-})
+  optimizeDeps: {
+    // Remove these from optimizeDeps if they're causing issues
+    exclude: ['xlsx', 'jspdf', 'jspdf-autotable']
+  }
+});

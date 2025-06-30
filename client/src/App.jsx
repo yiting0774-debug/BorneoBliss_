@@ -75,7 +75,7 @@ export default function App() {
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
           <Route path="/view_tours" element={<ViewTour />} />
-          <Route path="/order" element={<OrderSummaryPage />} />
+          <Route path="/summary" element={<OrderSummaryPage />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}

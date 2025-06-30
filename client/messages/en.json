@@ -101,15 +101,19 @@
         "write": "Write a review",
         "ask": "Ask a question"
     },
-    "idea": {
-        "state": "State",
-        "duration": "Duration"
+    "cart": {
+        "title": "Your Cart",
+        "subtotal": "Subtotal",
+        "checkout": "Checkout",
+        "shopping": "Keep Shopping"
     },
     "mssg": {
         "server": "Server error: ",
         "try_again": "Please try again.",
         "not_found": "Whoops! It looks like you are lost!",
         "no_deal": "No deals available at this time.",
+        "no_img": "No image available",
+        "emp_cart": "Your cart is empty.",
         "location": "Geolocation failed.",
         "business_register": "Business registration failed.",
         "password_not_match": "Password do not match.",

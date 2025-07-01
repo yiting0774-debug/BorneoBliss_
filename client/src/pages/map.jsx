@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import Map from "../components/maps";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const categories = [
     {
@@ -37,6 +38,7 @@ export default function MapPage() {
     const [categoryMarkers, setCategoryMarkers] = useState({});
     const [infoWindow, setInfoWindow] = useState(null);
     const { t } = useTranslation();
+    const navigate = useNavigate();
 
     const handleMapReady = (map, markers, infoWindowRef) => {
         setMapInstance(map);
@@ -62,9 +64,18 @@ export default function MapPage() {
     };
 
     return (
-        <div className="w-full h-screen flex bg-[#FFFFF7]">
+        <div className="w-full h-screen flex bg-[#FFFFF7] relative">
+            {/* ✕ Top-Left Exit Button */}
+            <button
+                onClick={() => navigate("/")}
+                className="absolute top-4 left-4 z-50 text-gray-600 hover:text-red-600 bg-white shadow px-3 py-1 rounded"
+                aria-label="Exit Map Page"
+            >
+                ✕
+            </button>
+
             {/* Sidebar */}
-            <div className="w-[300px] p-4 bg-white shadow-lg z-10">
+            <div className="w-[300px] p-4 bg-white shadow-lg z-10 h-full">
                 {/* Search Bar */}
                 <div className="mb-6">
                     <label htmlFor="autocomplete-input" className="block text-sm font-medium mb-1">
@@ -81,7 +92,9 @@ export default function MapPage() {
 
                 {/* Filter Panel */}
                 <div>
-                    <h4 className="font-semibold mb-2">{t("filter")}{ }{t("categories")}</h4>
+                    <h4 className="font-semibold mb-2">
+                        {t("filter")} {t("categories")}
+                    </h4>
                     {categories.map((cat) => (
                         <div key={cat.name} className="mb-1">
                             <label className="inline-flex items-center">
@@ -102,7 +115,7 @@ export default function MapPage() {
             </div>
 
             {/* Map */}
-            <div className="flex-1 h-full relative">
+            <div className="flex-1 h-full">
                 <Map categories={categories} onMapReady={handleMapReady} />
             </div>
         </div>

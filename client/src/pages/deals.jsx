@@ -96,7 +96,7 @@ export default function DealsPage() {
             <input
               id="searchInput"
               type="text"
-              placeholder="Search Deal"
+              placeholder="Search..."
               className="w-full border p-2 rounded"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}

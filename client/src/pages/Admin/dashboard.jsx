@@ -8,10 +8,10 @@ import Loading from '../../components/loading';
 // import Sidebar from '../../components/sidebar';
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
-// import { useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 export default function AdminDashboard() {
-  // const { t } = useTranslation();
+  const { t } = useTranslation();
   const [adminData, setAdminData] = useState(null);
   const [stats, setStats] = useState({
     adminCount: 0,
@@ -78,7 +78,7 @@ export default function AdminDashboard() {
   }, []);
 
   if (error) return <p className="text-red-600 p-6 text-sm">{error}</p>;
-  if (!adminData) return <div className="p-6 text-sm text-gray-500">Loading...</div>;
+  if (!adminData) return <Loading />;
 
   const formatRM = (value) =>
     new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(value);
@@ -148,8 +148,8 @@ const generateReport = () => {
         {/* <Sidebar /> */}
 
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">Welcome back, {adminData.name} 👋</p>
+          <h1 className="text-3xl font-bold tracking-tight">{t("sys_dashboard")}</h1>
+          <p className="text-sm text-gray-500 mt-1">{t("wlc")}, {adminData.name} 👋</p>
         </div>
         <button
   onClick={generateReport}
@@ -161,7 +161,7 @@ const generateReport = () => {
           href="/logout"
           className="mt-4 md:mt-0 inline-block text-sm text-white bg-red-500 px-4 py-2 rounded-md shadow hover:bg-red-600 transition"
         >
-          Logout
+          {t("logout").toUpperCase()}
         </a>
       </header>
 
@@ -188,7 +188,7 @@ const generateReport = () => {
           <BarChart
             data={paymentsOverview}
             barCategoryGap={20}
-            margin={{ top: 10, right: 20, left: 30, bottom: 20 }} // 🟢 Important fix
+            margin={{ top: 10, right: 20, left: 30, bottom: 20 }}
           >
             <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
             <XAxis dataKey="name" tick={{ fontSize: 13, fill: '#6b7280' }} />

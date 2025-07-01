@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import Loading from '../components/loading';
 
 export default function BookTour() {
   const navigate = useNavigate();
@@ -12,16 +11,31 @@ export default function BookTour() {
   try {
     const parsed = JSON.parse(selectedTourRaw);
     storedTour = Array.isArray(parsed) ? parsed[0] : parsed;
+
+    // Infer bookable_type from bookable_id if not set
+    if (storedTour && !storedTour.bookable_type && storedTour.bookable_id) {
+      const id = storedTour.bookable_id.toString();
+      if (id.startsWith('pkg_')) {
+        storedTour.bookable_type = 'package';
+      } else if (id.startsWith('tour_')) {
+        storedTour.bookable_type = 'tour';
+      }
+    }
   } catch {
-    console.error("Invalid selectedTour in localStorage");
-    storedTour = null;
+    console.error('Invalid selectedTour in localStorage');
   }
 
+  const bookableType = storedTour?.bookable_type || 'tour';
+  const isPackage = bookableType === 'package';
+  const isTour = bookableType === 'tour';
+
+  const [durationDays, setDurationDays] = useState(1);
   const [formData, setFormData] = useState({
-    tour_id: storedTour?.tour_id || '',
+    bookable_id: storedTour?.bookable_id || '',
     ticket_count: storedTour?.quantity || 1,
-    check_in_date: storedTour?.date || '',
-    check_out_date: storedTour?.type === 'deal' ? storedTour?.date || '' : '',
+    check_in_date: isPackage ? storedTour?.date || '' : '',
+    check_out_date: isPackage ? storedTour?.date || '' : '',
+    booking_date: isTour ? storedTour?.date || '' : '',
     bulk_order: 0,
   });
 
@@ -29,16 +43,15 @@ export default function BookTour() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
-  const isDeal = storedTour?.type === "deal";
 
   useEffect(() => {
     if (!storedTour) return navigate('/');
 
-    axios.get('http://localhost:5174/user/profile', { withCredentials: true })
-      .then(res => {
+    axios
+      .get('http://localhost:5174/user/profile', { withCredentials: true })
+      .then((res) => {
         if (res.data.success && res.data.user?.account_type) {
-          const type = res.data.user.account_type;
-          setRegistrationType(type); // 1 = personal, 2 = business
+          setRegistrationType(res.data.user.account_type);
           sessionStorage.setItem('user_id', res.data.user.user_id);
         } else {
           setError('User not authorized. Please login again.');
@@ -54,14 +67,30 @@ export default function BookTour() {
     }
   }, [message]);
 
+  useEffect(() => {
+    if (isPackage && formData.bookable_id && formData.check_in_date) {
+      axios.get(`http://localhost:5174/packages/${formData.bookable_id}`).then((res) => {
+        const duration = res.data.duration_days || 1;
+        setDurationDays(duration);
+        const checkIn = new Date(formData.check_in_date);
+        const checkOut = new Date(checkIn);
+        checkOut.setDate(checkIn.getDate() + duration );
+        setFormData((prev) => ({
+          ...prev,
+          check_out_date: checkOut.toISOString().split('T')[0],
+        }));
+      });
+    }
+  }, [formData.check_in_date, formData.bookable_id, isPackage]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     if (name === 'ticket_count') {
       const count = Number(value);
       if (count < 1) return;
-      setFormData(prev => ({ ...prev, ticket_count: count }));
+      setFormData((prev) => ({ ...prev, ticket_count: count }));
     } else {
-      setFormData(prev => ({ ...prev, [name]: value }));
+      setFormData((prev) => ({ ...prev, [name]: value }));
     }
   };
 
@@ -71,21 +100,21 @@ export default function BookTour() {
     const ticketNum = Number(formData.ticket_count);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const checkIn = new Date(formData.check_in_date);
-    const checkOut = isDeal ? checkIn : new Date(formData.check_out_date);
+    const checkIn = isPackage ? new Date(formData.check_in_date) : new Date(formData.booking_date);
 
-    if (!formData.tour_id) {
-      return setMessage({ type: 'error', text: 'Tour ID is missing. Please return and try again.' });
+    if (!formData.bookable_id) {
+      return setMessage({ type: 'error', text: 'Missing ID. Please try again.' });
     }
 
-    if (!formData.check_in_date || (!isDeal && !formData.check_out_date)) {
-      return setMessage({ type: 'error', text: 'Please select all required date(s).' });
+    if (isTour && !formData.booking_date) {
+      return setMessage({ type: 'error', text: 'Please select a booking date.' });
     }
+    if (isPackage && (!formData.check_in_date || !formData.check_out_date)) {
+      return setMessage({ type: 'error', text: 'Please select check-in and check-out dates.' });
+    }
+
     if (checkIn < today) {
-      return setMessage({ type: 'error', text: 'Check-in date cannot be in the past.' });
-    }
-    if (!isDeal && checkOut < checkIn) {
-      return setMessage({ type: 'error', text: 'Check-out must not be before check-in.' });
+      return setMessage({ type: 'error', text: 'Booking date cannot be in the past.' });
     }
 
     if (registrationType === 1 && ticketNum > 15) {
@@ -101,10 +130,11 @@ export default function BookTour() {
     }
 
     const payload = {
-      tour_id: formData.tour_id,
+      bookable_id: formData.bookable_id,
+      bookable_type: bookableType,
       ticket_count: ticketNum,
-      check_in_date: formData.check_in_date,
-      check_out_date: isDeal ? formData.check_in_date : formData.check_out_date,
+      check_in_date: isPackage ? formData.check_in_date : formData.booking_date,
+      check_out_date: isPackage ? formData.check_out_date : formData.booking_date,
       bulk_order: registrationType === 2 && ticketNum >= 15 ? 1 : 0,
     };
 
@@ -134,11 +164,13 @@ export default function BookTour() {
   };
 
   const isLoginError = error?.toLowerCase().includes('login');
+  const unitPrice = parseFloat(storedTour?.price || 0);
+  const subtotal = (unitPrice * formData.ticket_count).toFixed(2);
 
   return (
     <div className="max-w-md w-full mx-auto my-10 p-6 md:p-8 bg-white rounded-xl shadow-xl">
       <h2 className="text-2xl font-semibold text-center text-gray-800 mb-6 flex items-center justify-center gap-2">
-        📅 <span>Tour Booking</span>
+        📅 <span>{isPackage ? 'Package Booking' : 'Tour Booking'}</span>
       </h2>
 
       {error && (
@@ -162,7 +194,9 @@ export default function BookTour() {
 
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Deal Name</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">
+            {isPackage ? 'Package Name' : 'Tour Name'}
+          </label>
           <input
             type="text"
             value={storedTour?.name || '—'}
@@ -173,7 +207,7 @@ export default function BookTour() {
         </div>
 
         <div className="text-sm text-gray-600">
-          <strong>Price per Ticket:</strong> RM{parseFloat(storedTour?.price || 0).toFixed(2)}
+          <strong>Price per {isPackage ? 'Package' : 'Ticket'}:</strong> RM{unitPrice.toFixed(2)}
         </div>
 
         <div>
@@ -190,30 +224,16 @@ export default function BookTour() {
         </div>
 
         <div className="text-sm font-semibold">
-          <strong>Subtotal:</strong> RM{(parseFloat(storedTour?.price || 0) * formData.ticket_count).toFixed(2)}
+          <strong>Subtotal:</strong> RM{subtotal}
         </div>
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            {isDeal ? 'Booking Date' : 'Check-in Date'}
-          </label>
-          <input
-            type="date"
-            name="check_in_date"
-            value={formData.check_in_date}
-            onChange={handleChange}
-            required
-            className="w-full p-3 border border-gray-300 rounded-md bg-gray-50"
-          />
-        </div>
-
-        {!isDeal && (
+        {isTour && (
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Check-out Date</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Booking Date</label>
             <input
               type="date"
-              name="check_out_date"
-              value={formData.check_out_date}
+              name="booking_date"
+              value={formData.booking_date}
               onChange={handleChange}
               required
               className="w-full p-3 border border-gray-300 rounded-md bg-gray-50"
@@ -221,12 +241,41 @@ export default function BookTour() {
           </div>
         )}
 
+        {isPackage && durationDays && (
+          <>
+            <div className="text-sm text-gray-600">
+              <strong>Duration:</strong> {durationDays} days {durationDays - 1} nights
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Check-in Date</label>
+              <input
+                type="date"
+                name="check_in_date"
+                value={formData.check_in_date}
+                onChange={handleChange}
+                required
+                className="w-full p-3 border border-gray-300 rounded-md bg-gray-50"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Check-out Date</label>
+              <input
+                type="date"
+                name="check_out_date"
+                value={formData.check_out_date}
+                disabled
+                className="w-full p-3 border border-gray-300 rounded-md bg-gray-100 text-gray-700 cursor-not-allowed"
+              />
+            </div>
+          </>
+        )}
+
         <button
           type="submit"
           disabled={loading || isLoginError}
           className={`w-full py-3 rounded-md text-white font-semibold transition duration-200 ${loading || isLoginError ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
         >
-          {loading ? <Loading /> : 'Book Now'}
+          {loading ? "Loading . . ." : 'Book Now'}
         </button>
       </form>
     </div>

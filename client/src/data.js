@@ -1665,14 +1665,100 @@ const data = {
     },
 
     /************ MALAY **************/
-    bm: {
-        title: "Bahasa Melayu"
-    },
-
-    /************ CHINESE **************/
-    zh: {
-        title: "中文"
-    }
+//     bm: {
+//     title: "Bahasa Melayu",
+//     Introduction:
+//         "Borneo ialah pulau ketiga terbesar di dunia dan yang terbesar di Asia, terletak di tenggara Semenanjung Malaysia, dan merupakan sebahagian daripada Kepulauan Melayu di Kepulauan Sunda Besar. Bahagian barat laut Borneo menghadap Laut China Selatan, timur laut menghadap Laut Sulu, timur menghadap Laut Sulawesi, dan selatan menghadap Laut Jawa, menjadikannya terletak di lokasi strategik di pusat maritim Asia Tenggara. Dari segi politik, pulau ini dibahagikan kepada tiga negara: Indonesia, Malaysia, dan Brunei. Indonesia menguasai bahagian terbesar yang dikenali sebagai Kalimantan dan dibahagikan kepada lima wilayah. Bahagian utara terdiri daripada negeri Sabah dan Sarawak di Malaysia, manakala negara Islam kecil tetapi kaya, Brunei, terletak di antara keduanya. Borneo melintasi garisan khatulistiwa, dengan panjang kira-kira 830 batu (1,336 km) dan lebar kira-kira 600 batu (960 km). Bentuk muka buminya terdiri daripada banjaran gunung dan hutan hujan tropika tebal, dengan kawasan paya luas di sepanjang pantai. Titik tertinggi pulau ini ialah Gunung Kinabalu di Sabah dengan ketinggian 13,455 kaki (4,101 meter), yang juga merupakan puncak tertinggi di Malaysia. Borneo juga merupakan rumah kepada salah satu hutan hujan tertua di dunia, dianggarkan berusia lebih 130 juta tahun, dan menjadi habitat kepada kepelbagaian biodiversiti luar biasa seperti orang utan Borneo, gajah kerdil, dan harimau dahan yang unik dan terancam.",
+//     LogoutPage:
+//         "Anda telah berjaya log keluar dari peranti ini. Sila log masuk semula untuk mengakses semua gambar, pelan perjalanan, dan kandungan lain yang disimpan dalam akaun anda.",
+//     exportToPDF: "Ralat Eksport PDF",
+//     TermsAndConditions: [
+//         {
+//         icon: <FaRegFileAlt className="text-2xl text-blue-800" />,
+//         title: "Persetujuan Terma",
+//         desc: "Dengan menggunakan laman web dan perkhidmatan kami, anda bersetuju untuk mematuhi Terma & Syarat kami. Perjanjian ini mengawal pengalaman anda dengan Borneo Bliss.",
+//         },
+//         {
+//         icon: <FaMoneyCheckAlt className="text-2xl text-blue-800" />,
+//         title: "Tempahan & Pembayaran",
+//         desc: "Bayaran penuh diperlukan semasa membuat tempahan. Baki perlu dibayar 14 hari sebelum berlepas. Kami menerima bayaran melalui kad kredit, pemindahan bank, atau PayPal.",
+//         },
+//         {
+//         icon: <FaGlobeAsia className="text-2xl text-blue-800" />,
+//         title: "Dasar Harga",
+//         desc: "Harga dipetik dalam MYR dan mungkin berubah bergantung kepada cukai atau kadar pertukaran. Setelah pembayaran penuh dibuat, kadar anda akan dikunci.",
+//         },
+//         {
+//         icon: <FaUserShield className="text-2xl text-blue-800" />,
+//         title: "Tanggungjawab Pihak Ketiga",
+//         desc: "Kami bertindak sebagai ejen untuk penginapan dan perkhidmatan. Kami tidak bertanggungjawab ke atas sebarang isu atau gangguan daripada pihak ketiga.",
+//         },
+//         {
+//         icon: <FaPassport className="text-2xl text-blue-800" />,
+//         title: "Dokumen Perjalanan",
+//         desc: "Adalah tanggungjawab anda untuk memastikan anda mempunyai pasport, visa dan suntikan vaksinasi yang sah mengikut keperluan negara destinasi.",
+//         },
+//         {
+//         icon: <FaUmbrellaBeach className="text-2xl text-blue-800" />,
+//         title: "Insurans Perjalanan",
+//         desc: "Insurans perjalanan menyeluruh amat disarankan bagi melindungi kecemasan perubatan, pembatalan perjalanan, atau kehilangan barangan.",
+//         },
+//     ],
+//     Register:
+//         "Sedia untuk menerokai Borneo? Sama ada anda merancang percutian peribadi atau menguruskan perjalanan berkumpulan, kami menyediakan semua keperluan anda. Cipta akaun anda sekarang dan mulakan pengembaraan anda.",
+//     privacyPolicy: [
+//         "Dasar Privasi",
+//         "Di Borneo Bliss, kami menghargai privasi anda. Berikut ialah cara kami melindungi data anda.",
+//         "Apa yang Kami Kumpul",
+//         "Apabila anda membuat tempahan atau berinteraksi dengan laman web kami, kami akan mengumpul maklumat seperti nama, nombor telefon, e-mel, butiran pasport dan maklumat pembayaran anda.",
+//         "Bagaimana Kami Menggunakannya",
+//         "Data anda hanya digunakan untuk tujuan tempahan, komunikasi, dan penyampaian pengalaman perjalanan anda. Maklumat pembayaran anda disulitkan dan tidak disimpan.",
+//         "Pemasaran",
+//         "E-mel promosi hanya akan dihantar jika anda memilih untuk menerimanya. Anda boleh berhenti melanggan atau meminta penghapusan data pada bila-bila masa dengan menghubungi pasukan sokongan kami.",
+//         "Tarikh kemas kini terakhir: 27 Jun 2025",
+//     ]
+//     },
+//     /************ CHINESE **************/
+//     zh: {
+//         title: "中文",
+//         Introduction: "婆罗洲是世界第三大岛，也是亚洲最大的岛屿，位于马来半岛东南部，属于马来群岛的大巽他群岛。婆罗洲西北濒临南中国海，东北临苏禄海，东临西里伯斯海，南临爪哇海，战略位置极佳，位于东南亚海上中心。该岛在政治上被三个国家瓜分：印度尼西亚、马来西亚和文莱。印度尼西亚占据该岛最大的一部分，称为加里曼丹，分为五个省。北部地区包括马来西亚的沙巴州和砂拉越州，而面积虽小但富裕的伊斯兰苏丹国文莱则位于两者之间。婆罗洲横跨赤道，长约 830 英里（1,336 公里），宽约 600 英里（960 公里）。婆罗洲的地形以山脉和茂密的雨林为主，沿海地区有大片沼泽低地。岛上的最高点是沙巴的京那巴鲁山，海拔13,455英尺（4,101米），是马来西亚的最高峰。婆罗洲也是地球上最古老的雨林之一的所在地，据估计已有超过1.3亿年的历史，孕育着极其丰富的生物多样性，其中包括婆罗洲猩猩、侏儒象和云豹等独特且濒危的物种。",
+//         LogoutPage: "您已成功退出此设备。请重新登录以访问您帐户中保存的所有照片、旅行计划和其他所有内容。",
+//         exportToPDF : "PDF 导出错误",
+//         TermsAndConditions: [
+//   {
+//     icon: <FaRegFileAlt className="text-2xl text-blue-800" />,
+//     title: "同意条款",
+//     desc: "使用我们的网站和服务即表示您同意遵守我们的条款与条件。本协议将规范您在 Borneo Bliss 的使用体验。"
+//   },
+//   {
+//     icon: <FaMoneyCheckAlt className="text-2xl text-blue-800" />,
+//     title: "预订与付款",
+//     desc: "预订时需全额付款。剩余余额必须在出发前14天内支付。我们接受信用卡、银行转账或 PayPal 付款。"
+//   },
+//   {
+//     icon: <FaGlobeAsia className="text-2xl text-blue-800" />,
+//     title: "价格政策",
+//     desc: "所有价格以马来西亚令吉（MYR）报价，可能因税务或汇率而有所变动。一旦全额付款，价格将被锁定。"
+//   },
+//   {
+//     icon: <FaUserShield className="text-2xl text-blue-800" />,
+//     title: "第三方责任",
+//     desc: "我们作为住宿和服务的代理商，不对任何第三方问题或中断承担责任。"
+//   },
+//   {
+//     icon: <FaPassport className="text-2xl text-blue-800" />,
+//     title: "旅行证件",
+//     desc: "您有责任确保持有有效护照、签证以及目的地国家所要求的疫苗接种证明。"
+//   },
+//   {
+//     icon: <FaUmbrellaBeach className="text-2xl text-blue-800" />,
+//     title: "旅游保险",
+//     desc: "强烈建议您购买全面的旅游保险，以保障医疗紧急情况、行程取消或遗失物品等情况。"
+//   },
+// ],
+// Register: "准备好探索婆罗洲了吗？无论您是计划个人度假，还是组织团体旅行，我们都能为您提供所需的一切。立即创建您的帐户，开启您的旅程。",
+// privacyPolicy: ["隐私政策","在 Borneo Bliss，我们重视您的隐私。以下是我们保护您数据的方式。", "我们收集的信息", "当您预订旅游或与我们的网站互动时，我们会收集您的姓名、联系电话、电子邮件、护照信息及付款信息。", "我们如何使用", "您的数据仅用于预订、沟通以及提供旅行服务。付款信息经过加密处理，不会被存储。", "市场营销", "我们仅在您选择接收时发送促销邮件。您可随时通过联系我们的支持团队取消订阅或请求删除数据。", "最后更新日期：2025年6月27日"],
+//     }
 };
 
 export default data;

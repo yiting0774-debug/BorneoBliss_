@@ -18,12 +18,9 @@ const BookConfirmation = () => {
       return;
     }
 
-    console.log('Booking ID from location.state:', booking_id);
-
     axios
       .post(`http://localhost:5174/book_confirmation`, { booking_id })
       .then((res) => {
-        console.log('API Response:', res.data);
         if (res.data.success) {
           setBooking(res.data.booking);
           setMessage({ text: 'Booking loaded successfully.', type: 'success' });
@@ -32,8 +29,7 @@ const BookConfirmation = () => {
           setMessage({ text: res.data.message || 'Booking not found.', type: 'error' });
         }
       })
-      .catch((err) => {
-        console.error('Error fetching booking:', err);
+      .catch(() => {
         setError('Failed to load booking confirmation.');
         setMessage({ text: 'Failed to load booking confirmation.', type: 'error' });
       });
@@ -41,9 +37,7 @@ const BookConfirmation = () => {
 
   useEffect(() => {
     if (message.text) {
-      const timer = setTimeout(() => {
-        setMessage({ text: '', type: '' });
-      }, 3000);
+      const timer = setTimeout(() => setMessage({ text: '', type: '' }), 3000);
       return () => clearTimeout(timer);
     }
   }, [message]);
@@ -54,16 +48,20 @@ const BookConfirmation = () => {
     e.preventDefault();
     if (!booking) return;
 
+    const totalCost = Number(booking.price) * Number(booking.ticket_count);
+
     navigate(`/payment_confirmation`, {
       state: {
         booking_id: booking.booking_id,
-        tour_id: booking.tour_id,
+        bookable_id: booking.bookable_id,
+        bookable_type: booking.bookable_type,
+        name: booking.name,
+        price: booking.price,
         ticket_count: booking.ticket_count,
         check_in_date: booking.check_in_date,
         check_out_date: booking.check_out_date,
         bulk_order: booking.bulk_order || 0,
-        totalCost: booking.tour_price * booking.ticket_count,
-        tour_name: booking.tour_name,
+        totalCost: totalCost.toFixed(2),
       },
     });
   };
@@ -80,7 +78,7 @@ const BookConfirmation = () => {
         </symbol>
       </svg>
 
-      {/* Alert */}
+      {/* Alert Message */}
       {message.text && (
         <div className="fixed top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md z-50">
           <div
@@ -104,7 +102,7 @@ const BookConfirmation = () => {
         </div>
       )}
 
-      {/* Card */}
+      {/* Confirmation Card */}
       <div className="w-full max-w-md p-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">
           🎟️ Booking Confirmation
@@ -115,18 +113,48 @@ const BookConfirmation = () => {
         {booking && (
           <>
             <div className="space-y-2 mb-6 text-sm text-gray-700">
-              <div><strong>Tour:</strong> {booking.tour_name}</div>
-              <div><strong>Tickets:</strong> {booking.ticket_count}</div>
-              <div><strong>Check-In:</strong> {formatDate(booking.check_in_date)}</div>
-              <div><strong>Check-Out:</strong> {formatDate(booking.check_out_date)}</div>
-              {booking.bulk_order > 0 && (
-                <div><strong>Bulk Quantity:</strong> {booking.bulk_order}</div>
+              <div className="flex">
+                <div className="w-32 font-medium">
+                  {booking.bookable_type === 'package' ? 'Package' : 'Tour'}
+                </div>
+                <div>: {booking.name}</div>
+              </div>
+
+              <div className="flex">
+                <div className="w-32 font-medium">Tickets</div>
+                <div>: {booking.ticket_count}</div>
+              </div>
+
+              {booking.bookable_type === 'package' ? (
+                <>
+                  <div className="flex">
+                    <div className="w-32 font-medium">Check-In</div>
+                    <div>: {formatDate(booking.check_in_date)}</div>
+                  </div>
+                  <div className="flex">
+                    <div className="w-32 font-medium">Check-Out</div>
+                    <div>: {formatDate(booking.check_out_date)}</div>
+                  </div>
+                </>
+              ) : (
+                <div className="flex">
+                  <div className="w-32 font-medium">Booking Date</div>
+                  <div>: {formatDate(booking.check_in_date)}</div>
+                </div>
               )}
-              <div className="pt-2 text-base">
-                <strong>Total:</strong>{' '}
-                <span className="text-blue-600 font-semibold">
-                  RM{(booking.tour_price * booking.ticket_count).toFixed(2)}
-                </span>
+
+              {booking.bulk_order > 0 && (
+                <div className="flex">
+                  <div className="w-32 font-medium">Bulk Quantity</div>
+                  <div>: {booking.bulk_order}</div>
+                </div>
+              )}
+
+              <div className="flex pt-2 text-base">
+                <div className="w-32 font-semibold">Total</div>
+                <div className="text-blue-600 font-semibold">
+                  : RM{(booking.price * booking.ticket_count).toFixed(2)}
+                </div>
               </div>
             </div>
 

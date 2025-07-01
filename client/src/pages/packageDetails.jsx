@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { FaHome } from "react-icons/fa";
 import Header from "../components/header";
 import Footer from "../components/footer";
@@ -10,11 +10,15 @@ import data from "../data";
 
 export default function PackageDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    const stored = localStorage.getItem("cartItems");
+    return stored ? JSON.parse(stored) : [];
+  });
 
   useEffect(() => {
     fetch(`http://localhost:5174/packages/${id}`)
@@ -24,20 +28,44 @@ export default function PackageDetailsPage() {
         setLoading(false);
       })
       .catch((err) => {
-        console.error("Failed to fetch tour:", err);
+        console.error("Failed to fetch package:", err);
         setLoading(false);
       });
   }, [id]);
 
+  useEffect(() => {
+    const openCart = sessionStorage.getItem("open_cart_after_login");
+    if (openCart === "true") {
+      setCartOpen(true);
+      sessionStorage.removeItem("open_cart_after_login");
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("cartItems", JSON.stringify(cartItems));
+  }, [cartItems]);
+
   const handleAddToCart = () => {
+    const userId = sessionStorage.getItem("user_id");
+    if (!userId) {
+      sessionStorage.setItem("redirect_after_login", window.location.pathname);
+      sessionStorage.setItem("open_cart_after_login", "true");
+      alert("Please log in or register to add items to your cart.");
+      navigate("/registration");
+      return;
+    }
+
     if (!tour) return;
 
+    const today = new Date().toISOString().split("T")[0];
     const newItem = {
+      package_id: tour.package_id,
       name: tour.name,
       price: parseFloat(tour.price),
       image: `http://localhost:5174${tour.image_path}`,
       quantity,
-      date: new Date().toLocaleDateString(),
+      date: today,
+      type: "package",
     };
 
     setCartItems((prevItems) => {
@@ -62,24 +90,12 @@ export default function PackageDetailsPage() {
   if (!tour) {
     return (
       <div className="text-center mt-20 text-red-600">
-        <p>Tour not found.</p>
+        <p>Package not found.</p>
       </div>
     );
   }
 
-  // Get tourData and category based on name matching
-  const adventure = data?.en?.adventures?.find((a) => a.name === tour.name);
-  const culture = data?.en?.culture?.find((a) => a.name === tour.name);
-  const nature = data?.en?.nature?.find((a) => a.name === tour.name);
-  const tourData = adventure || culture || nature;
-
-  const category = adventure
-    ? data?.en?.categories?.adventure
-    : culture
-    ? data?.en?.categories?.culture
-    : nature
-    ? data?.en?.categories?.nature
-    : null;
+  const tourData = data?.en?.package?.find((p) => p.name === tour.name);
 
   return (
     <div className="bg-white text-gray-900 relative">
@@ -90,7 +106,6 @@ export default function PackageDetailsPage() {
           cartOpen ? "blur-sm pointer-events-none select-none" : ""
         }`}
       >
-        {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-4 flex items-center gap-1">
           <Link
             to="/"
@@ -99,16 +114,14 @@ export default function PackageDetailsPage() {
             <FaHome className="inline-block text-base" />
           </Link>
           <span className="mx-1">&gt;</span>
-          <Link to="/deals" className="text-blue-600 hover:no-underline">
-            Deals
+          <Link to="/packages" className="text-blue-600 hover:no-underline">
+            Packages
           </Link>
           <span className="mx-1">&gt;</span>
           <span className="text-black">{tour.name}</span>
         </div>
 
-        {/* Top Section */}
         <div className="flex flex-col md:flex-row gap-8 mb-10">
-          {/* Image */}
           <div className="flex-1 bg-gray-100 h-64 md:h-auto flex items-center justify-center">
             {tour.image_path ? (
               <img
@@ -121,23 +134,10 @@ export default function PackageDetailsPage() {
             )}
           </div>
 
-          {/* Info */}
           <div className="flex-1 flex flex-col items-center text-center">
             <h1 className="text-3xl font-bold mb-2">{tour.name}</h1>
-            {category && (
-              <p className="text-sm text-gray-500 font-medium mb-2">
-                Category: {category}
-              </p>
-            )}
-            <div className="flex items-center space-x-2 mb-2">
-              {tour.original_price && (
-                <p className="text-gray-400 line-through text-sm">
-                  RM{parseFloat(tour.original_price).toFixed(2)}
-                </p>
-              )}
-              <p className="text-xl text-black font-semibold">
-                RM{parseFloat(tour.price).toFixed(2)}
-              </p>
+            <div className="text-xl font-semibold mb-2">
+              RM{parseFloat(tour.price).toFixed(2)}
             </div>
 
             <div className="flex flex-row gap-5 items-center space-y-2 mb-4">
@@ -163,72 +163,63 @@ export default function PackageDetailsPage() {
             </div>
 
             <button
-              onClick={() => handleAddToCart(tour, quantity)}
+              onClick={handleAddToCart}
               className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px]"
             >
               ADD TO CART
             </button>
 
-            <button className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px] mt-2">
-              BUY NOW
+            <button
+              onClick={() => {
+                const userId = sessionStorage.getItem("user_id");
+                if (!userId) {
+                  sessionStorage.setItem("redirect_after_login", "/book_tour");
+                  sessionStorage.setItem("open_cart_after_login", "false");
+                  alert("Please log in or register to proceed.");
+                  navigate("/registration");
+                } else {
+                  navigate("/book_tour");
+                }
+              }}
+              className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px] mt-2"
+            >
+              BOOK NOW
             </button>
           </div>
         </div>
 
-        {/* Description */}
-        {tour.description && (
-          <div className="mb-12">
-            <p className="text-gray-700">{tour.description}</p>
-          </div>
-        )}
-
-        {/* Tour Details */}
-        {tourData?.details && (
-          <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Tour Details</h2>
-            <ul className="list-disc pl-5 space-y-2 text-gray-700">
-              {Object.entries(tourData.details).map(([key, value]) => (
-                <li key={key}>{value}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Inclusions */}
-        {tourData?.inclusions?.length > 0 && (
+        {tourData?.includes?.length > 0 && (
           <div className="mb-12">
             <h2 className="text-xl font-bold mb-2">Inclusions</h2>
             <ul className="list-disc pl-5 space-y-1 text-gray-700">
-              {tourData.inclusions.map((item, idx) => (
+              {tourData.includes.map((item, idx) => (
                 <li key={idx}>{item}</li>
               ))}
             </ul>
           </div>
         )}
 
-        {/* Exclusions */}
-        {tourData?.exclusions?.length > 0 && (
+        {tourData?.perfectFor && (
           <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Exclusions</h2>
-            <ul className="list-disc pl-5 space-y-1 text-gray-700">
-              {tourData.exclusions.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
+            <h2 className="text-xl font-bold mb-2">Perfect For</h2>
+            <p className="text-gray-700">{tourData.perfectFor}</p>
           </div>
         )}
 
-        {/* Notes */}
-        {tourData?.notes && (
+        {tourData?.itinerary?.length > 0 && (
           <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Additional Notes</h2>
-            <ul className="list-disc pl-5 space-y-2 text-gray-700">
-              {Object.entries(tourData.notes).map(([key, value]) => (
-                <li key={key}>
-                  <span className="capitalize font-medium">
-                    {key.replace(/([A-Z])/g, " $1")}:
-                  </span>{" "}
-                  {value}
+            <h2 className="text-xl font-bold mb-4">Itinerary</h2>
+            <ul className="space-y-6">
+              {tourData.itinerary.map((dayItem, i) => (
+                <li key={i}>
+                  <p className="font-semibold text-lg mb-1">{dayItem.day}</p>
+                  <ul className="pl-4 list-disc text-gray-700">
+                    {dayItem.schedule.map((s, j) => (
+                      <li key={j}>
+                        <span className="font-medium">{s.time}:</span> {s.activity}
+                      </li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
@@ -248,6 +239,7 @@ export default function PackageDetailsPage() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
+        setCartItems={setCartItems}
       />
     </div>
   );

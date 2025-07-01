@@ -7,7 +7,7 @@ import PageNotFound from "./pages/PageNotFound";
 import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPage from "./pages/deals";
 import PackagesPage from "./pages/packages";
-import TourDetailsPage from "./pages/TourDetails";
+import TourDetailsPage from "./pages/tourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
 import Blogs from "./pages/Blogs";
@@ -32,22 +32,16 @@ import UpdateTour from "./pages/update_tour";
 import BookTour from "./pages/book_tour";
 import ViewTour from "./pages/view_tours";
 /* -------------------------------------------------------------------- */
-{
-  /* Admin */
-}
+{  /* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
 import AdminManage from "./pages/Admin/management";
 
 /* -------------------------------------------------------------------- */
-{
-  /* Personal */
-}
+{ /* Personal */}
 import PersonalRegister from "./pages/Personal/registration";
 
 /* -------------------------------------------------------------------- */
-{
-  /* Business */
-}
+{  /* Business */ }
 import BusinessRegister from "./pages/Business/registration";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
@@ -80,7 +74,7 @@ export default function App() {
         <Route path="/Blogs" element={<Blogs />} />
         <Route path="/blog/:id" element={<BlogDetail />} />
         <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
-        <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
+        <Route path="/cancellation-policy" element={<CancellationPolicy />} />
         <Route path="/packages/:id" element={<PackageDetailsPage />} />
         <Route path="/add_packages" element={<AddPackages />} />
         <Route path="/edit_packages" element={<EditPackages />} />

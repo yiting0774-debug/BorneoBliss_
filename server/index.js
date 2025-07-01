@@ -1257,106 +1257,81 @@ app.post('/book_confirmation', (req, res) => {
 });
 
 // Feedback_form
-app.get('/feedback_form', (req, res) => {
-  const user = req.session.user;
+app.get("/feedback_form", (req, res) => {
+  const { tour_id } = req.query;
 
-  if (!user) {
-    return res.status(401).json({ success: false, message: 'Unauthorized: Please log in first.' });
+  if (!tour_id) {
+    return res.status(400).json({ success: false, message: "Missing tour_id" });
   }
 
-  const query = 'SELECT * FROM users WHERE user_id = ?';
-  db.query(query, [user.user_id], (err, results) => {
+  const sql = `
+    SELECT 
+      f.comment, 
+      f.rating, 
+      u.name AS user_name 
+    FROM feedbacks f
+    JOIN users u ON f.user_id = u.user_id
+    WHERE f.tour_id = ? AND f.status = 'approved'
+    ORDER BY f.rating_date DESC;
+  `;
+
+  db.query(sql, [tour_id], (err, results) => {
     if (err) {
-      console.error('Failed to fetch user:', err);
-      return res.status(500).json({ success: false, message: 'Database error' });
+      console.error("Error fetching approved feedback:", err);
+      return res.status(500).json({ success: false, message: "Database error" });
     }
 
-    if (results.length === 0) {
-      return res.status(404).json({ success: false, message: 'User not found' });
-    }
-
-    return res.json({ success: true, user: results[0] });
+    return res.json(results); // send reviews to frontend
   });
 });
-app.post('/feedback_form', (req, res) => {
+
+app.post("/feedback_form", (req, res) => {
   const user = req.session.user;
-  const { rating, comment } = req.body;
+  const { rating, comment, tour_id } = req.body;
 
   if (!user) {
-    return res.status(401).json({ success: false, message: 'Unauthorized: Please log in.' });
+    return res
+      .status(401)
+      .json({ success: false, message: "Unauthorized: Please log in." });
   }
 
   const user_id = user.user_id;
-
   const ratingNum = parseInt(rating, 10);
-  if (!rating || !comment || ratingNum < 1 || ratingNum > 5) {
-    return res.status(400).json({ success: false, message: 'Invalid rating or comment.' });
+
+  if (!rating || !comment || ratingNum < 1 || ratingNum > 5 || !tour_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid rating, comment, or tour ID." });
   }
 
-  // Step 1: Find latest tour_id for user
-  const findTourQuery = `
-    SELECT tour_id 
-    FROM bookings 
-    WHERE user_id = ? 
-    ORDER BY booking_date ASC
-    LIMIT 1
+  // Insert feedback
+  const insertFeedbackQuery = `
+    INSERT INTO feedbacks 
+    (user_id, tour_id, rating, comment, rating_date, status, admin_id)
+    VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, 'pending', NULL)
   `;
 
-  db.query(findTourQuery, [user_id], (err, results) => {
-    if (err) {
-      console.error('Error finding tour:', err);
-      return res.status(500).json({ success: false, message: 'Database error while fetching tour.' });
-    }
-
-    if (results.length === 0) {
-      return res.status(404).json({ success: false, message: 'No tour found for this user.' });
-    }
-
-    const tour_id = results[0].tour_id;
-
-    // Step 2: Insert feedback
-    const insertFeedbackQuery = `
-      INSERT INTO feedbacks 
-      (user_id, tour_id, rating, comment, submitted_at, rating_date, status, admin_id)
-      VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'pending', NULL)
-    `;
-
-    db.query(insertFeedbackQuery, [user_id, tour_id, ratingNum, comment.trim()], (err2, result) => {
+  db.query(
+    insertFeedbackQuery,
+    [user_id, tour_id, ratingNum, comment.trim()],
+    (err2, result) => {
       if (err2) {
-        console.error('Error inserting feedback:', err2);
-        return res.status(500).json({ success: false, message: 'Failed to submit feedback.' });
+        console.error("Error inserting feedback:", err2);
+        return res
+          .status(500)
+          .json({ success: false, message: "Failed to submit feedback." });
       }
 
-      res.json({ success: true, message: 'Thank you for your feedback!' });
-    });
-  });
+      res.json({
+        success: true,
+        message: "Thank you for your feedback!",
+      });
+    }
+  );
 });
 
-// //Feedback_Management
-// app.get('/feedback_management', (req, res) => {
-//     const sql = `SELECT 
-//   f.*, 
-//   a.name AS admin_name, 
-//   u.name AS user_name, 
-//   t.name AS tour_name
-// FROM feedbacks f 
-// LEFT JOIN admins a ON f.admin_id = a.admin_id 
-// LEFT JOIN users u ON f.user_id = u.user_id 
-// LEFT JOIN tours t ON f.tour_id = t.tour_id 
-// ORDER BY f.feedback_id ASC;`
-
-  
-//   db.query(sql, (err, result) => {
-//     if (err) {
-//       console.error(err);
-//       return res.status(500).json({ success: false, message: 'Database error' });
-//     }
-//     return res.json(result);
-//   });
-// });
-
 // GET: Manage Feedback with Bookable Type Info
-app.get('/feedback_management', (req, res) => {
+app.get("/feedback_management", (req, res) => {
   const sql = `
     SELECT 
       f.*, 
@@ -1374,22 +1349,28 @@ app.get('/feedback_management', (req, res) => {
 
   db.query(sql, (err, result) => {
     if (err) {
-      console.error('[ERROR] Failed to fetch feedbacks:', err);
-      return res.status(500).json({ success: false, message: 'Database error', error: err });
+      console.error("[ERROR] Failed to fetch feedbacks:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error", error: err });
     }
     return res.json(result);
   });
 });
-app.post('/feedback_manage', (req, res) => {
+
+app.post("/feedback_manage", (req, res) => {
   const { feedback_id, status, update_status, delete_feedback } = req.body;
   const admin_id = req.session?.admin?.admin_id;
 
   if (update_status) {
     if (!admin_id) {
-      return res.status(401).json({ success: false, message: "Admin not logged in" });
+      return res
+        .status(401)
+        .json({ success: false, message: "Admin not logged in" });
     }
 
-    const sql = 'UPDATE feedbacks SET status = ?, admin_id = ? WHERE feedback_id = ?';
+    const sql =
+      "UPDATE feedbacks SET status = ?, admin_id = ? WHERE feedback_id = ?";
     db.query(sql, [status, admin_id, feedback_id], (err) => {
       if (err) {
         console.error("Update error:", err);
@@ -1398,7 +1379,7 @@ app.post('/feedback_manage', (req, res) => {
       return res.json({ success: true });
     });
   } else if (delete_feedback) {
-    const sql = 'DELETE FROM feedbacks WHERE feedback_id = ?';
+    const sql = "DELETE FROM feedbacks WHERE feedback_id = ?";
     db.query(sql, [feedback_id], (err) => {
       if (err) {
         console.error("Delete error:", err);
@@ -1407,7 +1388,7 @@ app.post('/feedback_manage', (req, res) => {
       return res.json({ success: true });
     });
   } else {
-    return res.json({ success: false, message: 'Invalid request' });
+    return res.json({ success: false, message: "Invalid request" });
   }
 });
 
@@ -1837,7 +1818,7 @@ app.delete("/api/bookings/:id", (req, res) => {
 });
 
 //Manage_Packages
-app.get('/manage_packages', (req, res) => {
+app.get("/manage_packages", (req, res) => {
   const sql = `
     SELECT p.*, a.name AS admin_name 
     FROM packages p
@@ -1845,74 +1826,94 @@ app.get('/manage_packages', (req, res) => {
     ORDER BY p.created_at ASC
   `;
   db.query(sql, (err, result) => {
-    if (err) return res.status(500).json({ error: 'Database error' });
+    if (err) return res.status(500).json({ error: "Database error" });
     res.json(result);
   });
 });
 
-
 //Add Packages
-app.post('/add_packages', uploadPackageImage, (req, res) => {
+app.post("/add_packages", uploadPackageImage, (req, res) => {
   const { name, description, price, duration_days } = req.body;
   const admin_id = req.session?.admin?.admin_id;
 
   if (!req.file) {
-    return res.status(400).json({ success: false, message: 'Image file is required.' });
+    return res
+      .status(400)
+      .json({ success: false, message: "Image file is required." });
   }
 
   const imagePath = req.file.filename;
 
   const sql = `INSERT INTO packages (name, description, price, image_path, duration_days, admin_id) VALUES (?, ?, ?, ?, ?, ?)`;
 
-  db.query(sql, [name, description, price, imagePath, duration_days, admin_id], (err, result) => {
-    if (err) {
-      console.error('Database error:', err);
-      return res.status(500).json({ success: false, message: 'Database error' });
-    }
+  db.query(
+    sql,
+    [name, description, price, imagePath, duration_days, admin_id],
+    (err, result) => {
+      if (err) {
+        console.error("Database error:", err);
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error" });
+      }
 
-    res.json({
-      success: true,
-      message: 'Package uploaded successfully.',
-      package: {
-        name,
-        description,
-        price,
-        duration_days,
-        image_path: imagePath,
-      },
-    });
-  });
+      res.json({
+        success: true,
+        message: "Package uploaded successfully.",
+        package: {
+          name,
+          description,
+          price,
+          duration_days,
+          image_path: imagePath,
+        },
+      });
+    }
+  );
 });
+
 // GET package details by ID
-app.get('/edit_packages', (req, res) => {
+app.get("/edit_packages", (req, res) => {
   const package_id = req.query.package_id;
 
   if (!package_id) {
-    return res.status(400).json({ success: false, message: 'Missing package_id in query' });
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing package_id in query" });
   }
 
-  db.query('SELECT * FROM packages WHERE package_id = ?', [package_id], (err, results) => {
-    if (err) {
-      return res.status(500).json({ success: false, message: 'Error fetching package', error: err });
-    }
+  db.query(
+    "SELECT * FROM packages WHERE package_id = ?",
+    [package_id],
+    (err, results) => {
+      if (err) {
+        return res.status(500).json({
+          success: false,
+          message: "Error fetching package",
+          error: err,
+        });
+      }
 
-    if (results.length === 0) {
-      return res.status(404).json({ success: false, message: 'Package not found' });
-    }
+      if (results.length === 0) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Package not found" });
+      }
 
-    // Wrap the result in a success response
-    res.json({ success: true, data: results[0] });
-  });
+      // Wrap the result in a success response
+      res.json({ success: true, data: results[0] });
+    }
+  );
 });
 
 // POST to update the package
-app.post('/edit_package', uploadPackageEdit, async (req, res) => {
+app.post("/edit_package", uploadPackageEdit, async (req, res) => {
   const { package_id, name, description, price, duration_days } = req.body;
   const admin_id = req.session?.admin?.admin_id;
   const imageFile = req.file;
 
   if (!admin_id) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
+    return res.status(401).json({ success: false, message: "Unauthorized" });
   }
 
   let query, params;
@@ -1924,7 +1925,15 @@ app.post('/edit_package', uploadPackageEdit, async (req, res) => {
       SET name = ?, description = ?, price = ?, duration_days = ?, image_path = ?, admin_id = ?
       WHERE package_id = ?
     `;
-    params = [name, description, price, duration_days, imagePath, admin_id, package_id];
+    params = [
+      name,
+      description,
+      price,
+      duration_days,
+      imagePath,
+      admin_id,
+      package_id,
+    ];
   } else {
     query = `
       UPDATE packages
@@ -1938,44 +1947,51 @@ app.post('/edit_package', uploadPackageEdit, async (req, res) => {
     const [result] = await db.promise().query(query, params);
 
     if (result.affectedRows > 0) {
-      res.json({ success: true, message: 'Package updated successfully!' });
+      res.json({ success: true, message: "Package updated successfully!" });
     } else {
-      res.status(404).json({ success: false, message: 'Package not found' });
+      res.status(404).json({ success: false, message: "Package not found" });
     }
   } catch (error) {
     console.error(error);
-    res.status(500).json({ success: false, message: 'Database error', error });
+    res.status(500).json({ success: false, message: "Database error", error });
   }
 });
 
 // Delete Package
-app.get('/delete_package', async (req, res) => {
+app.get("/delete_package", async (req, res) => {
   const packageId = req.query.id;
 
   if (!packageId) {
-    return res.send('No package ID found');
+    return res.send("No package ID found");
   }
 
-  db.query("SELECT image_path FROM packages WHERE package_id = ?", [packageId], (err, results) => {
-    if (err) {
-      return res.send("Database error: " + err);
-    }
-
-    if (results.length === 0) {
-      return res.send("Package not found");
-    }
-
-    const imagePath = results[0].image_path;
-
-    db.query("DELETE FROM packages WHERE package_id = ?", [packageId], (deleteErr) => {
-      if (deleteErr) {
-        return res.send("Package deletion unsuccessful: " + deleteErr);
+  db.query(
+    "SELECT image_path FROM packages WHERE package_id = ?",
+    [packageId],
+    (err, results) => {
+      if (err) {
+        return res.send("Database error: " + err);
       }
-      return res.send("Package and image deleted successfully");
-    });
-  });
-});
 
+      if (results.length === 0) {
+        return res.send("Package not found");
+      }
+
+      const imagePath = results[0].image_path;
+
+      db.query(
+        "DELETE FROM packages WHERE package_id = ?",
+        [packageId],
+        (deleteErr) => {
+          if (deleteErr) {
+            return res.send("Package deletion unsuccessful: " + deleteErr);
+          }
+          return res.send("Package and image deleted successfully");
+        }
+      );
+    }
+  );
+});
 
 //View Tour
 app.get("/view_tours", (req, res) => {

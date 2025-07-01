@@ -317,7 +317,7 @@ export default function EditDiscount() {
           </button>
           <button
             type="button"
-            onClick={() => navigate("/manage_discounts")}
+            onClick={() => navigate("/ManageDiscount")}
             style={cancelButtonStyle}
           >
             Cancel

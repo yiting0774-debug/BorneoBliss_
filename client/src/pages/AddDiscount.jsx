@@ -153,7 +153,7 @@ export default function AddDiscount() {
       });
 
       setMessage({
-        text: `✅ ${response.data.message || "Discount added successfully!"}`,
+        text: `${response.data.message || "Discount added successfully!"}`,
         type: "success",
       });
 
@@ -363,7 +363,7 @@ export default function AddDiscount() {
           </button>
           <button
             type="button"
-            onClick={() => navigate("/manage_discounts")}
+            onClick={() => navigate("/ManageDiscount")}
             style={cancelButtonStyle}
           >
             Cancel

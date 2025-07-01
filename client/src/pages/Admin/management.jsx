@@ -825,7 +825,7 @@ const AdminManage = () => {
             
 <form onSubmit={handleNewAdminSubmit} style={{ position: 'relative', zIndex: 1 }}>
               <div style={{ marginBottom: '12px' }}>
-                <label>{t("admin_name")}:</label>
+                <label>{t("admin.name")}:</label>
                 <input
                   type="text"
                   name="name"

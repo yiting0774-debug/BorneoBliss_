@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 const ManagePackages = () => {
@@ -10,7 +10,7 @@ const ManagePackages = () => {
     pdf: false,
     print: false
   });
-  const tableRef = useRef(null);
+  // const tableRef = useRef(null);
 
   // Helper function to load scripts dynamically
   const loadScript = (src) => {

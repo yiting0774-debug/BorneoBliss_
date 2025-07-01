@@ -143,7 +143,7 @@ export default function PaymentConfirmation() {
     }
 
     const formData = new FormData();
-    formData.append("file", paymentProof);
+    formData.append("proof", paymentProof);
     formData.append("booking_id", booking_id);
 
     try {

@@ -14,6 +14,7 @@ export default function AdminDashboard() {
   // const { t } = useTranslation();
   const [adminData, setAdminData] = useState(null);
   const [stats, setStats] = useState({
+    adminCount: 0,
     tourCount: 0,
     bookingCount: 0,
     paymentCount: 0,
@@ -39,7 +40,7 @@ export default function AdminDashboard() {
 
         if (response.data?.success && response.data?.admin) {
           const {
-            admin,
+            adminCount,
             tourCount,
             bookingCount,
             paymentCount,
@@ -51,8 +52,9 @@ export default function AdminDashboard() {
             paymentTotals,
           } = response.data;
 
-          setAdminData(admin);
+          setAdminData(response.data.admin);
           setStats({
+            adminCount,
             tourCount,
             bookingCount,
             paymentCount,
@@ -103,7 +105,7 @@ const generateReport = () => {
   doc.text('Admin Dashboard Report', 14, 20);
 
   const generalStats = [
-    ['Admins', '1'],
+    ['Admins', stats.adminCount],
     ['Tours', stats.tourCount],
     ['Bookings', stats.bookingCount],
     ['Payments', stats.paymentCount],
@@ -258,14 +260,14 @@ const generateReport = () => {
 
       {/* Stat Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <StatCard label="Admins" value={1} link="/admin/management" icon="🛡️" />
+        <StatCard label="Admins" value={stats.adminCount} link="/admin/management" icon="🛡️" />
         <StatCard label="Tours" value={stats.tourCount} link="/manage_tour" icon="🗺️" />
         <StatCard label="Bookings" value={stats.bookingCount} link="/view_booking" icon="📅" />
         <StatCard label="Payments" value={stats.paymentCount} link="/verify_payment" icon="💳" />
         <StatCard label="Feedback" value={stats.feedbackCount} link="/feedback_management" icon="💬" />
         <StatCard label="Users" value={stats.userCount} link="/user_management" icon="👤" />
         <StatCard label="Business Accounts" value={stats.businessCount} link="/business/management" icon="🏢" />
-        <StatCard label="Packages" value={stats.packageCount} link="/manage_package" icon="🎁" />
+        <StatCard label="Packages" value={stats.packageCount} link="/manage_packages" icon="🎁" />
         <StatCard label="Discount" value={stats.discountCount} link="/ManageDiscount" icon="🪙" />
       </section>
     </div>

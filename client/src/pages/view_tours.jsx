@@ -1,6 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { FaChartColumn } from 'react-icons/fa6'; // Optional icon
-import axios from 'axios';
 
 const ViewTour = () => {
   const [tours, setTours] = useState([]);
@@ -12,7 +10,7 @@ const ViewTour = () => {
         const response = await fetch('http://localhost:5174/view_tours');
         const data = await response.json();
         setTours(data);
-      } catch (error) {
+      } catch {
         setMessage('❌ Error fetching tours.');
       }
     };

@@ -1,266 +1,490 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: "http://localhost:5174",
-  withCredentials: true,
+  baseURL: 'http://localhost:5174',
+  withCredentials: true
 });
 
 const ViewBookings = () => {
   const [bookings, setBookings] = useState([]);
-  const [message, setMessage] = useState({ text: '', type: '' });
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(null);
+  const [message, setMessage] = useState({ text: '', type: '' });
+  const [exportLoading, setExportLoading] = useState({
+    excel: false,
+    pdf: false,
+    print: false
+  });
+  const tableRef = useRef(null);
+
+  // Helper function to load scripts dynamically
+  const loadScript = (src) => {
+    return new Promise((resolve, reject) => {
+      if (document.querySelector(`script[src="${src}"]`)) {
+        resolve();
+        return;
+      }
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  };
 
   useEffect(() => {
-    fetchBookings();
-  }, []);
+  fetchBookings();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+}, []);
 
   const fetchBookings = async () => {
     try {
       setLoading(true);
-      const res = await api.get("/view_booking");
-      setBookings(res.data);
-      setError('');
-    } catch {
-      setError("Failed to load bookings.");
+      const response = await api.get('/view_booking');
+      setBookings(response.data.data || []);
+      setError(null);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to fetch bookings');
+      showMessage('Failed to load bookings', 'error');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleStatusChange = async (booking_id, new_status) => {
+  // Export to Excel function
+  const exportToExcel = async () => {
+    if (!bookings.length) {
+      showMessage('No data to export', 'error');
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, excel: true }));
+
     try {
-      await api.post("/api/bookings/update", {
-        booking_id,
-        new_status,
+      // Load SheetJS from CDN
+      await loadScript('https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js');
+      
+      const worksheet = window.XLSX.utils.json_to_sheet(
+        bookings.map((booking, index) => ({
+          '#': index + 1,
+          'Booking ID': booking.booking_id,
+          'User': booking.user_name || '-',
+          'Bookable ID': booking.bookable_id || '-',
+          'Type': booking.bookable_type === 'tour' ? 'Tour' : 'Package',
+          'Check-In Date': booking.check_in_date ? formatDate(booking.check_in_date) : '-',
+          'Check-Out Date': booking.check_out_date ? formatDate(booking.check_out_date) : '-',
+          'Tickets': booking.ticket_count || '0',
+          'Price': `RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}`,
+          'Status': booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending",
+          'Managed By': booking.admin_name || '-'
+        }))
+      );
+      
+      const workbook = window.XLSX.utils.book_new();
+      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
+      window.XLSX.writeFile(workbook, "Bookings.xlsx", { compression: true });
+    } catch (err) {
+      console.error("Excel export error:", err);
+      showMessage('Failed to export to Excel', 'error');
+    } finally {
+      setExportLoading(prev => ({ ...prev, excel: false }));
+    }
+  };
+
+  // Export to PDF function
+  const exportToPDF = async () => {
+    if (!bookings.length) {
+      showMessage('No data to export', 'error');
+      return;
+    }
+
+    setExportLoading(prev => ({ ...prev, pdf: true }));
+
+    try {
+      // Load jsPDF and autotable from CDN
+      await Promise.all([
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+        loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js')
+      ]);
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const title = "Booking Records";
+      const headers = [
+        '#',
+        'Booking ID',
+        'User',
+        'Bookable ID',
+        'Type',
+        'Check-In Date',
+        'Check-Out Date',
+        'Tickets',
+        'Price',
+        'Status',
+        'Managed By'
+      ];
+      
+      const data = bookings.map((booking, index) => [
+        index + 1,
+        booking.booking_id,
+        booking.user_name || '-',
+        booking.bookable_id || '-',
+        booking.bookable_type === 'tour' ? 'Tour' : 'Package',
+        booking.check_in_date ? formatDate(booking.check_in_date) : '-',
+        booking.check_out_date ? formatDate(booking.check_out_date) : '-',
+        booking.ticket_count || '0',
+        `RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}`,
+        booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending",
+        booking.admin_name || '-'
+      ]);
+
+      doc.text(title, 14, 15);
+      doc.autoTable({
+        head: [headers],
+        body: data,
+        startY: 20,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [41, 128, 185],
+          textColor: 255,
+          fontStyle: 'bold'
+        },
+        alternateRowStyles: {
+          fillColor: [245, 245, 245]
+        },
+        margin: { top: 20 }
       });
 
-      setMessage({ text: "Booking updated successfully", type: "success" });
+      doc.save('Bookings.pdf');
+    } catch (err) {
+      console.error("PDF export error:", err);
+      showMessage('Failed to export to PDF', 'error');
+    } finally {
+      setExportLoading(prev => ({ ...prev, pdf: false }));
+    }
+  };
 
-      setTimeout(() => {
-        fetchBookings();
-      }, 500);
+  const printTable = () => {
+    if (!bookings.length) {
+      showMessage('No data to print', 'error');
+      return;
+    }
 
+    setExportLoading(prev => ({ ...prev, print: true }));
+
+    try {
+      const printWindow = window.open('', '_blank');
+      const title = "Booking Records";
+      
+      const htmlContent = `
+        <html>
+          <head>
+            <title>${title}</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              h1 { color: #333; text-align: center; margin-bottom: 20px; }
+              table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+              th { background-color: #2980b9; color: white; padding: 10px; text-align: left; }
+              td { padding: 8px 10px; border: 1px solid #ddd; }
+              tr:nth-child(even) { background-color: #f8f9fa; }
+              @media print {
+                @page { size: landscape; margin: 10mm; }
+                body { margin: 0; font-size: 12px; }
+                .no-print { display: none !important; }
+                table { width: 100% !important; }
+                th, td { padding: 6px 8px; }
+              }
+            </style>
+          </head>
+          <body>
+            <h1>${title}</h1>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Booking ID</th>
+                  <th>User</th>
+                  <th>Bookable ID</th>
+                  <th>Type</th>
+                  <th>Check-In Date</th>
+                  <th>Check-Out Date</th>
+                  <th>Tickets</th>
+                  <th>Price</th>
+                  <th>Status</th>
+                  <th>Managed By</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${bookings.map((booking, index) => `
+                  <tr>
+                    <td>${index + 1}</td>
+                    <td>${booking.booking_id}</td>
+                    <td>${booking.user_name || '-'}</td>
+                    <td>${booking.bookable_id || '-'}</td>
+                    <td>${booking.bookable_type === 'tour' ? 'Tour' : 'Package'}</td>
+                    <td>${booking.check_in_date ? formatDate(booking.check_in_date) : '-'}</td>
+                    <td>${booking.check_out_date ? formatDate(booking.check_out_date) : '-'}</td>
+                    <td>${booking.ticket_count || '0'}</td>
+                    <td>RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}</td>
+                    <td>${booking.status === "confirmed" ? "Confirmed" : booking.status === "cancelled" ? "Cancelled" : "Pending"}</td>
+                    <td>${booking.admin_name || '-'}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            <div class="no-print" style="margin-top: 30px; text-align: center;">
+              <button onclick="window.print()" style="
+                padding: 8px 20px;
+                background: #2980b9;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                transition: background 0.2s;
+              ">
+                Print
+              </button>
+              <button onclick="window.close()" style="
+                padding: 8px 20px;
+                background: #dc3545;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 14px;
+                margin-left: 15px;
+                transition: background 0.2s;
+              ">
+                Close
+              </button>
+            </div>
+            <script>
+              // Auto-print when window loads
+              window.onload = function() {
+                setTimeout(() => {
+                  window.print();
+                }, 300);
+              };
+            </script>
+          </body>
+        </html>
+      `;
+
+      printWindow.document.open();
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+    } catch (err) {
+      console.error("Print error:", err);
+      showMessage('Failed to open print window', 'error');
+    } finally {
+      setExportLoading(prev => ({ ...prev, print: false }));
+    }
+  };
+
+const handleUpdateStatus = async (id, status) => {
+  try {
+    // ✅ Send cookies (session info)
+    const res = await api.post('/view_booking', { id, status }, {withCredentials: true});
+
+    if (res.data && res.data.success) {
+      // ✅ Also include credentials when re-fetching bookings
+      const result = await api.get('/view_booking', {
+        withCredentials: true
+      });
+
+      setBookings(result.data.data);
+      setMessage({ text: 'Status updated successfully', type: 'success' });
+    } else {
+      console.error("Unexpected response:", res.data);
+      setMessage({ text: "Error updating status", type: "error" });
+    }
+  } catch (err) {
+    console.error("Update error:", err.response?.data || err.message);
+    setMessage({
+      text: err.response?.data?.message || "Failed to update booking",
+      type: "error"
+    });
+  }
+};
+
+  const handleDelete = async (id) => {
+    if (!window.confirm('Are you sure you want to delete this booking?')) return;
+    
+    try {
+      await api.delete(`/api/bookings/${id}`);
+      setBookings(bookings.filter(booking => booking.booking_id !== id));
+      showMessage('Booking deleted successfully', 'success');
     } catch {
-      setMessage({ text: "Failed to update booking status.", type: "error" });
+      showMessage('Failed to delete booking', 'error');
     }
   };
 
-  // Auto-hide alert after 3 seconds
-  useEffect(() => {
-    if (message.text) {
-      const timer = setTimeout(() => {
-        setMessage({ text: '', type: '' });
-      }, 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [message]);
-
-  const getStatusStyle = (status) => {
-    switch (status) {
-      case 'confirmed': return { background: "#d1e7dd", color: "#0f5132" };
-      case 'completed': return { background: "#cfe2ff", color: "#084298" };
-      case 'cancelled': return { background: "#f8d7da", color: "#842029" };
-      default: return { background: "#fff3cd", color: "#664d03" };
+  const formatDate = (dateString) => {
+    if (!dateString) return "-";
+    try {
+      const date = new Date(dateString);
+      return isNaN(date.getTime()) ? "-" : date.toLocaleDateString();
+    } catch {
+      return "-";
     }
   };
 
-  // const showMessage = (text, type) => {
-  //   setMessage({ text, type });
-  //   setTimeout(() => {
-  //     setMessage({ text: '', type: '' });
-  //   }, 3000);
-  // };
+  const showMessage = (text, type) => {
+    setMessage({ text, type });
+    setTimeout(() => {
+      setMessage({ text: '', type: '' });
+    }, 3000);
+  };
 
   if (loading) return <div className="text-center py-8">Loading bookings...</div>;
   if (error) return <div className="text-red-500 text-center py-8">{error}</div>;
 
   return (
     <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
-      <h2 style={{ fontSize: "24px", marginBottom: "20px", color: "#333" }}>
-        🧾 View & Manage Bookings
+    <div style={{ marginBottom: '20px' }}>
+      <h2 style={{ fontSize: "24px", margin: 0, color: "#333", marginBottom: '10px' }}>
+        🗓️ Bookings Management
       </h2>
-
-      {/* Floating Alert */}
-      {message.text && (
-        <div
-          style={{
-            position: "fixed",
-            top: "20px",
-            left: "50%",
-            transform: "translateX(-50%)",
-            zIndex: 1050,
-            maxWidth: "600px",
-            width: "calc(100% - 40px)"
-          }}
-        >
-          <div
-            className={`alert ${
-              message.text.toLowerCase().includes("successfully")
-                ? "alert-success"
-                : "alert-danger"
-            } d-flex align-items-center`}
-            role="alert"
+      <div style={{ display: 'flex', gap: '5px', marginBottom: '10px', marginTop: '20px' }}>
+        {[
+          {
+            label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
+            onClick: exportToExcel,
+            disabled: loading || bookings.length === 0 || exportLoading.excel
+          },
+          {
+            label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
+            onClick: exportToPDF,
+            disabled: loading || bookings.length === 0 || exportLoading.pdf
+          },
+          {
+            label: exportLoading.print ? 'Preparing...' : 'Print',
+            onClick: printTable,
+            disabled: loading || bookings.length === 0 || exportLoading.print
+          }
+        ].map((btn, idx) => (
+          <button
+            key={idx}
+            onClick={btn.onClick}
             style={{
-              borderRadius: "8px",
-              padding: "12px 16px",
-              fontSize: "16px",
-              fontWeight: "500",
-              boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
-              backgroundColor: message.text.toLowerCase().includes("successfully")
-                ? "#d1e7dd"
-                : "#f8d7da",
-              color: message.text.toLowerCase().includes("successfully")
-                ? "#0f5132"
-                : "#842029",
-              border: `1px solid ${
-                message.text.toLowerCase().includes("successfully")
-                  ? "#badbcc"
-                  : "#f5c2c7"
-              }`,
+              padding: '8px 16px',
+              backgroundColor: '#2c3e50',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '5px',
+              cursor: btn.disabled ? 'not-allowed' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '14px',
+              transition: 'background-color 0.2s',
+              opacity: btn.disabled ? 0.7 : 1,
+              pointerEvents: btn.disabled ? 'none' : 'auto'
             }}
           >
-            <svg
-              className="bi flex-shrink-0 me-2"
-              width="24"
-              height="24"
-              role="img"
-              aria-label="icon"
-              style={{ marginRight: "12px" }}
-            >
-              <use
-                xlinkHref={
-                  message.text.toLowerCase().includes("successfully")
-                    ? "#check-circle-fill"
-                    : "#exclamation-triangle-fill"
-                }
-              />
+            {btn.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+      {/* Toast Message */}
+      {message.text && (
+        <div className="fixed top-4 left-1/2 transform -translate-x-1/2 z-50 max-w-md w-full">
+          <div className={`rounded-lg px-4 py-3 shadow-lg flex items-center gap-3 ${
+            message.type === 'success' 
+              ? 'bg-green-100 text-green-800 border border-green-200'
+              : 'bg-red-100 text-red-800 border border-red-200'
+          }`}>
+            <svg className="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              {message.type === 'success' ? (
+                <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+              ) : (
+                <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+              )}
             </svg>
-            <div>{message.text}</div>
+            <span>{message.text}</span>
           </div>
         </div>
       )}
 
-      {/* SVG Icon Definitions */}
-      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
-        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
-            0 0 0-1.08.022L7.477 9.417 5.384 
-            7.323a.75.75 0 0 0-1.06 
-            1.06L6.97 11.03a.75.75 0 0 0 
-            1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z" />
-        </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
-            0L.165 13.233c-.457.778.091 
-            1.767.98 1.767h13.713c.889 0 
-            1.438-.99.98-1.767L8.982 
-            1.566zM8 5c.535 0 .954.462.9.995l-.35 
-            3.507a.552.552 0 0 1-1.1 
-            0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-        </symbol>
-      </svg>
-
       {/* Bookings Table */}
-      <div style={{ overflowX: "auto" }}>
-        <table
-          style={{
-            width: "100%",
-            borderCollapse: "collapse",
-            background: "#fff",
-            borderRadius: "8px",
-            overflow: "hidden",
-            boxShadow: "0 4px 10px rgba(0, 0, 0, 0.06)",
-            fontSize: "15px",
-          }}
-        >
-          <thead style={{ backgroundColor: "#2565AE", color: "#fff" }}>
+      <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+        <table className="w-full text-sm text-left" ref={tableRef}>
+          <thead className="bg-blue-800 text-white">
             <tr>
-              <th style={thStyle}>Booking ID</th>
-              <th style={thStyle}>User</th>
-              <th style={thStyle}>Tour</th>
-              <th style={thStyle}>Date</th>
-              <th style={thStyle}>Status</th>
-              <th style={thStyle}>Managed By</th>
-              <th style={thStyle}>Change Status</th>
+              {[
+                '#','Booking ID', 'User', 'Bookable ID', 'Bookable Type', 
+                'Check-In Date', 'Check-Out Date', 'Tickets', 'Price', 'Status', 'Managed By','Action'
+              ].map((col) => (
+                <th key={col} className="px-4 py-3 font-medium">{col}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {bookings.length > 0 ? (
-              bookings.map((b) => (
-                <tr key={b.booking_id} style={{ backgroundColor: "#f4fbff" }}>
-                  <td style={tdStyle}>{b.booking_id}</td>
-                  <td style={tdStyle}>{b.user_name}</td>
-                  <td style={tdStyle}>{b.tour_name}</td>
-                  <td style={tdStyle}>{new Date(b.booking_date).toLocaleDateString()}</td>
-                  <td style={{ ...tdStyle, ...getStatusStyle(b.status), fontWeight: "bold", borderRadius: "6px" }}>
-                    {b.status.charAt(0).toUpperCase() + b.status.slice(1)}
-                  </td>
-                  <td style={tdStyle}>{b.admin_name || '-'}</td>
-                  <td style={tdStyle}>
-                    <select
-                      value={b.status}
-                      onChange={(e) => handleStatusChange(b.booking_id, e.target.value)}
-                      style={{
-                        padding: "6px 10px",
-                        borderRadius: "6px",
-                        fontWeight: "500",
-                        border: "1px solid #ccc",
-                        backgroundColor: "#fff",
-                        cursor: "pointer",
-                      }}
+            {bookings.map((booking, index) => (
+              <tr key={booking.booking_id} className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition">
+                <td className="px-4 py-3">{index + 1}</td>
+                <td className="px-4 py-3">{booking.booking_id}</td>
+                <td className="px-4 py-3">{booking.user_name}</td>
+                <td className="px-4 py-3">{booking.bookable_id}</td>
+                <td className="px-4 py-3">{booking.bookable_type}</td>
+                <td className="px-4 py-3">{booking.check_in_date ? formatDate(booking.check_in_date) : "-"}</td>
+                <td className="px-4 py-3">{booking.check_out_date ? formatDate(booking.check_out_date) : "-"}</td>
+                <td className="px-4 py-3">{booking.ticket_count}</td>
+                <td className="px-4 py-3">RM{booking.price}</td>
+                <td className={`px-4 py-3 font-bold rounded-md ${
+                  booking.status === "confirmed"
+                    ? "text-green-700"
+                    : booking.status === "cancelled"
+                    ? "text-red-700"
+                    : "text-gray-700"
+                }`}>
+                  {booking.status === "confirmed"
+                    ? "Confirmed"
+                    : booking.status === "cancelled"
+                    ? "Cancelled"
+                    : "Pending"}
+                </td>
+                <td className="px-4 py-3">{booking.admin_name || '-'}</td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center justify-between gap-2 w-44">
+                    {booking.status === "pending" ? (
+                      <select
+                        value={booking.status}
+                        onChange={(e) => handleUpdateStatus(booking.booking_id, e.target.value)}
+                        className="px-2 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer text-sm w-24"
+                      >
+                        <option value="pending" disabled>Pending</option>
+                        <option value="confirmed">Confirmed</option>
+                        <option value="cancelled">Cancelled</option>
+                      </select>
+                    ) : (
+                        <span
+                          className={`font-bold ${
+                            booking.status === "confirmed" ? "text-green-700" : "text-green-700"
+                          }`}
+                        >
+                          {booking.status === "confirmed" ? "Successful" : "Successful"}
+                        </span>
+                      )}
+                    <button
+                      onClick={() => handleDelete(booking.booking_id)}
+                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"
                     >
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="completed">Completed</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                  </td>
-                </tr>
-              ))
-            ) : (
-              <tr>
-                <td colSpan="7" style={{ textAlign: "center", padding: "16px", color: "#666" }}>
-                  No bookings found.
+                      Delete
+                    </button>
+                  </div>
                 </td>
               </tr>
-            )}
+            ))}
           </tbody>
         </table>
       </div>
-
-      <style>{`
-        .alert.d-flex.align-items-center {
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-        }
-
-        .alert .bi {
-          margin-right: 12px;
-          flex-shrink: 0;
-        }
-
-        .alert div {
-          flex: 1;
-        }
-      `}</style>
     </div>
   );
-};
-
-const thStyle = {
-  padding: "14px 16px",
-  textAlign: "left",
-  fontWeight: 600,
-};
-
-const tdStyle = {
-  padding: "14px 16px",
-  borderBottom: "1px solid #ddd",
 };
 
 export default ViewBookings;

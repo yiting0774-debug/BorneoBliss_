@@ -124,7 +124,6 @@
         "edit": "Edit",
         "delete": "Delete",
         "close": "Close",
-
         "manage_admin": "Manage Admins",
         "manage_tour": "Manage Tours",
         "manage_packages": "Manage Packages",
@@ -132,8 +131,9 @@
         "manage_payment": "Manage Payments",
         "manage_feedback": "Manage Feedbacks",
         "manage_user": "Manage Users",
-        "manage_ba": "Manage Business Accounts"
-        },
+        "manage_ba": "Manage Business Accounts",
+        "confirmation_password": "Confirm Password"
+    },
     "review": {
         "cus": "Customer Reviews",
         "write": "Write a review",

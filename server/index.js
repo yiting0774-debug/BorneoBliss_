@@ -9,7 +9,6 @@ const fs = require('fs');
 const nodemailer = require("nodemailer");
 const cookieParser = require("cookie-parser");
 require('dotenv').config(); 
-const stripe = require('stripe')(process.env.STRIPE_PRIVATE_KEY)
 const session = require('express-session');
 
 const app = express();
@@ -74,6 +73,7 @@ const tourStorage = multer.diskStorage({
     cb(null, Date.now() + '_' + file.originalname);
   }
 });
+
 const packageStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, 'uploads'); // store in 'uploads/' folder
@@ -83,22 +83,23 @@ const packageStorage = multer.diskStorage({
     cb(null, 'package-' + uniqueSuffix + path.extname(file.originalname));
   }
 });
+
 const paymentStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/payment_proofs/');
+    cb(null, 'uploads/proof/');
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1e9);
     cb(null, 'proof-' + uniqueSuffix + path.extname(file.originalname));
   },
 });
+
 const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
 const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
 const upload = multer({ dest: 'uploads/' });
 const uploadPackageImage = multer({ storage: packageStorage }).single('package_image');
 const uploadPackageEdit = multer({ storage: packageStorage }).single('package_image');
-const uploadPaymentProof = multer({ storage: paymentStorage }).single('payment__proof');
-
+const uploadPaymentProof = multer({ storage: paymentStorage }).single('proof');
 
 app.use(session({
   secret: 'borneo-bliss-da-goat',
@@ -110,9 +111,6 @@ app.use(session({
     sameSite: 'lax'
   }
 }));
-
-
-{/*Admin*/}
 
 /********** admin/dashboard *********/
 app.get('/admin/dashboard', (req, res) => {
@@ -684,6 +682,126 @@ app.post('/login', async (req, res) => {
   }
 });
 
+//Login
+app.post('/login', async (req, res) => {
+  const { username, password } = req.body;
+  if (!username || !password) {
+    return res.json({ success: false, message: 'Username and password are required' });
+  }
+
+  // First try as admin
+  const adminResult = await checkLogin(db, req, username, password, 'admins');
+  if (adminResult.success) {
+    return res.json({
+      success: true,
+      role: 'admin',
+      message: adminResult.message,
+      user: { name: adminResult.user.name }
+    });
+  }
+
+  // If not admin, try as user
+  const userResult = await checkLogin(db, req, username, password, 'users');
+  if (userResult.success) {
+    return res.json({
+      success: true,
+      role: 'user',
+      message: userResult.message,
+      user: {
+        name: userResult.user.name,
+        username: userResult.user.username,
+        account_type: userResult.user.account_type
+      }
+    });
+  }
+
+  // If neither succeeds, return the last error
+  return res.json({ success: false, message: userResult.message });
+});
+
+app.get('/admin/profile', (req, res) => {
+  console.log('🛡️ Checking admin session:', req.session.admin);
+
+  if (req.session && req.session.admin) {
+    return res.json({ loggedIn: true, admin: req.session.admin });
+  } else {
+    return res.json({ loggedIn: false });
+  }
+});
+
+app.get("/user/profile", (req, res) => {
+  const userId = req.session.user?.user_id;
+  if (!userId) {
+    return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
+  }
+
+  const userQuery = "SELECT * FROM users WHERE user_id = ?";
+  const bookingsQuery = "SELECT * FROM bookings WHERE user_id = ?";
+  const paymentsQuery = "SELECT * FROM payments WHERE user_id = ?";
+
+  db.query(userQuery, [userId], (err, userResults) => {
+    if (err || userResults.length === 0) {
+      return res.status(500).json({ success: false, message: "User not found" });
+    }
+
+    const user = userResults[0];
+
+    db.query(bookingsQuery, [userId], (err, bookingResults) => {
+      if (err) return res.status(500).json({ success: false, message: "Error fetching bookings" });
+
+      db.query(paymentsQuery, [userId], (err, paymentResults) => {
+        if (err) return res.status(500).json({ success: false, message: "Error fetching payments" });
+
+        res.json({
+          success: true,
+          user,
+          bookings: bookingResults,
+          payments: paymentResults,
+        });
+      });
+    });
+  });
+});
+
+app.put("/user/:id", (req, res) => {
+  const sessionUserId = req.session.user?.user_id;
+  const paramUserId = parseInt(req.params.id);
+
+  if (!sessionUserId || sessionUserId !== paramUserId) {
+    return res.status(403).json({ success: false, message: "Forbidden. Invalid user." });
+  }
+
+  const {
+    name, phone, email, country, company_name,
+    business_reg_number, account_manager, travel_interest,
+    business_type, description, account_type, profile_picture
+  } = req.body;
+
+  const updateQuery = `
+    UPDATE users SET
+      name = ?, phone = ?, email = ?, country = ?, company_name = ?,
+      business_reg_number = ?, account_manager = ?, travel_interest = ?,
+      business_type = ?, description = ?, account_type = ?, profile_picture = ?
+    WHERE user_id = ?
+  `;
+
+  const values = [
+    name, phone, email, country, company_name,
+    business_reg_number, account_manager, travel_interest,
+    business_type, description, account_type, profile_picture,
+    paramUserId
+  ];
+
+  db.query(updateQuery, values, (err) => {
+    if (err) {
+      console.error("Profile update error:", err);
+      return res.status(500).json({ success: false, message: "Update failed" });
+    }
+
+    res.json({ success: true, message: "Profile updated successfully" });
+  });
+});
+
 //Forgot password
 const transporter = nodemailer.createTransport({ 
   service: 'gmail',
@@ -881,7 +999,7 @@ app.get('/edit_tour', (req, res) => {
       return res.status(404).json({ message: 'Tour not found' });
     }
 
-    console.log("Tour fetched from DB:", results[0]); // ✅ DEBUG HERE
+    console.log("Tour fetched from DB:", results[0]);
     res.json(results[0]);
   });
 });
@@ -898,7 +1016,7 @@ app.post('/edit_tour', uploadTourEdit, async (req, res) => {
   let query, params;
 
   if (imageFile) {
-    const imagePath = imageFile.filename; // just store filename, not full path
+    const imagePath = imageFile.filename;
     query = `
       UPDATE tours
       SET name = ?, description = ?, price = ?, place_type = ?, image_path = ?, admin_id = ?
@@ -995,6 +1113,7 @@ app.get('/book_tour', (req, res) => {
     });
   });
 });
+
 app.post('/book_tour', (req, res) => {
   const user = req.session.user;
   const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } = req.body;
@@ -1008,9 +1127,10 @@ app.post('/book_tour', (req, res) => {
   }
 
   const sql = `
-    INSERT INTO bookings (user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `;
+  INSERT INTO bookings (user_id, bookable_id, ticket_count, check_in_date, check_out_date, bulk_order)
+  VALUES (?, ?, ?, ?, ?, ?)
+`;
+
 
   db.query(sql, [user.user_id, tour_id, ticket_count, check_in_date, check_out_date, bulk_order], (err, result) => {
     if (err) {
@@ -1025,8 +1145,6 @@ app.post('/book_tour', (req, res) => {
     });
   });
 });
-
-
 
 // Dummy route for tours
 app.get('/manage_tour', (req, res) => {
@@ -1087,30 +1205,37 @@ app.get('/book_confirmation', (req, res) => {
   });
 });
 
-
 app.post('/book_confirmation', (req, res) => {
   const { booking_id } = req.body;
-  // const query = 'SELECT * FROM users WHERE user_id = ?';
+  console.log('Received booking_id:', booking_id);
 
-  if (!booking_id || isNaN(booking_id)) {
+  const bookingIdNum = Number(booking_id);
+  if (!bookingIdNum || isNaN(bookingIdNum)) {
     return res.json({ success: false, message: 'Invalid booking ID' });
   }
 
   const query = `
-    SELECT b.ticket_count, b.check_in_date, b.check_out_date, t.name AS tour_name, t.price AS tour_price, b.tour_id
+    SELECT 
+      b.ticket_count, 
+      b.check_in_date, 
+      b.check_out_date, 
+      b.bulk_order,
+      t.name AS tour_name, 
+      t.price AS tour_price, 
+      b.bookable_id AS tour_id
     FROM bookings b
-    JOIN tours t ON b.tour_id = t.tour_id
-    WHERE b.booking_id = ?
+    JOIN tours t ON b.bookable_id = t.tour_id
+    WHERE b.booking_id = ? AND b.bookable_type = 'tour'
   `;
 
-  db.query(query, [booking_id], (err, result) => {
+  db.query(query, [bookingIdNum], (err, result) => {
     if (err) {
       console.error('Error fetching booking with tour!', err);
-      return res.json({ success: false, message: 'Failed to fetch data' });
+      return res.status(500).json({ success: false, message: 'Failed to fetch data', error: err.message });
     }
 
     if (result.length === 0) {
-      return res.json({ success: false, message: 'Booking not found' });
+      return res.status(404).json({ success: false, message: 'Booking not found' });
     }
 
     const booking = result[0];
@@ -1123,7 +1248,8 @@ app.post('/book_confirmation', (req, res) => {
         check_out_date: booking.check_out_date,
         tour_price: booking.tour_price,
         tour_id: booking.tour_id,
-        booking_id: booking_id
+        booking_id: bookingIdNum,
+        bulk_order: booking.bulk_order,
       }
     });
   });
@@ -1284,7 +1410,6 @@ app.post('/feedback_manage', (req, res) => {
   }
 });
 
-
 //Payment_Confirmation
 app.get('/payment_confirmation', (req, res) => {
   const user = req.session.user;
@@ -1300,15 +1425,13 @@ app.get('/payment_confirmation', (req, res) => {
   const query = `
     SELECT b.*, t.name AS tour_name, t.price AS tour_price
     FROM bookings b
-      JOIN tours t ON b.tour_id = t.tour_id
-    WHERE b.booking_id = ?
+    JOIN tours t ON b.bookable_id = t.tour_id
+    WHERE b.booking_id = ? AND b.bookable_type = 'tour'
   `;
 
   db.query(query, [booking_id], (err, result) => {
-    if (err) {
-      console.error('DB error:', err);
-      return res.status(500).json({ success: false, message: 'Failed to fetch data' });
-    }
+    if (err) return res.status(500).json({ success: false, message: 'DB error', error: err.message });
+
     if (result.length === 0) {
       return res.status(404).json({ success: false, message: 'Booking not found' });
     }
@@ -1327,8 +1450,40 @@ app.get('/payment_confirmation', (req, res) => {
     });
   });
 });
+
+app.post('/payment_confirmation', (req, res) => {
+  const user = req.session.user;
+
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Unauthorized' });
+  }
+
+  const { booking_id, amount, method, bankName, accountNumber, remarks } = req.body;
+
+  if (!booking_id || !amount || !method) {
+    return res.status(400).json({ success: false, message: 'Missing required fields' });
+  }
+
+  const query = `
+    INSERT INTO payments 
+    (booking_id, user_id, amount, status, transaction_date, payment_date, payment_proof, admin_id) 
+    VALUES (?, ?, ?, 'pending', NOW(), NULL, NULL, NULL)
+  `;
+
+  const values = [booking_id, user.user_id, amount];
+
+  db.query(query, values, (err, result) => {
+    if (err) {
+      console.error('Payment insert error:', err);
+      return res.status(500).json({ success: false, message: 'Failed to confirm payment', error: err.message });
+    }
+
+    return res.json({ success: true, message: 'Payment confirmation recorded in `payments` table' });
+  });
+});
+
 // Handles payment proof image upload
-app.post('/upload_payment_proof', uploadPaymentProof, (req, res) => {
+app.post('/upload', uploadPaymentProof, (req, res) => {
   const user = req.session.user;
   const booking_id = req.body.booking_id;
 
@@ -1369,7 +1524,6 @@ app.post('/upload_payment_proof', uploadPaymentProof, (req, res) => {
     });
   });
 });
-
 
 //Verify payment
 app.get("/verify_payment", (req, res) => {

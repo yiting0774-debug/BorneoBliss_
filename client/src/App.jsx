@@ -51,6 +51,9 @@ import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
+import AddPackages from "./pages/add_packages";
+import EditPackages from "./pages/edit_packages.jsx";
+import ManagePackages from "./pages/manage_packages.jsx";
 
 export default function App() {
   return (
@@ -72,6 +75,9 @@ export default function App() {
           <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
           <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
           {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}
+          <Route path="/add_packages" element={<AddPackages />} />
+          <Route path="/edit_packages" element={<EditPackages />} />
+          <Route path="/manage_packages" element={<ManagePackages />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />

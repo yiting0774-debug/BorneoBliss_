@@ -101,8 +101,7 @@ export default function BookTour() {
     }
 
     const payload = {
-      bookable_id: formData.tour_id,
-      bookable_type: 'tour',
+      tour_id: formData.tour_id,
       ticket_count: ticketNum,
       check_in_date: formData.check_in_date,
       check_out_date: isDeal ? formData.check_in_date : formData.check_out_date,

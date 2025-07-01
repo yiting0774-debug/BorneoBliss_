@@ -259,7 +259,7 @@ const EditPackages = () => {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
             <div>
               <label htmlFor="price" style={{ display: "block", marginBottom: "8px", fontWeight: "600", color: "#164d9e" }}>
-                Price ($):
+                Price (RM):
               </label>
               <input
                 id="price"

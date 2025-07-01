@@ -494,7 +494,7 @@ const handleSubmit = async (e) => {
       {/* Sticky Top Banner */}
       <div className="sticky top-0 z-10 bg-blue-200 text-white flex items-center justify-center py-6 px-6">
         <div className="flex items-center gap-6 max-w-5xl w-full">
-          <div className="w-24 h-24 rounded-full bg-gray-400 shrink-0" />
+          {/* <div className="w-24 h-24 rounded-full bg-gray-400 shrink-0" /> */}
           <div>
             <h1 className="text-2xl font-bold">Welcome to Borneo Bliss</h1>
             <p className="mt-2 text-sm">Personalized Travel Experience</p>

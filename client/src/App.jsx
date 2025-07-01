@@ -17,10 +17,11 @@ import LogoutPage from "./pages/logout";
 import FAQs from "./pages/FAQs";
 import CancellationPolicy from "./pages/CancellationPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
-// import PackageDetailssPage from "./pages/packageDetails";
+import PackageDetailsPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
 import AddDiscount from "./pages/AddDiscount";
+import EditDiscount from "./pages/EditDiscount";
 import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
@@ -31,16 +32,16 @@ import UpdateTour from "./pages/update_tour";
 import BookTour from "./pages/book_tour";
 import ViewTour from "./pages/view_tours";
 /* -------------------------------------------------------------------- */
-{/* Admin */}
+{  /* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
 import AdminManage from "./pages/Admin/management";
 
 /* -------------------------------------------------------------------- */
-{/* Personal */}
+{ /* Personal */}
 import PersonalRegister from "./pages/Personal/registration";
 
 /* -------------------------------------------------------------------- */
-{/* Business */}
+{  /* Business */ }
 import BusinessRegister from "./pages/Business/registration";
 import BusinessManagement from "./pages/Business/management";
 import Map from "./pages/map";
@@ -57,37 +58,37 @@ import ManagePackages from "./pages/manage_packages.jsx";
 
 export default function App() {
   return (
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/logout" element={<LogoutPage />} />
-          <Route path="/registration" element={<Register />} />
-          <Route path="/borneo" element={<AboutBorneoPage />} />
-          <Route path="/deals" element={<DealsPage />} />
-          <Route path="/packages" element={<PackagesPage />} />
-          <Route path="/deals/:id" element={<TourDetailsPage />} />
-          <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
-          <Route path="/AboutUs" element={<AboutUs />} />
-          <Route path="/FAQs" element={<FAQs />} />
-          <Route path="/Blogs" element={<Blogs />} />
-          <Route path="/blog/:id" element={<BlogDetail />} />
-          <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
-          <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
-          {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}
-          <Route path="/add_packages" element={<AddPackages />} />
-          <Route path="/edit_packages" element={<EditPackages />} />
-          <Route path="/manage_packages" element={<ManagePackages />} />
-          <Route path="/events" element={<EventsPage />} />
-          <Route path="/user_management" element={<ManageUser />} />
-          <Route path="/manage_tour" element={<ManageTours />} />
-          <Route path="/add_tour" element={<AddTour />} />
-          <Route path="/book_tour" element={<BookTour />} />
-          <Route path="/edit_tour" element={<EditTour />} />
-          <Route path="/delete_tour" element={<DeleteTour />} />
-          <Route path="/update_tour" element={<UpdateTour />} />
-          <Route path="/view_tours" element={<ViewTour />} />
-          <Route path="/summary" element={<OrderSummaryPage />} />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/logout" element={<LogoutPage />} />
+        <Route path="/registration" element={<Register />} />
+        <Route path="/borneo" element={<AboutBorneoPage />} />
+        <Route path="/deals" element={<DealsPage />} />
+        <Route path="/packages" element={<PackagesPage />} />
+        <Route path="/deals/:id" element={<TourDetailsPage />} />
+        <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
+        <Route path="/AboutUs" element={<AboutUs />} />
+        <Route path="/FAQs" element={<FAQs />} />
+        <Route path="/Blogs" element={<Blogs />} />
+        <Route path="/blog/:id" element={<BlogDetail />} />
+        <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
+        <Route path="/cancellation-policy" element={<CancellationPolicy />} />
+        <Route path="/packages/:id" element={<PackageDetailsPage />} />
+        <Route path="/add_packages" element={<AddPackages />} />
+        <Route path="/edit_packages" element={<EditPackages />} />
+        <Route path="/manage_packages" element={<ManagePackages />} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/user_management" element={<ManageUser />} />
+        <Route path="/manage_tour" element={<ManageTours />} />
+        <Route path="/add_tour" element={<AddTour />} />
+        <Route path="/book_tour" element={<BookTour />} />
+        <Route path="/edit_tour" element={<EditTour />} />
+        <Route path="/delete_tour" element={<DeleteTour />} />
+        <Route path="/update_tour" element={<UpdateTour />} />
+        <Route path="/view_tours" element={<ViewTour />} />
+        <Route path="/summary" element={<OrderSummaryPage />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
@@ -103,15 +104,16 @@ export default function App() {
         <Route path="/business/registration" element={<BusinessRegister />} />
         <Route path="/business/management" element={<BusinessManagement />} />
 
-          {/* Booking & Payment */}
-          <Route path="/book_confirmation" element={<BookConfirmation />} />
-          <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
-          <Route path="/feedback_form" element={<FeedbackForm />} />
-          <Route path="/feedback_management" element={<ManageFeedback />} />
-          <Route path="/verify_payment" element={<VerifyPayment />} />
-          <Route path="/view_booking" element={<ViewBookings />} />
-          <Route path="/ManageDiscount" element={<ManageDiscount />} />
-          <Route path="/AddDiscount" element={<AddDiscount />} />
+        {/* Booking & Payment */}
+        <Route path="/book_confirmation" element={<BookConfirmation />} />
+        <Route path="/payment_confirmation" element={<PaymentConfirmation />} />
+        <Route path="/feedback_form" element={<FeedbackForm />} />
+        <Route path="/feedback_management" element={<ManageFeedback />} />
+        <Route path="/verify_payment" element={<VerifyPayment />} />
+        <Route path="/view_booking" element={<ViewBookings />} />
+        <Route path="/ManageDiscount" element={<ManageDiscount />} />
+        <Route path="/AddDiscount" element={<AddDiscount />} />
+        <Route path="/EditDiscount" element={<EditDiscount />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

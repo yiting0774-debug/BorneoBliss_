@@ -66,7 +66,7 @@ export default function TourDetailsPage() {
     image: `http://localhost:5174${tour.image_path}`,
     quantity,
     date: today,
-    type: "deals"
+    type: "tour"
   };
 
   setCartItems((prevItems) => {

@@ -1,17 +1,26 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import axios from "axios";
+import { QRCodeCanvas } from "qrcode.react";
+import { FiShare2 } from "react-icons/fi";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import Imgplaceholder from "../assets/empty.webp";
+import Logo from "../assets/Logo.png"; 
 
 export default function OrderSummaryPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const summaryRef = useRef(null);
 
   const booking_id =
     location?.state?.booking_id ||
     new URLSearchParams(window.location.search).get("booking_id");
+
+  const bookable_type =
+    location?.state?.bookable_type ||
+    new URLSearchParams(window.location.search).get("bookable_type") ||
+    "tour";
 
   const contact_name =
     location?.state?.contact_name || localStorage.getItem("contact_name") || "N/A";
@@ -22,6 +31,10 @@ export default function OrderSummaryPage() {
 
   const [order, setOrder] = useState(null);
   const [error, setError] = useState("");
+  const [showQR, setShowQR] = useState(false);
+  const [showSharePopup, setShowSharePopup] = useState(false);
+
+  const shareLink = `${window.location.origin}/order_summary?booking_id=${booking_id}&bookable_type=${bookable_type}`;
 
   useEffect(() => {
     if (!booking_id) {
@@ -36,28 +49,216 @@ export default function OrderSummaryPage() {
     }
 
     axios
-      .get(`http://localhost:5174/payment_confirmation?booking_id=${booking_id}`, {
-        withCredentials: true,
-      })
+      .get(
+        `http://localhost:5174/payment_confirmation?booking_id=${booking_id}&bookable_type=${bookable_type}`,
+        { withCredentials: true }
+      )
       .then((res) => {
         if (res.data.success) {
-            console.log("Fetched booking:", res.data.booking);
           setOrder(res.data.booking);
         } else {
           setError(res.data.message || "Order not found.");
         }
       })
       .catch(() => setError("Failed to load order details."));
-  }, [booking_id, location?.state]);
+  }, [booking_id, bookable_type, location?.state]);
 
-  
+  useEffect(() => {
+    document.body.style.overflow = showQR || showSharePopup ? "hidden" : "auto";
+    return () => (document.body.style.overflow = "auto");
+  }, [showQR, showSharePopup]);
 
-  const getImageUrl = (filename) => {
-    return filename
-    //   ? 
-    =
-      `http://localhost:5174/src/assets/uploads/${filename}`
-    //   : Imgplaceholder;
+  const getImageUrl = () => Imgplaceholder;
+
+  const copyLinkToClipboard = async () => {
+    try {
+      await navigator.clipboard.writeText(shareLink);
+      alert("Link copied to clipboard!");
+    } catch {
+      alert("Failed to copy link.");
+    }
+  };
+
+  const printOrderSummary = () => {
+    if (!order) return;
+
+    const total = order.total_cost ?? order.ticket_count * (order.tour_price || order.package_price);
+    const title = order.tour_name || order.package_name;
+    const logoUrl = Logo;
+
+    const printWindow = window.open("", "_blank");
+    const htmlContent = `
+      <html>
+        <head>
+          <title>Order Summary</title>
+          <style>
+            :root {
+              --color-primary: #243D67;
+              --color-secondary: #FF9746;
+              --color-tertiary: #E2E1E7;
+              --color-quaternary: #FFFFF7;
+              --color-accent: #4F4716;
+              --color-royal: #4347AE;
+            }
+
+            * {
+              box-sizing: border-box;
+            }
+
+            body {
+              font-family: Arial, sans-serif;
+              margin: 0;
+              padding: 40px;
+              background: var(--color-quaternary) url('${logoUrl}') no-repeat center center;
+              background-size: 300px;
+            }
+
+            .overlay {
+              background-color: rgba(255, 255, 255, 0.85);
+              padding: 40px;
+              position: relative;
+              z-index: 1;
+            }
+
+            .barcode-top {
+              position: absolute;
+              top: 30px;
+              right: 30px;
+            }
+
+            .barcode-top img {
+              width: 140px;
+              height: auto;
+            }
+
+            .summary-heading {
+              text-align: center;
+              color: var(--color-primary);
+              font-size: 24px;
+              margin-top: 100px;
+              margin-bottom: 20px;
+              position: relative;
+              z-index: 2;
+            }
+
+            .logo {
+              text-align: center;
+              margin-bottom: 10px;
+            }
+
+            .logo img {
+              height: 60px;
+            }
+
+            h1 {
+              text-align: center;
+              color: var(--color-primary);
+              font-size: 24px;
+              margin-bottom: 20px;
+            }
+
+            h2 {
+              font-size: 18px;
+              margin-top: 30px;
+              color: var(--color-royal);
+            }
+
+            .section {
+              margin-top: 20px;
+            }
+
+            .details {
+              display: flex;
+              align-items: center;
+              gap: 20px;
+              margin-top: 10px;
+            }
+
+            img.preview {
+              width: 100px;
+              height: 100px;
+              object-fit: cover;
+              border-radius: 8px;
+              border: 2px solid var(--color-tertiary);
+            }
+
+            .label {
+              font-weight: bold;
+              color: var(--color-accent);
+            }
+
+            .footer {
+              text-align: center;
+              margin-top: 50px;
+              color: var(--color-secondary);
+            }
+
+            @media print {
+              .no-print {
+                display: none !important;
+              }
+              body {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <div class="overlay">
+            <div class="barcode-top">
+              <img 
+                src="https://barcode.tec-it.com/barcode.ashx?data=${booking_id}&code=Code128&translate-esc=false"
+                alt="Booking Barcode"
+              />
+            </div>
+
+            <h1 class="summary-heading">Order Summary</h1>
+
+            <h2>Booking Information</h2>
+            <p><span class="label">Booking ID:</span> ${String(booking_id).padStart(4, "0")}</p>
+
+            <div class="section">
+              <h2>Order Details</h2>
+              <div class="details">
+                <img src="${getImageUrl()}" class="preview" alt="Preview" />
+                <div>
+                  <p><span class="label">Title:</span> ${title}</p>
+                  <p><span class="label">Tickets:</span> ${order.ticket_count} ${order.ticket_count > 1 ? "Adults" : "Adult"}</p>
+                  <p><span class="label">Check-in:</span> ${new Date(order.check_in_date).toLocaleDateString()}</p>
+                  <p><span class="label">Check-out:</span> ${new Date(order.check_out_date).toLocaleDateString()}</p>
+                  <p><span class="label">Total:</span> RM ${Number(total).toFixed(2)}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Contact Information</h2>
+              <p><span class="label">Name:</span> ${contact_name}</p>
+              <p><span class="label">Email:</span> ${contact_email}</p>
+              <p><span class="label">Phone:</span> ${contact_phone}</p>
+            </div>
+
+            <div class="footer">
+              <p>Thank you for booking with us!</p>
+            </div>
+          </div>
+
+          <script>
+            window.onload = function () {
+              setTimeout(() => {
+                window.print();
+                setTimeout(() => window.close(), 500);
+              }, 300);
+            };
+          </script>
+        </body>
+      </html>
+    `;
+
+    printWindow.document.open();
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
   };
 
   if (error) {
@@ -90,32 +291,39 @@ export default function OrderSummaryPage() {
     );
   }
 
-  const total = order.total_cost ?? order.ticket_count * order.tour_price;
+  const total = order.total_cost ?? order.ticket_count * (order.tour_price || order.package_price);
+  const title = order.tour_name || order.package_name;
 
   return (
     <>
       <Header variant="register" />
-
-      <div className="p-6 max-w-4xl mx-auto text-gray-800">
+      <div className="p-6 max-w-4xl mx-auto text-gray-800" ref={summaryRef}>
         <h1 className="text-2xl font-semibold mb-2">Thank you for your purchase.</h1>
         <p className="mb-6 text-gray-600">Your order has been successfully completed.</p>
 
-        <div className="mb-4">
+        <div className="mb-4 flex justify-between items-center">
           <p className="font-semibold">
             Booking ID: {String(booking_id).padStart(4, "0")}
           </p>
+          <button
+            className="text-gray-700 hover:text-black"
+            onClick={() => setShowSharePopup(true)}
+            title="Share"
+          >
+            <FiShare2 size={20} />
+          </button>
         </div>
 
         <div className="mb-6 border rounded-md p-4">
           <h2 className="font-bold mb-2 text-lg">Order Summary</h2>
           <div className="flex items-center space-x-4">
             <img
-              src={getImageUrl(order.image)}
-              alt={order.tour_name}
+              src={getImageUrl()}
+              alt={title}
               className="w-24 h-24 object-cover rounded"
             />
             <div>
-              <p className="font-semibold">{order.tour_name}</p>
+              <p className="font-semibold">{title}</p>
               <p className="text-sm text-gray-600">
                 👤 {order.ticket_count} {order.ticket_count > 1 ? "Adults" : "Adult"}
               </p>
@@ -150,8 +358,69 @@ export default function OrderSummaryPage() {
           Return to Home Page →
         </button>
       </div>
-
       <Footer />
+
+      {/* QR Code Modal */}
+      {showQR && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            onClick={() => setShowQR(false)}
+          />
+          <div className="bg-white p-6 rounded-md shadow-md relative w-[320px] text-center z-10">
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-black"
+              onClick={() => setShowQR(false)}
+            >
+              ✕
+            </button>
+            <h3 className="text-lg font-semibold mb-4">Scan QR Code</h3>
+            <QRCodeCanvas value={shareLink} size={180} className="mx-auto" />
+          </div>
+        </div>
+      )}
+
+      {/* Share Modal Popup */}
+      {showSharePopup && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/30 backdrop-blur-sm"
+            onClick={() => setShowSharePopup(false)}
+          />
+          <div className="bg-white w-80 p-6 rounded-lg shadow-md relative z-10">
+            <button
+              className="absolute top-2 right-2 text-gray-500 hover:text-black"
+              onClick={() => setShowSharePopup(false)}
+            >
+              ✕
+            </button>
+            <h3 className="text-lg font-semibold mb-4">Share your Order</h3>
+            <div className="space-y-3">
+              <button
+                className="w-full bg-blue-100 text-blue-700 font-medium py-2 rounded hover:bg-blue-200"
+                onClick={() => {
+                  setShowQR(true);
+                  setShowSharePopup(false);
+                }}
+              >
+                Show QR Code
+              </button>
+              <button
+                className="w-full bg-green-100 text-green-700 font-medium py-2 rounded hover:bg-green-200"
+                onClick={copyLinkToClipboard}
+              >
+                Copy Share Link
+              </button>
+              <button
+                className="w-full bg-red-100 text-red-700 font-medium py-2 rounded hover:bg-red-200"
+                onClick={printOrderSummary}
+              >
+                Print
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

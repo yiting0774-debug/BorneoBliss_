@@ -107,7 +107,10 @@ export default function PackageDetailsPage() {
         }`}
       >
         <div className="text-sm text-gray-500 mb-4 flex items-center gap-1">
-          <Link to="/" className="text-blue-600 hover:underline flex items-center gap-1">
+          <Link
+            to="/"
+            className="text-blue-600 hover:underline flex items-center gap-1"
+          >
             <FaHome className="inline-block text-base" />
           </Link>
           <span className="mx-1">&gt;</span>

@@ -23,7 +23,10 @@ export default function Chatbot() {
 
     const dfMessenger = document.createElement("df-messenger");
     dfMessenger.setAttribute("chat-title", "Borneo-Bliss");
-    dfMessenger.setAttribute("agent-id", "3ed076d8-a402-4409-96f3-39483b388c75");
+    dfMessenger.setAttribute(
+      "agent-id",
+      "3ed076d8-a402-4409-96f3-39483b388c75"
+    );
     dfMessenger.setAttribute("language-code", "en");
     dfMessenger.setAttribute("intent", intentName);
     dfMessenger.setAttribute("chat-icon", "/chat-icon.png");
@@ -36,8 +39,6 @@ export default function Chatbot() {
 
     document.body.appendChild(dfMessenger);
   };
-
-  window.triggerIntent = createChatbot;
 
   return null;
 }

@@ -21,6 +21,7 @@ import PackageDetailsPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
 import AddDiscount from "./pages/AddDiscount";
+import EditDiscount from "./pages/EditDiscount";
 import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
@@ -112,6 +113,7 @@ export default function App() {
         <Route path="/view_booking" element={<ViewBookings />} />
         <Route path="/ManageDiscount" element={<ManageDiscount />} />
         <Route path="/AddDiscount" element={<AddDiscount />} />
+        <Route path="/EditDiscount" element={<EditDiscount />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

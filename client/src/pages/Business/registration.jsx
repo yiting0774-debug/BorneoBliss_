@@ -1,47 +1,74 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import Header from '../../components/Header';
-import Footer from '../../components/Footer';
-import PhoneInput from 'react-phone-number-input';
-import { useTranslation } from 'react-i18next'; 
-import 'react-phone-number-input/style.css';
-import { CitySelect, CountrySelect, StateSelect } from "react-country-state-city";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import Header from "../../components/Header";
+import Footer from "../../components/Footer";
+import PhoneInput from "react-phone-number-input";
+import { useTranslation } from "react-i18next";
+import "react-phone-number-input/style.css";
+import {
+  CitySelect,
+  CountrySelect,
+  StateSelect,
+} from "react-country-state-city";
 import "react-country-state-city/dist/react-country-state-city.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from "react-router-dom";
 
 const SvgIcons = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="hidden">
     <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+      <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
     </symbol>
-    <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-      <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+    <symbol
+      id="exclamation-triangle-fill"
+      fill="currentColor"
+      viewBox="0 0 16 16"
+    >
+      <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
     </symbol>
   </svg>
 );
 
-const Notification = ({ message }) => (
+const Notification = ({ message }) =>
   message.text && (
-    <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)]
+    <div
+      className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)]
       px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2
-      ${message.type === "success" 
-        ? "bg-green-100 text-green-900 border border-green-300" 
-        : "bg-red-100 text-red-900 border border-red-300"
+      ${
+        message.type === "success"
+          ? "bg-green-100 text-green-900 border border-green-300"
+          : "bg-red-100 text-red-900 border border-red-300"
       }`}
     >
       <svg className="w-5 h-5" fill="currentColor">
-        <use xlinkHref={`#${message.type === "success" ? "check-circle-fill" : "exclamation-triangle-fill"}`} />
+        <use
+          xlinkHref={`#${
+            message.type === "success"
+              ? "check-circle-fill"
+              : "exclamation-triangle-fill"
+          }`}
+        />
       </svg>
       <span>{message.text}</span>
     </div>
-  )
-);
+  );
 
-function InputField({ id, label, type = 'text', value, onChange, required = false, error, onBlur }) {
+function InputField({
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  required = false,
+  error,
+  onBlur,
+}) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+      <label
+        htmlFor={id}
+        className="block text-sm font-medium text-gray-700 mb-1"
+      >
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -50,7 +77,9 @@ function InputField({ id, label, type = 'text', value, onChange, required = fals
         value={value}
         onChange={onChange}
         onBlur={onBlur}
-        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${error ? 'border-red-500' : 'border-gray-300'}`}
+        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${
+          error ? "border-red-500" : "border-gray-300"
+        }`}
         required={required}
       />
       {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
@@ -60,13 +89,16 @@ function InputField({ id, label, type = 'text', value, onChange, required = fals
 
 function Section({ title, subtitle, step, children }) {
   return (
-    <section className="py-10 px-4 md:px-0 border-b bg-[var(--color-quaternary)]" data-step={step}>
+    <section
+      className="py-10 px-4 md:px-0 border-b bg-[var(--color-quaternary)]"
+      data-step={step}
+    >
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">{title}</h2>
+        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">
+          {title}
+        </h2>
         <p className="text-sm text-gray-600 mb-4">{subtitle}</p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {children}
-        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{children}</div>
       </div>
     </section>
   );
@@ -109,67 +141,94 @@ export default function BusinessRegister() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [message, setMessage] = useState({ text: '', type: '' });
+  const [message, setMessage] = useState({ text: "", type: "" });
   const [formData, setFormData] = useState({
-    company_name: '', business_reg_number: '', phone: '', email: '', business_type: '', description: '',
-    street: '', city: '', state: '', postal_code: '', country: '',
-    full_name: '', role: '', contact_email: '', contact_phone: '', password: '', confirm_password: '', 
-    security_question: '', security_answer: '', account_manager: '', account_type: 2
+    company_name: "",
+    business_reg_number: "",
+    phone: "",
+    email: "",
+    business_type: "",
+    description: "",
+    street: "",
+    city: "",
+    state: "",
+    postal_code: "",
+    country: "",
+    full_name: "",
+    role: "",
+    contact_email: "",
+    contact_phone: "",
+    password: "",
+    confirm_password: "",
+    security_question: "",
+    security_answer: "",
+    account_manager: "",
+    account_type: 2,
   });
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [countryid, setCountryid] = useState(0);
   const [stateid, setStateid] = useState(0);
-  const [countryCode, setCountryCode] = useState('');
+  const [countryCode, setCountryCode] = useState("");
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
-  const [postalCodeError, setPostalCodeError] = useState('');
+  const [postalCodeError, setPostalCodeError] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [showCreatePassword, setShowCreatePassword] = useState(false);
 
   const requiredFieldsByStep = {
-    1: ['company_name', 'business_reg_number', 'phone', 'email', 'description', 'business_type'],
-    2: ['street', 'city', 'state', 'postal_code', 'country'],
-    3: ['full_name', 'contact_email', 'contact_phone', 'account_manager'],
-    4: ['password', 'confirm_password', 'security_question', 'security_answer'],
+    1: [
+      "company_name",
+      "business_reg_number",
+      "phone",
+      "email",
+      "description",
+      "business_type",
+    ],
+    2: ["street", "city", "state", "postal_code", "country"],
+    3: ["full_name", "contact_email", "contact_phone", "account_manager"],
+    4: ["password", "confirm_password", "security_question", "security_answer"],
   };
 
   const securityQuestions = [
-    "What was your first pet's name?",
-    "What was the name of your first school?",
-    "What is your mother's maiden name?",
-    "What city were you born in?",
-    "What is your favorite book?"
+    t("What was your first pet's name?"),
+    t("What was the name of your first school?"),
+    t("What is your mother's maiden name?"),
+    t("What city were you born in?"),
+    t("What is your favorite book?"),
   ];
 
-  const allowedDomains = ['gmail.com', 'hotmail.com', 'yahoo.com'];
+  const allowedDomains = ["gmail.com", "hotmail.com", "yahoo.com"];
 
   const validateField = (field, value) => {
-    if (!value || typeof value !== 'string' || !value.trim()) {
+    if (!value || typeof value !== "string" || !value.trim()) {
       if (requiredFieldsByStep[step].includes(field)) {
-        return 'This field is required.';
+        return t("This field is required.");
       }
-      return '';
+      return "";
     }
 
-    if ((field === 'email' || field === 'contact_email')) {
+    if (field === "email" || field === "contact_email") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const domain = value.split('@')[1]?.toLowerCase();
-      if (!emailRegex.test(value)) return 'Invalid email format.';
-      if (!allowedDomains.includes(domain)) return 'Only Gmail, Hotmail, or Yahoo emails are allowed.';
+      const domain = value.split("@")[1]?.toLowerCase();
+      if (!emailRegex.test(value)) return t("Invalid email format.");
+      if (!allowedDomains.includes(domain))
+        return t("Only Gmail, Hotmail, or Yahoo emails are allowed.");
     }
 
-    if (field === 'business_reg_number' && !/^\d+$/.test(value)) {
-      return 'Registration number must contain only numbers.';
+    if (field === "business_reg_number" && !/^\d+$/.test(value)) {
+      return t("Registration number must contain only numbers.");
     }
 
-    if (field === 'account_manager' && !/^\d+$/.test(value)) {
-      return 'Account manager ID must contain only numbers.';
+    if (field === "account_manager" && !/^\d+$/.test(value)) {
+      return t("Account manager ID must contain only numbers.");
     }
 
-    if (field === 'password' && value.length < 8) return 'Password must be at least 8 characters.';
-    if (field === 'confirm_password' && value !== formData.password) return 'Passwords do not match.';
-    
-    return '';
+    if (field === "password" && value.length < 8)
+      return t("Password must be at least 8 characters.");
+    if (field === "confirm_password" && value !== formData.password)
+      return t("Passwords do not match.");
+
+    return "";
   };
 
   const handleBlur = (field) => {
@@ -180,13 +239,13 @@ export default function BusinessRegister() {
 
   const updateField = (field) => (e) => {
     let value = e.target?.value ?? e;
-    
-    if (field === 'business_reg_number' || field === 'account_manager') {
-      value = value.replace(/\D/g, '');
+
+    if (field === "business_reg_number" || field === "account_manager") {
+      value = value.replace(/\D/g, "");
     }
-    
+
     setFormData((prev) => ({ ...prev, [field]: value }));
-    
+
     if (touched[field]) {
       const error = validateField(field, value);
       setErrors((prev) => ({ ...prev, [field]: error }));
@@ -194,68 +253,80 @@ export default function BusinessRegister() {
   };
 
   const handlePhoneChange = (value) => {
-    const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+    const digits = value?.replace(/^\+?60/, "").replace(/\D/g, "") || "";
     if (digits.length > 10) return;
-    setFormData(prev => ({ ...prev, phone: value }));
+    setFormData((prev) => ({ ...prev, phone: value }));
     if (touched.phone) {
       if (digits.length < 9 || digits.length > 10) {
-        setErrors(prev => ({ ...prev, phone: 'Phone number must be exactly 10 digits.' }));
+        setErrors((prev) => ({
+          ...prev,
+          phone: "Phone number must be exactly 10 digits.",
+        }));
       } else {
-        setErrors(prev => ({ ...prev, phone: '' }));
+        setErrors((prev) => ({ ...prev, phone: "" }));
       }
     }
   };
 
   const handleContactPhoneChange = (value) => {
-    const digits = value?.replace(/^\+?60/, '').replace(/\D/g, '') || '';
+    const digits = value?.replace(/^\+?60/, "").replace(/\D/g, "") || "";
     if (digits.length > 10) return;
-    setFormData(prev => ({ ...prev, contact_phone: value }));
+    setFormData((prev) => ({ ...prev, contact_phone: value }));
     if (touched.contact_phone) {
       if (digits.length < 9 || digits.length > 10) {
-        setErrors(prev => ({ ...prev, contact_phone: 'Phone number must be exactly 10 digits.' }));
+        setErrors((prev) => ({
+          ...prev,
+          contact_phone: "Phone number must be exactly 10 digits.",
+        }));
       } else {
-        setErrors(prev => ({ ...prev, contact_phone: '' }));
+        setErrors((prev) => ({ ...prev, contact_phone: "" }));
       }
     }
   };
 
   const fetchPostalCode = async (country, city) => {
     if (!country || !city) {
-      setPostalCodeError('Please select both country and city first');
+      setPostalCodeError("Please select both country and city first");
       return null;
     }
 
     setIsDetectingPostalCode(true);
-    setPostalCodeError('');
+    setPostalCodeError("");
 
     try {
-      const searchResponse = await axios.get('https://nominatim.openstreetmap.org/search', {
-        params: {
-          q: `${city}, ${country}`,
-          format: 'json',
-          addressdetails: 1,
-          limit: 1
+      const searchResponse = await axios.get(
+        "https://nominatim.openstreetmap.org/search",
+        {
+          params: {
+            q: `${city}, ${country}`,
+            format: "json",
+            addressdetails: 1,
+            limit: 1,
+          },
         }
-      });
+      );
 
       if (!searchResponse.data || searchResponse.data.length === 0) {
-        throw new Error('Location not found');
+        throw new Error("Location not found");
       }
 
       const { lat, lon } = searchResponse.data[0];
-      
-      const reverseResponse = await axios.get('https://nominatim.openstreetmap.org/reverse', {
-        params: {
-          lat,
-          lon,
-          format: 'json',
-          addressdetails: 1
+
+      const reverseResponse = await axios.get(
+        "https://nominatim.openstreetmap.org/reverse",
+        {
+          params: {
+            lat,
+            lon,
+            format: "json",
+            addressdetails: 1,
+          },
         }
-      });
+      );
 
       const postalCode = reverseResponse.data?.address?.postcode;
       if (!postalCode) {
-        throw new Error('Postal code not available for this location');
+        throw new Error("Postal code not available for this location");
       }
 
       return postalCode;
@@ -269,12 +340,12 @@ export default function BusinessRegister() {
   };
 
   const handleCitySelect = async (selectedCity) => {
-    setFormData(prev => ({ ...prev, city: selectedCity }));
-    
+    setFormData((prev) => ({ ...prev, city: selectedCity }));
+
     if (formData.country && formData.state) {
       const postalCode = await fetchPostalCode(formData.country, selectedCity);
       if (postalCode) {
-        setFormData(prev => ({ ...prev, postal_code: postalCode }));
+        setFormData((prev) => ({ ...prev, postal_code: postalCode }));
       }
     }
   };
@@ -284,7 +355,7 @@ export default function BusinessRegister() {
     const newErrors = {};
     let isValid = true;
 
-    currentFields.forEach(field => {
+    currentFields.forEach((field) => {
       const error = validateField(field, formData[field]);
       if (error) {
         newErrors[field] = error;
@@ -292,96 +363,132 @@ export default function BusinessRegister() {
       }
     });
 
-    setErrors(prev => ({ ...prev, ...newErrors }));
-    setTouched(prev => ({ ...prev, ...Object.fromEntries(currentFields.map(f => [f, true])) }));
+    setErrors((prev) => ({ ...prev, ...newErrors }));
+    setTouched((prev) => ({
+      ...prev,
+      ...Object.fromEntries(currentFields.map((f) => [f, true])),
+    }));
 
     if (isValid) setStep(step + 1);
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  const submissionErrors = {};
-  Object.keys(requiredFieldsByStep)
-    .flatMap(step => requiredFieldsByStep[step])
-    .forEach(field => {
-      const error = validateField(field, formData[field]);
-      if (error) submissionErrors[field] = error;
-    });
+    const submissionErrors = {};
+    Object.keys(requiredFieldsByStep)
+      .flatMap((step) => requiredFieldsByStep[step])
+      .forEach((field) => {
+        const error = validateField(field, formData[field]);
+        if (error) submissionErrors[field] = error;
+      });
 
-  if (Object.keys(submissionErrors).length > 0) {
-    setErrors(submissionErrors);
-    setTouched(
-      Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true]))
-    );
-    setMessage({ type: 'error', text: 'Please fix all errors before submitting' });
-    return;
-  }
-
-  try {
-    const res = await axios.post('http://localhost:5174/business/registration', {
-      ...formData,
-      name: formData.company_name,
-    });
-
-    if (res.data && res.data.success) {
-      setMessage({ type: 'success', text: res.data.message || 'Registration successful!' });
-      setTimeout(() => navigate('/login'), 2000);
-    } else {
-      throw new Error(res.data?.message || 'Registration failed.');
+    if (Object.keys(submissionErrors).length > 0) {
+      setErrors(submissionErrors);
+      setTouched(
+        Object.fromEntries(Object.keys(submissionErrors).map((k) => [k, true]))
+      );
+      setMessage({
+        type: "error",
+        text: "Please fix all errors before submitting",
+      });
+      return;
     }
 
-  } catch (error) {
-    console.error("Submission error:", error.response?.data || error.message);
-    setMessage({
-      type: 'error',
-      text: error.response?.data?.message || error.message || 'Registration failed. Please try again.'
-    });
-  }
-};
+    try {
+      const res = await axios.post(
+        "http://localhost:5174/business/registration",
+        {
+          ...formData,
+          name: formData.company_name,
+        }
+      );
 
+      if (res.data && res.data.success) {
+        setMessage({
+          type: "success",
+          text: res.data.message || "Registration successful!",
+        });
+        setTimeout(() => navigate("/login"), 2000);
+      } else {
+        throw new Error(res.data?.message || "Registration failed.");
+      }
+    } catch (error) {
+      console.error("Submission error:", error.response?.data || error.message);
+      setMessage({
+        type: "error",
+        text:
+          error.response?.data?.message ||
+          error.message ||
+          "Registration failed. Please try again.",
+      });
+    }
+  };
 
-useEffect(() => {
-  if (message.text) {
-    const timer = setTimeout(() => setMessage({ text: '', type: '' }), 5000);
-    return () => clearTimeout(timer);
-  }
-}, [message]);
+  useEffect(() => {
+    if (message.text) {
+      const timer = setTimeout(() => setMessage({ text: "", type: "" }), 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   return (
     <>
       <Header variant="register" />
       <SvgIcons />
       <Notification message={message} />
-      
+
       <div className="sticky top-0 z-10 bg-blue-200 text-white flex items-center justify-center py-6 px-6">
-         <div className="flex items-center gap-6 max-w-5xl w-full">
-           <div className="w-24 h-24 rounded-full bg-gray-400 shrink-0" />
-           <div>
-             <h1 className="text-2xl font-bold">Welcome to Borneo Bliss</h1>
-             <p className="mt-2 text-sm">Personalized Travel Experience</p>
-             <p className="text-sm">Create your account to enhance your journey</p>
-           </div>
-         </div>
-       </div>
+        <div className="flex items-center gap-6 max-w-5xl w-full">
+          <div className="w-24 h-24 rounded-full bg-gray-400 shrink-0" />
+          <div>
+            <h1 className="text-2xl font-bold">Welcome to Borneo Bliss</h1>
+            <p className="mt-2 text-sm">Personalized Travel Experience</p>
+            <p className="text-sm">
+              Create your account to enhance your journey
+            </p>
+          </div>
+        </div>
+      </div>
 
       <form onSubmit={handleSubmit}>
         {step === 1 && (
-          <Section step={1} title="Company Information" subtitle="Provide details about your company">
-            <InputField id="company_name" label="Company Name" 
-              value={formData.company_name} onChange={updateField('company_name')} 
-              onBlur={() => handleBlur('company_name')} 
-              error={touched.company_name && errors.company_name} required />
-            
-            <InputField id="business_reg_number" label="Registration Number" 
-              value={formData.business_reg_number} onChange={updateField('business_reg_number')} 
-              onBlur={() => handleBlur('business_reg_number')} 
-              error={touched.business_reg_number && errors.business_reg_number} required />
-            
-            <InputField id="email" type="email" label="Company Email" 
-              value={formData.email} onChange={updateField('email')} 
-              onBlur={() => handleBlur('email')} error={touched.email && errors.email} required />
-            
+          <Section
+            step={1}
+            title="Company Information"
+            subtitle="Provide details about your company"
+          >
+            <InputField
+              id="company_name"
+              label="Company Name"
+              value={formData.company_name}
+              onChange={updateField("company_name")}
+              onBlur={() => handleBlur("company_name")}
+              error={touched.company_name && errors.company_name}
+              required
+            />
+
+            <InputField
+              id="business_reg_number"
+              label="Registration Number"
+              value={formData.business_reg_number}
+              onChange={updateField("business_reg_number")}
+              onBlur={() => handleBlur("business_reg_number")}
+              error={touched.business_reg_number && errors.business_reg_number}
+              required
+            />
+
+            <InputField
+              id="email"
+              type="email"
+              label="Company Email"
+              value={formData.email}
+              onChange={updateField("email")}
+              onBlur={() => handleBlur("email")}
+              error={touched.email && errors.email}
+              required
+            />
+
             <div>
               <label className="block text-sm mb-1">
                 Phone Number <span className="text-red-500">*</span>
@@ -390,50 +497,76 @@ useEffect(() => {
                 defaultCountry="MY"
                 value={formData.phone}
                 onChange={handlePhoneChange}
-                onBlur={() => handleBlur('phone')}
-                className={`w-full border px-3 py-2 rounded ${errors.phone ? 'border-red-500' : ''}`}
+                onBlur={() => handleBlur("phone")}
+                className={`w-full border px-3 py-2 rounded ${
+                  errors.phone ? "border-red-500" : ""
+                }`}
                 limitMaxLength
               />
-              {touched.phone && errors.phone && <p className="text-red-600 text-sm mt-1">{errors.phone}</p>}
+              {touched.phone && errors.phone && (
+                <p className="text-red-600 text-sm mt-1">{errors.phone}</p>
+              )}
             </div>
-            
-            <InputField id="description" label="Description of Services" 
-              value={formData.description} onChange={updateField('description')} 
-              onBlur={() => handleBlur('description')} 
-              error={touched.description && errors.description} required />
-            
+
+            <InputField
+              id="description"
+              label="Description of Services"
+              value={formData.description}
+              onChange={updateField("description")}
+              onBlur={() => handleBlur("description")}
+              error={touched.description && errors.description}
+              required
+            />
+
             <div>
               <label className="block text-sm mb-1">
                 Business Type <span className="text-red-500">*</span>
               </label>
               <div className="flex gap-2">
-                {['Tour Operator', 'Travel Agency', 'Hotel'].map((type) => (
+                {["Tour Operator", "Travel Agency", "Hotel"].map((type) => (
                   <button
                     key={type}
                     type="button"
                     onClick={() => {
-                      setFormData(prev => ({ ...prev, business_type: type }));
-                      handleBlur('business_type');
+                      setFormData((prev) => ({ ...prev, business_type: type }));
+                      handleBlur("business_type");
                     }}
-                    className={`px-3 py-1 border rounded ${formData.business_type === type ? 'bg-black text-white' : 'bg-gray-100'}`}
+                    className={`px-3 py-1 border rounded ${
+                      formData.business_type === type
+                        ? "bg-black text-white"
+                        : "bg-gray-100"
+                    }`}
                   >
                     {type}
                   </button>
                 ))}
               </div>
-              {touched.business_type && errors.business_type && <p className="text-red-600 text-sm mt-1">{errors.business_type}</p>}
+              {touched.business_type && errors.business_type && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.business_type}
+                </p>
+              )}
             </div>
-            
+
             <StepActions step={step} setStep={setStep} onNext={handleNext} />
           </Section>
         )}
 
         {step === 2 && (
-          <Section step={2} title="Address" subtitle="Enter company's address details">
-            <InputField id="street" label="Street" 
-              value={formData.street} onChange={updateField('street')} 
-              onBlur={() => handleBlur('street')} 
-              error={touched.street && errors.street} required />
+          <Section
+            step={2}
+            title="Address"
+            subtitle="Enter company's address details"
+          >
+            <InputField
+              id="street"
+              label="Street"
+              value={formData.street}
+              onChange={updateField("street")}
+              onBlur={() => handleBlur("street")}
+              error={touched.street && errors.street}
+              required
+            />
 
             {/* Country Select */}
             <div>
@@ -442,20 +575,25 @@ useEffect(() => {
               </label>
               <CountrySelect
                 onChange={(e) => {
-                  setFormData(prev => ({
+                  setFormData((prev) => ({
                     ...prev,
                     country: e.name,
-                    state: '',
-                    city: '',
-                    postal_code: ''
+                    state: "",
+                    city: "",
+                    postal_code: "",
                   }));
                   setCountryid(e.id);
                   setCountryCode(e.iso2);
-                  setErrors(prev => ({ ...prev, country: '', state: '', city: '' }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    country: "",
+                    state: "",
+                    city: "",
+                  }));
                 }}
                 placeHolder="Select Country"
                 className={`w-full px-3 py-2 border ${
-                  errors.country ? 'border-red-500' : 'border-gray-300'
+                  errors.country ? "border-red-500" : "border-gray-300"
                 } rounded-md bg-white cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -473,21 +611,23 @@ useEffect(() => {
               <StateSelect
                 countryid={countryid}
                 onChange={(e) => {
-                  setFormData(prev => ({
+                  setFormData((prev) => ({
                     ...prev,
                     state: e.name,
-                    city: '',
-                    postal_code: ''
+                    city: "",
+                    postal_code: "",
                   }));
                   setStateid(e.id);
-                  setErrors(prev => ({ ...prev, state: '', city: '' }));
+                  setErrors((prev) => ({ ...prev, state: "", city: "" }));
                 }}
                 placeHolder="Select State"
                 disabled={!countryid}
                 className={`w-full px-3 py-2 border ${
-                  errors.state ? 'border-red-500' : 'border-gray-300'
+                  errors.state ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !countryid ? 'bg-gray-100 cursor-not-allowed' : 'bg-white cursor-pointer'
+                  !countryid
+                    ? "bg-gray-100 cursor-not-allowed"
+                    : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -507,14 +647,16 @@ useEffect(() => {
                 stateid={stateid}
                 onChange={async (e) => {
                   await handleCitySelect(e.name);
-                  handleBlur('city');
+                  handleBlur("city");
                 }}
                 placeHolder="Select City"
                 disabled={!stateid}
                 className={`w-full px-3 py-2 border ${
-                  errors.city ? 'border-red-500' : 'border-gray-300'
+                  errors.city ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !stateid ? 'bg-gray-100 cursor-not-allowed' : 'bg-white cursor-pointer'
+                  !stateid
+                    ? "bg-gray-100 cursor-not-allowed"
+                    : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -529,9 +671,11 @@ useEffect(() => {
                 id="postal_code"
                 label="Postal Code"
                 value={formData.postal_code}
-                onChange={updateField('postal_code')}
-                onBlur={() => handleBlur('postal_code')}
-                error={(touched.postal_code && errors.postal_code) || postalCodeError}
+                onChange={updateField("postal_code")}
+                onBlur={() => handleBlur("postal_code")}
+                error={
+                  (touched.postal_code && errors.postal_code) || postalCodeError
+                }
                 required
               />
               <div className="flex items-center gap-2 mt-1">
@@ -539,25 +683,49 @@ useEffect(() => {
                   type="button"
                   onClick={async () => {
                     if (!formData.country || !formData.city) {
-                      setPostalCodeError('Please select country and city first');
+                      setPostalCodeError(
+                        "Please select country and city first"
+                      );
                       return;
                     }
-                    const postalCode = await fetchPostalCode(formData.country, formData.city);
+                    const postalCode = await fetchPostalCode(
+                      formData.country,
+                      formData.city
+                    );
                     if (postalCode) {
-                      setFormData(prev => ({ ...prev, postal_code: postalCode }));
+                      setFormData((prev) => ({
+                        ...prev,
+                        postal_code: postalCode,
+                      }));
                     }
                   }}
                   disabled={isDetectingPostalCode}
                   className={`text-blue-600 text-sm underline ${
-                    isDetectingPostalCode ? 'opacity-50 cursor-not-allowed' : ''
+                    isDetectingPostalCode ? "opacity-50 cursor-not-allowed" : ""
                   }`}
                 >
-                  {isDetectingPostalCode ? 'Detecting...' : 'Detect Postal Code'}
+                  {isDetectingPostalCode
+                    ? "Detecting..."
+                    : "Detect Postal Code"}
                 </button>
                 {isDetectingPostalCode && (
-                  <svg className="animate-spin h-4 w-4 text-blue-600" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                  <svg
+                    className="animate-spin h-4 w-4 text-blue-600"
+                    viewBox="0 0 24 24"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    ></circle>
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                    ></path>
                   </svg>
                 )}
               </div>
@@ -571,22 +739,41 @@ useEffect(() => {
         )}
 
         {step === 3 && (
-          <Section step={3} title="Personal Information" subtitle="Account manager details">
-            <InputField id="full_name" label="Full Name" 
-              value={formData.full_name} onChange={updateField('full_name')} 
-              onBlur={() => handleBlur('full_name')} 
-              error={touched.full_name && errors.full_name} required />
-            
-            <InputField id="role" label="Role" 
-              value={formData.role} onChange={updateField('role')} 
-              onBlur={() => handleBlur('role')} 
-              error={touched.role && errors.role} />
-            
-            <InputField id="contact_email" type="email" label="Contact Email" 
-              value={formData.contact_email} onChange={updateField('contact_email')} 
-              onBlur={() => handleBlur('contact_email')} 
-              error={touched.contact_email && errors.contact_email} required />
-            
+          <Section
+            step={3}
+            title="Personal Information"
+            subtitle="Account manager details"
+          >
+            <InputField
+              id="full_name"
+              label="Full Name"
+              value={formData.full_name}
+              onChange={updateField("full_name")}
+              onBlur={() => handleBlur("full_name")}
+              error={touched.full_name && errors.full_name}
+              required
+            />
+
+            <InputField
+              id="role"
+              label="Role"
+              value={formData.role}
+              onChange={updateField("role")}
+              onBlur={() => handleBlur("role")}
+              error={touched.role && errors.role}
+            />
+
+            <InputField
+              id="contact_email"
+              type="email"
+              label="Contact Email"
+              value={formData.contact_email}
+              onChange={updateField("contact_email")}
+              onBlur={() => handleBlur("contact_email")}
+              error={touched.contact_email && errors.contact_email}
+              required
+            />
+
             <div>
               <label className="block text-sm mb-1">
                 Contact Phone <span className="text-red-500">*</span>
@@ -595,120 +782,145 @@ useEffect(() => {
                 defaultCountry="MY"
                 value={formData.contact_phone}
                 onChange={handleContactPhoneChange}
-                onBlur={() => handleBlur('contact_phone')}
-                className={`w-full border px-3 py-2 rounded ${errors.contact_phone ? 'border-red-500' : ''}`}
+                onBlur={() => handleBlur("contact_phone")}
+                className={`w-full border px-3 py-2 rounded ${
+                  errors.contact_phone ? "border-red-500" : ""
+                }`}
                 limitMaxLength
               />
-              {touched.contact_phone && errors.contact_phone && <p className="text-red-600 text-sm mt-1">{errors.contact_phone}</p>}
+              {touched.contact_phone && errors.contact_phone && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.contact_phone}
+                </p>
+              )}
             </div>
-            
-            <InputField id="account_manager" label="Account Manager ID" 
-              value={formData.account_manager} onChange={updateField('account_manager')} 
-              onBlur={() => handleBlur('account_manager')} 
-              error={touched.account_manager && errors.account_manager} required />
-            
+
+            <InputField
+              id="account_manager"
+              label="Account Manager ID"
+              value={formData.account_manager}
+              onChange={updateField("account_manager")}
+              onBlur={() => handleBlur("account_manager")}
+              error={touched.account_manager && errors.account_manager}
+              required
+            />
+
             <StepActions step={step} setStep={setStep} onNext={handleNext} />
           </Section>
         )}
 
-      {step === 4 && (
-        <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
+        {step === 4 && (
+          <Section
+            step={4}
+            title="Security Information"
+            subtitle="Ensure your account is secure"
+          >
+            {/* Create Password */}
+            <div className="mb-6 relative">
+              <InputField
+                id="password"
+                type={showCreatePassword ? "text" : "password"}
+                label="Create Password"
+                value={formData.password}
+                onChange={updateField("password")}
+                onBlur={() => handleBlur("password")}
+                error={touched.password && errors.password}
+                required
+                className="pr-12"
+              />
 
-      {/* Create Password */}
-      <div className="mb-6 relative">
-        <InputField
-          id="password"
-          type={showCreatePassword ? "text" : "password"}
-          label="Create Password"
-          value={formData.password}
-          onChange={updateField('password')}
-          onBlur={() => handleBlur('password')}
-          error={touched.password && errors.password}
-          required
-          className="pr-12"
-        />
-        
-        {/* Toggle Button - moved inside InputField if possible, otherwise positioned absolutely */}
-        <button
-          type="button"
-              className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
-          onClick={() => setShowCreatePassword(!showCreatePassword)}
-          aria-label={showCreatePassword ? "Hide password" : "Show password"}
-        >
-        {showCreatePassword ? <FaEyeSlash /> : <FaEye />}
-        </button>
-      </div>
+              {/* Toggle Button - moved inside InputField if possible, otherwise positioned absolutely */}
+              <button
+                type="button"
+                className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
+                onClick={() => setShowCreatePassword(!showCreatePassword)}
+                aria-label={
+                  showCreatePassword ? "Hide password" : "Show password"
+                }
+              >
+                {showCreatePassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
 
-    {/* Confirm Password with Toggle Icon */}
-    <div className="mb-6 relative">
-      <InputField
-        id="confirm_password"
-        type={showConfirmPassword ? "text" : "password"}
-        label="Confirm Password"
-        value={formData.confirm_password}
-        onChange={updateField('confirm_password')}
-        onBlur={() => handleBlur('confirm_password')}
-        error={touched.confirm_password && errors.confirm_password}
-        required
-        className="pr-12" 
-      />
+            {/* Confirm Password with Toggle Icon */}
+            <div className="mb-6 relative">
+              <InputField
+                id="confirm_password"
+                type={showConfirmPassword ? "text" : "password"}
+                label="Confirm Password"
+                value={formData.confirm_password}
+                onChange={updateField("confirm_password")}
+                onBlur={() => handleBlur("confirm_password")}
+                error={touched.confirm_password && errors.confirm_password}
+                required
+                className="pr-12"
+              />
 
-      {/* Toggle Button */}
-      <button
-        type="button"
-        className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
-        onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-        aria-label={showConfirmPassword ? "Hide password" : "Show password"}
-      >
-        {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
-      </button>
-    </div>
+              {/* Toggle Button */}
+              <button
+                type="button"
+                className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
+                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                aria-label={
+                  showConfirmPassword ? "Hide password" : "Show password"
+                }
+              >
+                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
+            </div>
 
-    {/* Security Question */}
-    <div className="mb-6">
-      <label className="block text-sm font-medium text-gray-700 mb-1">
-        Security Question <span className="text-red-500">*</span>
-      </label>
-      <select
-        value={formData.security_question}
-        onChange={updateField('security_question')}
-        onBlur={() => handleBlur('security_question')}
-        className={`w-full border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
-          errors.security_question ? 'border-red-500' : 'border-gray-300'
-        }`}
-        required
-      >
-        <option value="">Select a security question</option>
-        {securityQuestions.map((question) => (
-          <option key={question} value={question}>
-            {question}
-          </option>
-        ))}
-      </select>
-      {touched.security_question && errors.security_question && (
-        <p className="text-sm text-red-600 mt-1">{errors.security_question}</p>
-      )}
-    </div>
+            {/* Security Question */}
+            <div className="mb-6">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Security Question <span className="text-red-500">*</span>
+              </label>
+              <select
+                value={formData.security_question}
+                onChange={updateField("security_question")}
+                onBlur={() => handleBlur("security_question")}
+                className={`w-full border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
+                  errors.security_question
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+                required
+              >
+                <option value="">Select a security question</option>
+                {securityQuestions.map((question) => (
+                  <option key={question} value={question}>
+                    {question}
+                  </option>
+                ))}
+              </select>
+              {touched.security_question && errors.security_question && (
+                <p className="text-sm text-red-600 mt-1">
+                  {errors.security_question}
+                </p>
+              )}
+            </div>
 
-    {/* Security Answer */}
-    <div className="mb-6">
-      <InputField
-        id="security_answer"
-        label="Security Answer"
-        value={formData.security_answer}
-        onChange={updateField('security_answer')}
-        onBlur={() => handleBlur('security_answer')}
-        error={touched.security_answer && errors.security_answer}
-        required
-      />
-    </div>
+            {/* Security Answer */}
+            <div className="mb-6">
+              <InputField
+                id="security_answer"
+                label="Security Answer"
+                value={formData.security_answer}
+                onChange={updateField("security_answer")}
+                onBlur={() => handleBlur("security_answer")}
+                error={touched.security_answer && errors.security_answer}
+                required
+              />
+            </div>
 
-    {/* Navigation Buttons */}
-    <StepActions step={step} setStep={setStep} isFinal onNext={handleNext} />
-
-  </Section>
-)}
-
+            {/* Navigation Buttons */}
+            <StepActions
+              step={step}
+              setStep={setStep}
+              isFinal
+              onNext={handleNext}
+            />
+          </Section>
+        )}
       </form>
 
       <Footer />

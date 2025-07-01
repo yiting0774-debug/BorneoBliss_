@@ -27,15 +27,15 @@ const Header = ({ variant = 'default' }) => {
 
   const defaultLinks = [
     { text: t("about"), href: '/borneo' },
-    // { text: t("blog"), href: '/blog' },
     { text: t("deals"), href: '/deals' },
     { text: t("packages"), href: '/packages' },
+    { text: t("Blogs"), href: '/Blogs' },
     { text: t("events"), href: '/events' }
   ];
 
   const Links = [
     { text: t("home"), href: '/' },
-    { text: t("acc"), href: '/account' }
+    { text: t("acc"), href: '/Account_management' }
   ];
 
   const handleSearchSubmit = (e) => {

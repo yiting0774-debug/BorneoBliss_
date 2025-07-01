@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { FaHome } from "react-icons/fa";
-// import { AiOutlineHeart } from "react-icons/ai";
+import { useNavigate } from "react-router-dom";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import Loading from "../components/loading";
@@ -11,52 +11,80 @@ import data from "../data";
 
 export default function TourDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [tour, setTour] = useState(null);
   const [loading, setLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [cartOpen, setCartOpen] = useState(false);
-  const [cartItems, setCartItems] = useState([]);
+  const [cartItems, setCartItems] = useState(() => {
+    const stored = localStorage.getItem("cartItems");
+    return stored ? JSON.parse(stored) : [];
+  });
 
   useEffect(() => {
     fetch(`http://localhost:5174/tours/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setTour(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Failed to fetch tour:", err);
-        setLoading(false);
-      });
+    .then((res) => res.json())
+    .then((data) => {
+      setTour(data);
+      setLoading(false);
+    })
+    .catch((err) => {
+      console.error("Failed to fetch tour:", err);
+      setLoading(false);
+    });
   }, [id]);
 
+  useEffect(() => {
+    const openCart = sessionStorage.getItem("open_cart_after_login");
+    if (openCart === "true") {
+      setCartOpen(true);
+      sessionStorage.removeItem("open_cart_after_login");
+    }
+  }, []);
+
+  useEffect(() => {
+    localStorage.setItem("cartItems", JSON.stringify(cartItems));
+  }, [cartItems]);
+
   const handleAddToCart = () => {
-    if (!tour) return;
+  const userId = sessionStorage.getItem("user_id");
+  if (!userId) {
+    sessionStorage.setItem("redirect_after_login", window.location.pathname);
+    sessionStorage.setItem("open_cart_after_login", "true");
+    alert("Please log in or register to add items to your cart.");
+    navigate("/registration");
+    return;
+  }
 
-    const newItem = {
-      name: tour.name,
-      price: parseFloat(tour.price),
-      image: `http://localhost:5174${tour.image_path}`,
-      quantity,
-      date: new Date().toLocaleDateString(),
-    };
+  if (!tour) return;
 
-    setCartItems((prevItems) => {
-      const existingIndex = prevItems.findIndex(
-        (item) => item.name === newItem.name && item.date === newItem.date
-      );
-
-      if (existingIndex !== -1) {
-        const updatedItems = [...prevItems];
-        updatedItems[existingIndex].quantity += newItem.quantity;
-        return updatedItems;
-      } else {
-        return [...prevItems, newItem];
-      }
-    });
-
-    setCartOpen(true);
+  const today = new Date().toISOString().split("T")[0];
+  const newItem = {
+    tour_id: tour.tour_id,
+    name: tour.name,
+    price: parseFloat(tour.price),
+    image: `http://localhost:5174${tour.image_path}`,
+    quantity,
+    date: today,
+    type: "deals"
   };
+
+  setCartItems((prevItems) => {
+    const existingIndex = prevItems.findIndex(
+      (item) => item.name === newItem.name && item.date === newItem.date
+    );
+
+    if (existingIndex !== -1) {
+      const updatedItems = [...prevItems];
+      updatedItems[existingIndex].quantity += newItem.quantity;
+      return updatedItems;
+    } else {
+      return [...prevItems, newItem];
+    }
+  });
+
+  setCartOpen(true);
+};
 
   if (loading) return <Loading />;
 
@@ -68,7 +96,6 @@ export default function TourDetailsPage() {
     );
   }
 
-  // Get tourData and category based on name matching
   const adventure = data?.en?.adventures?.find((a) => a.name === tour.name);
   const culture = data?.en?.culture?.find((a) => a.name === tour.name);
   const nature = data?.en?.nature?.find((a) => a.name === tour.name);
@@ -89,7 +116,6 @@ export default function TourDetailsPage() {
           cartOpen ? "blur-sm pointer-events-none select-none" : ""
         }`}
       >
-        {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-4 flex items-center gap-1">
           <Link to="/" className="text-blue-600 hover:underline flex items-center gap-1">
             <FaHome className="inline-block text-base" />
@@ -102,9 +128,7 @@ export default function TourDetailsPage() {
           <span className="text-black">{tour.name}</span>
         </div>
 
-        {/* Top Section */}
         <div className="flex flex-col md:flex-row gap-8 mb-10">
-          {/* Image */}
           <div className="flex-1 bg-gray-100 h-64 md:h-auto flex items-center justify-center">
             {tour.image_path ? (
               <img
@@ -117,7 +141,6 @@ export default function TourDetailsPage() {
             )}
           </div>
 
-          {/* Info */}
           <div className="flex-1 flex flex-col items-center text-center">
             <h1 className="text-3xl font-bold mb-2">{tour.name}</h1>
             {category && (
@@ -159,26 +182,37 @@ export default function TourDetailsPage() {
             </div>
 
             <button
-              onClick={() => handleAddToCart(tour, quantity)}
+              onClick={handleAddToCart}
               className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px]"
             >
               ADD TO CART
             </button>
 
-            <button className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px] mt-2">
-              BUY NOW
+            <button
+              onClick={() => {
+                const userId = sessionStorage.getItem("user_id");
+                if (!userId) {
+                  sessionStorage.setItem("redirect_after_login", "/book_tour");
+                  sessionStorage.setItem("open_cart_after_login", "false");
+                  alert("Please log in or register to proceed.");
+                  navigate("/registration");
+                } else {
+                  navigate("/book_tour");
+                }
+              }}
+              className="bg-black text-white px-6 py-2 rounded w-full sm:w-[200px] mt-2"
+            >
+              BOOK NOW
             </button>
           </div>
         </div>
 
-        {/* Description */}
         {tour.description && (
           <div className="mb-12">
             <p className="text-gray-700">{tour.description}</p>
           </div>
         )}
 
-        {/* Tour Details */}
         {tourData?.details && (
           <div className="mb-12">
             <h2 className="text-xl font-bold mb-2">Tour Details</h2>
@@ -190,7 +224,6 @@ export default function TourDetailsPage() {
           </div>
         )}
 
-        {/* Inclusions */}
         {tourData?.inclusions?.length > 0 && (
           <div className="mb-12">
             <h2 className="text-xl font-bold mb-2">Inclusions</h2>
@@ -202,7 +235,6 @@ export default function TourDetailsPage() {
           </div>
         )}
 
-        {/* Exclusions */}
         {tourData?.exclusions?.length > 0 && (
           <div className="mb-12">
             <h2 className="text-xl font-bold mb-2">Exclusions</h2>
@@ -214,7 +246,6 @@ export default function TourDetailsPage() {
           </div>
         )}
 
-        {/* Notes */}
         {tourData?.notes && (
           <div className="mb-12">
             <h2 className="text-xl font-bold mb-2">Additional Notes</h2>
@@ -241,6 +272,7 @@ export default function TourDetailsPage() {
         isOpen={cartOpen}
         onClose={() => setCartOpen(false)}
         cartItems={cartItems}
+        setCartItems={setCartItems}
       />
     </div>
   );

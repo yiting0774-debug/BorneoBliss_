@@ -8,9 +8,20 @@ import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPage from "./pages/deals";
 import PackagesPage from "./pages/packages";
 import TourDetailsPage from "./pages/TourDetails";
+import PrivacyPolicy from "./pages/privacyPolicy";
+import AboutUs from "./pages/AboutUs";
+import Blogs from "./pages/Blogs";
+import BlogDetail from "./pages/BlogDetail";
+import Account_management from "./pages/account_management";
+import LogoutPage from "./pages/logout";
+import FAQs from "./pages/FAQs";
+import CancellationPolicy from "./pages/CancellationPolicy";
+import TermsAndConditions from "./pages/TermsAndConditions";
 // import PackageDetailssPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
+import AddDiscount from "./pages/AddDiscount";
+import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";
 import ManageTours from "./pages/manage_tour";
 import AddTour from "./pages/add_tour";
@@ -40,6 +51,9 @@ import FeedbackForm from "./pages/feedback_form";
 import ManageFeedback from "./pages/feedback_management";
 import VerifyPayment from "./pages/verify_payment";
 import ViewBookings from "./pages/view_booking";
+import AddPackages from "./pages/add_packages";
+import EditPackages from "./pages/edit_packages.jsx";
+import ManagePackages from "./pages/manage_packages.jsx";
 
 export default function App() {
   return (
@@ -47,12 +61,23 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/logout" element={<LogoutPage />} />
           <Route path="/registration" element={<Register />} />
           <Route path="/borneo" element={<AboutBorneoPage />} />
           <Route path="/deals" element={<DealsPage />} />
           <Route path="/packages" element={<PackagesPage />} />
           <Route path="/deals/:id" element={<TourDetailsPage />} />
+          <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
+          <Route path="/AboutUs" element={<AboutUs />} />
+          <Route path="/FAQs" element={<FAQs />} />
+          <Route path="/Blogs" element={<Blogs />} />
+          <Route path="/blog/:id" element={<BlogDetail />} />
+          <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
+          <Route path="/CancellationPolicy" element={<CancellationPolicy />} />
           {/* <Route path="/pacakages/:id" element={<PackageDetailsPage />} /> */}
+          <Route path="/add_packages" element={<AddPackages />} />
+          <Route path="/edit_packages" element={<EditPackages />} />
+          <Route path="/manage_packages" element={<ManagePackages />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/user_management" element={<ManageUser />} />
           <Route path="/manage_tour" element={<ManageTours />} />
@@ -62,7 +87,7 @@ export default function App() {
           <Route path="/delete_tour" element={<DeleteTour />} />
           <Route path="/update_tour" element={<UpdateTour />} />
           <Route path="/view_tours" element={<ViewTour />} />
-          <Route path="/order" element={<OrderSummaryPage />} />
+          <Route path="/summary" element={<OrderSummaryPage />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}
@@ -72,6 +97,7 @@ export default function App() {
 
         {/* Personal */}
         <Route path="/personal/registration" element={<PersonalRegister />} />
+        <Route path="/account_management" element={<Account_management />} />
 
         {/* Business */}
         <Route path="/business/registration" element={<BusinessRegister />} />
@@ -84,6 +110,8 @@ export default function App() {
           <Route path="/feedback_management" element={<ManageFeedback />} />
           <Route path="/verify_payment" element={<VerifyPayment />} />
           <Route path="/view_booking" element={<ViewBookings />} />
+          <Route path="/ManageDiscount" element={<ManageDiscount />} />
+          <Route path="/AddDiscount" element={<AddDiscount />} />
 
         {/* Other */}
         <Route path="/map" element={<Map />} />

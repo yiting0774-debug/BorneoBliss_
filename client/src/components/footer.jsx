@@ -42,10 +42,8 @@ const Footer = ({ bare = false }) => {
             <div className="min-w-[150px]">
               <h3 className="text-base font-semibold text-gray-800 mb-2">{t("more_about")}</h3>
               <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("overview")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("edu")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("healthcare")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("nomad")}</a></li>
+                <li><a href="/borneo" className="hover:text-[var(--color-primary)]">{t("overview")}</a></li>
+                <li><a href="/Blogs" className="hover:text-[var(--color-primary)]">{t("Blogs")}</a></li>
               </ul>
             </div>
 
@@ -59,33 +57,18 @@ const Footer = ({ bare = false }) => {
               </ul>
             </div>
 
-            {/* Column 3: Contact Us */}
-            <div className="min-w-[150px]">
-              <h3 className="text-base font-semibold text-gray-800 mb-2">{t("contact")}</h3>
-              <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("address")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("enquiries")}</a></li>
-              </ul>
-            </div>
-
-            {/* Column 4: Hyperlink */}
-            <div className="min-w-[150px]">
-              <h3 className="text-base font-semibold text-gray-800 mb-2">{t("link")}</h3>
-              <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("corporate_web")}</a></li>
-              </ul>
-            </div>
-
-            {/* Column 5: Others + Socials */}
+            {/* Column 3: Others + Socials */}
             <div className="min-w-[150px]">
               <h3 className="text-base font-semibold text-gray-800 mb-2">{t("others")}</h3>
               <ul className="space-y-1 text-sm text-[var(--color-accent)]">
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("alert")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("disclaimer")}</a></li>
-                <li><a href="*" className="hover:text-[var(--color-primary)]">{t("tou")}</a></li>
+                <li><a href="/AboutUs" className="hover:text-[var(--color-primary)]">{t("About Us")}</a></li>
+                <li><a href="/FAQs" className="hover:text-[var(--color-primary)]">{t("FAQs")}</a></li>
+                <li><a href="/TermsAndConditions" className="hover:text-[var(--color-primary)]">{t("Terms And Conditions")}</a></li>
+                <li><a href="/CancellationPolicy" className="hover:text-[var(--color-primary)]">{t("Cancellation Policy")}</a></li>
+                <li><a href="/privacyPolicy" className="hover:text-[var(--color-primary)]">{t("Privacy Policy")}</a></li>
               </ul>
-
-              <div className="mt-4">
+</div>
+              <div className="min-w-[150px]">
                 <h3 className="text-base font-semibold text-gray-800 mb-2">{t("follow")}</h3>
                 <div className="flex gap-3 text-gray-600 text-xl">
                   <a href="*"><FaFacebook className="hover:text-[var(--color-primary)]" /></a>
@@ -96,7 +79,7 @@ const Footer = ({ bare = false }) => {
                   <a href="*"><FaLinkedin className="hover:text-[var(--color-primary)]" /></a>
                 </div>
               </div>
-            </div>
+            
           </div>
         )}
 

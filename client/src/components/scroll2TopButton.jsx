@@ -5,7 +5,7 @@ export default function ScrollToTopButton() {
   const [isVisible, setIsVisible] = useState(false);
   const progressRef = useRef(null);
 
-  const radius = 49;
+  const radius = 60;
   const circumference = 2 * Math.PI * radius;
 
   useEffect(() => {
@@ -40,12 +40,12 @@ export default function ScrollToTopButton() {
 
   return (
     <div
-      style={{ bottom: "24px", right: "96px" }}
-      className={`fixed z-[1001] h-[46px] w-[46px] rounded-full shadow-inner border-2 border-black/20 transition-all duration-200 ${
-        isVisible ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
-      }`}
-      onClick={scrollToTop}
-      aria-label="Scroll to top"
+      style={{ bottom: "90px", right: "28px" }}
+  className={`fixed z-[1001] h-[50px] w-[50px] rounded-full shadow-inner border-2 border-black/20 transition-all duration-200 ${
+    isVisible ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
+  }`}
+  onClick={scrollToTop}
+  aria-label="Scroll to top"
     >
       <div className="relative w-full h-full cursor-pointer group">
         {/* Layer 1 */}

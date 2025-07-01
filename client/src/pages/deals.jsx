@@ -36,6 +36,7 @@ export default function DealsPage() {
       price: matched?.price || null,
       image_path: matched?.image_path || tour.image,
       tour_id: matched?.tour_id || tour.id,
+      type: "deal",
     };
   });
 

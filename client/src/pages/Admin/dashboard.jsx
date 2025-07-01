@@ -1,38 +1,75 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell, Legend,
+} from 'recharts';
 import Loading from '../../components/loading';
+// import Sidebar from '../../components/sidebar';
+import jsPDF from 'jspdf';
+import 'jspdf-autotable';
+// import { useTranslation } from 'react-i18next';
 
 export default function AdminDashboard() {
+  // const { t } = useTranslation();
   const [adminData, setAdminData] = useState(null);
-  const [tourCount, setTourCount] = useState(0);
-  const [bookingCount, setBookingCount] = useState(0);
-  const [paymentCount, setPaymentCount] = useState(0);
-  const [feedbackCount, setFeedbackCount] = useState(0);
-  const [userCount, setUserCount] = useState(0);
-  const [businessCount, setBusinessCount] = useState(0);
+  const [stats, setStats] = useState({
+    adminCount: 0,
+    tourCount: 0,
+    bookingCount: 0,
+    paymentCount: 0,
+    feedbackCount: 0,
+    userCount: 0,
+    businessCount: 0,
+    packageCount: 0,
+    discountCount: 0,
+  });
+  const [paymentTotals, setPaymentTotals] = useState({
+    paid: 0,
+    pending: 0,
+    failed: 0,
+  });
   const [error, setError] = useState('');
 
   useEffect(() => {
     async function fetchData() {
       try {
         const response = await axios.get('http://localhost:5174/admin/dashboard', {
-          withCredentials: true
+          withCredentials: true,
         });
 
-        if (response.data && response.data.success && response.data.admin) {
-          const data = response.data;
-          setAdminData(data.admin);
-          setTourCount(data.tourCount);
-          setBookingCount(data.bookingCount);
-          setPaymentCount(data.paymentCount);
-          setFeedbackCount(data.feedbackCount);
-          setUserCount(data.userCount);
-          setBusinessCount(data.businessCount);
+        if (response.data?.success && response.data?.admin) {
+          const {
+            adminCount,
+            tourCount,
+            bookingCount,
+            paymentCount,
+            feedbackCount,
+            userCount,
+            businessCount,
+            packageCount,
+            discountCount,
+            paymentTotals,
+          } = response.data;
+
+          setAdminData(response.data.admin);
+          setStats({
+            adminCount,
+            tourCount,
+            bookingCount,
+            paymentCount,
+            feedbackCount,
+            userCount,
+            businessCount,
+            packageCount,
+            discountCount,
+          });
+          setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
           setError('');
         } else {
           setError('Invalid admin data received.');
         }
-      } catch (error) {
+      } catch {
         setError('Failed to load admin data. Please login.');
       }
     }
@@ -40,44 +77,215 @@ export default function AdminDashboard() {
     fetchData();
   }, []);
 
-  if (error) {
-    return <p className="text-red-600">{error}</p>;
-  }
+  if (error) return <p className="text-red-600 p-6 text-sm">{error}</p>;
+  if (!adminData) return <div className="p-6 text-sm text-gray-500">Loading...</div>;
 
-  if (!adminData) {
-    return <div>Loading...</div>;
+  const formatRM = (value) =>
+    new Intl.NumberFormat('en-MY', { style: 'currency', currency: 'MYR' }).format(value);
+
+  const paymentsOverview = [
+    { name: 'Paid', value: paymentTotals.paid },
+    { name: 'Pending', value: paymentTotals.pending },
+    { name: 'Failed', value: paymentTotals.failed },
+  ];
+
+  const userData = [
+    { name: 'Normal Users', value: stats.userCount },
+    { name: 'Business Accounts', value: stats.businessCount },
+  ];
+
+    if (!adminData) {
+    return <div><Loading /></div>;
   }
+  
+  const pieColors = ['#3b82f6', '#10b981'];
+const generateReport = () => {
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text('Admin Dashboard Report', 14, 20);
+
+  const generalStats = [
+    ['Admins', stats.adminCount],
+    ['Tours', stats.tourCount],
+    ['Bookings', stats.bookingCount],
+    ['Payments', stats.paymentCount],
+    ['Feedback', stats.feedbackCount],
+    ['Users', stats.userCount],
+    ['Business Accounts', stats.businessCount],
+    ['Packages', stats.packageCount],
+    ['Discounts', stats.discountCount],
+  ];
+
+  const paymentStats = [
+    ['Paid', formatRM(paymentTotals.paid)],
+    ['Pending', formatRM(paymentTotals.pending)],
+    ['Failed', formatRM(paymentTotals.failed)],
+  ];
+
+  // General Stats Table
+  doc.autoTable({
+    startY: 30,
+    head: [['Category', 'Value']],
+    body: generalStats,
+    theme: 'grid',
+  });
+
+  // Payment Stats Table
+  doc.autoTable({
+    startY: doc.lastAutoTable.finalY + 10,
+    head: [['Payment Status', 'Amount']],
+    body: paymentStats,
+    theme: 'striped',
+  });
+
+  doc.save('admin_dashboard_report.pdf');
+};
 
   return (
-    <div className="font-sans p-6 bg-gray-100 min-h-screen">
-      <div className="flex justify-between items-start mb-6">
+    <div className="min-h-screen bg-gradient-to-tr from-gray-50 to-white text-gray-900 font-sans px-4 md:px-10 py-8">
+      <header className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
+
+        {/* <Sidebar /> */}
+
         <div>
-          <h2 className="text-2xl font-bold">Welcome, {adminData.name}</h2>
-          <p className="text-gray-600">Admin Email: {adminData.email}</p>
+          <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+          <p className="text-sm text-gray-500 mt-1">Welcome back, {adminData.name} 👋</p>
         </div>
-        <a href="/logout" className="text-blue-600 font-semibold hover:underline">Logout</a>
+        <button
+  onClick={generateReport}
+  className="mt-4 md:mt-0 inline-block text-sm text-white bg-blue-600 px-4 py-2 rounded-md shadow hover:bg-blue-700 transition"
+>
+  Download Report
+</button>
+        <a
+          href="/logout"
+          className="mt-4 md:mt-0 inline-block text-sm text-white bg-red-500 px-4 py-2 rounded-md shadow hover:bg-red-600 transition"
+        >
+          Logout
+        </a>
+      </header>
+
+      {/* Charts */}
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+      {/* Payments Overview */}
+      <div className="bg-white rounded-2xl shadow-md p-6 hover:shadow-lg transition-shadow duration-300 ease-in-out">
+        <div className="mb-5 flex items-center justify-between flex-wrap gap-2">
+          <h2 className="text-lg font-semibold text-gray-800">Payments Overview</h2>
+          <div className="flex space-x-4 text-sm text-gray-600">
+            <span className="flex items-center gap-1">
+              <span className="w-3 h-3 rounded-full bg-[#22c55e]"></span> Paid
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-3 h-3 rounded-full bg-[#fbbf24]"></span> Pending
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="w-3 h-3 rounded-full bg-[#ef4444]"></span> Failed
+            </span>
+          </div>
+        </div>
+
+        <ResponsiveContainer width="100%" height={280}>
+          <BarChart
+            data={paymentsOverview}
+            barCategoryGap={20}
+            margin={{ top: 10, right: 20, left: 30, bottom: 20 }} // 🟢 Important fix
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+            <XAxis dataKey="name" tick={{ fontSize: 13, fill: '#6b7280' }} />
+            <YAxis
+              tickFormatter={formatRM}
+              tick={{ fontSize: 13, fill: '#6b7280' }}
+              axisLine={false}
+              tickLine={false}
+            />
+            <Tooltip
+              formatter={(value, name) => [formatRM(value), name]}
+              contentStyle={{
+                borderRadius: '10px',
+                backgroundColor: '#f9fafb',
+                border: '1px solid #e5e7eb',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.05)',
+              }}
+              labelStyle={{ fontWeight: 600, color: '#374151' }}
+              itemStyle={{ color: '#4b5563' }}
+              cursor={{ fill: 'rgba(0, 0, 0, 0.04)' }}
+            />
+            <Bar
+              dataKey="value"
+              radius={[10, 10, 0, 0]}
+              isAnimationActive
+              animationDuration={1000}
+              barSize={40}
+            >
+              {paymentsOverview.map((entry, index) => (
+                <Cell
+                  key={`cell-${index}`}
+                  fill={
+                    entry.name === 'Paid'
+                      ? '#22c55e'
+                      : entry.name === 'Pending'
+                      ? '#fbbf24'
+                      : '#ef4444'
+                  }
+                />
+              ))}
+            </Bar>
+          </BarChart>
+        </ResponsiveContainer>
       </div>
-      <div className="flex flex-wrap gap-5">
-         <Card title="Admins" count={tourCount} link="/admin/management" />
-         <Card title="Tours" count={tourCount} link="/manage_tour" />
-         <Card title="Bookings" count={bookingCount} link="/view_booking" />
-         <Card title="Payments" count={paymentCount} link="/verify_payment" />
-         <Card title="Feedbacks" count={feedbackCount} link="/feedback_management" />
-         <Card title="Users" count={userCount} link="/user_management" />
-         <Card title="Business Accounts" count={businessCount} link="/business/management" />
-      </div>
+
+        {/* Pie Chart */}
+        <div className="bg-white rounded-2xl shadow-md p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">User Composition</h2>
+          <ResponsiveContainer width="100%" height={250}>
+            <PieChart>
+              <Pie
+                data={userData}
+                cx="50%"
+                cy="50%"
+                outerRadius={80}
+                label
+                dataKey="value"
+              >
+                {userData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={pieColors[index % pieColors.length]} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend verticalAlign="bottom" height={36} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      {/* Stat Cards */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StatCard label="Admins" value={stats.adminCount} link="/admin/management" icon="🛡️" />
+        <StatCard label="Tours" value={stats.tourCount} link="/manage_tour" icon="🗺️" />
+        <StatCard label="Bookings" value={stats.bookingCount} link="/view_booking" icon="📅" />
+        <StatCard label="Payments" value={stats.paymentCount} link="/verify_payment" icon="💳" />
+        <StatCard label="Feedback" value={stats.feedbackCount} link="/feedback_management" icon="💬" />
+        <StatCard label="Users" value={stats.userCount} link="/user_management" icon="👤" />
+        <StatCard label="Business Accounts" value={stats.businessCount} link="/business/management" icon="🏢" />
+        <StatCard label="Packages" value={stats.packageCount} link="/manage_packages" icon="🎁" />
+        <StatCard label="Discount" value={stats.discountCount} link="/ManageDiscount" icon="🪙" />
+      </section>
     </div>
   );
 }
 
-function Card({ title, count, link }) {
+function StatCard({ label, value, link, icon }) {
   return (
-    <div className="bg-white border border-gray-300 p-5 rounded-lg shadow-md w-64">
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      <p className="text-gray-700 mb-3">Total: {count}</p>
-      <a href={link} className="text-blue-500 hover:underline">
-        Manage {title}
-      </a>
-    </div>
+    <a
+      href={link}
+      className="flex flex-col justify-between border border-gray-100 bg-white rounded-2xl p-5 hover:shadow-md transition-all duration-200"
+    >
+      <div className="flex items-center gap-2 text-gray-500 mb-1 text-sm">
+        <span>{icon}</span>
+        <span>{label}</span>
+      </div>
+      <div className="text-3xl font-semibold text-gray-800">{value}</div>
+      <div className="text-sm text-blue-600 mt-2 hover:underline">Manage {label}</div>
+    </a>
   );
 }

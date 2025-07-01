@@ -7,7 +7,7 @@ import PageNotFound from "./pages/PageNotFound";
 import AboutBorneoPage from "./pages/aboutBorneo";
 import DealsPage from "./pages/deals";
 import PackagesPage from "./pages/packages";
-import TourDetailsPage from "./pages/TourDetails";
+import TourDetailsPage from "./pages/tourDetails";
 import PrivacyPolicy from "./pages/privacyPolicy";
 import AboutUs from "./pages/AboutUs";
 import Blogs from "./pages/Blogs";

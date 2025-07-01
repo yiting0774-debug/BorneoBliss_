@@ -8,8 +8,8 @@ const path = require("path");
 const fs = require("fs");
 const nodemailer = require("nodemailer");
 const cookieParser = require("cookie-parser");
-require('dotenv').config(); 
-const session = require('express-session');
+require("dotenv").config();
+const session = require("express-session");
 
 const app = express();
 const port = process.env.PORT || 5174;
@@ -26,9 +26,15 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(bodyParser.json());
 app.use(express.urlencoded({ extended: true }));
-app.use('/assets/uploads', express.static(path.join(__dirname, '../client/src/assets/uploads')));
-app.use('/uploads/proof', express.static(path.join(__dirname, 'uploads/proof')));
-app.use(cookieParser()); 
+app.use(
+  "/assets/uploads",
+  express.static(path.join(__dirname, "../client/src/assets/uploads"))
+);
+app.use(
+  "/uploads/proof",
+  express.static(path.join(__dirname, "uploads/proof"))
+);
+app.use(cookieParser());
 
 const db = mysql.createConnection({
   host: process.env.DB_HOST,
@@ -89,7 +95,7 @@ const packageStorage = multer.diskStorage({
 
 const paymentStorage = multer.diskStorage({
   destination: (req, file, cb) => {
-    cb(null, 'uploads/proof/');
+    cb(null, "uploads/proof/");
   },
   filename: (req, file, cb) => {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -97,23 +103,29 @@ const paymentStorage = multer.diskStorage({
   },
 });
 
-const uploadTourImage = multer({ storage: tourStorage }).single('tour_image');
-const uploadTourEdit = multer({ storage: tourStorage }).single('tour_image');
-const upload = multer({ dest: 'uploads/' });
-const uploadPackageImage = multer({ storage: packageStorage }).single('package_image');
-const uploadPackageEdit = multer({ storage: packageStorage }).single('package_image');
-const uploadPaymentProof = multer({ storage: paymentStorage }).single('proof');
+const uploadTourImage = multer({ storage: tourStorage }).single("tour_image");
+const uploadTourEdit = multer({ storage: tourStorage }).single("tour_image");
+const upload = multer({ dest: "uploads/" });
+const uploadPackageImage = multer({ storage: packageStorage }).single(
+  "package_image"
+);
+const uploadPackageEdit = multer({ storage: packageStorage }).single(
+  "package_image"
+);
+const uploadPaymentProof = multer({ storage: paymentStorage }).single("proof");
 
-app.use(session({
-  secret: 'borneo-bliss-da-goat',
-  resave: false,
-  saveUninitialized: false,
-  cookie: { 
-    secure: false, 
-    httpOnly: true,
-    sameSite: 'lax'
-  }
-}));
+app.use(
+  session({
+    secret: "borneo-bliss-da-goat",
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      secure: false,
+      httpOnly: true,
+      sameSite: "lax",
+    },
+  })
+);
 
 /********** admin/dashboard *********/
 app.get("/admin/dashboard", (req, res) => {
@@ -149,6 +161,7 @@ app.get("/admin/dashboard", (req, res) => {
         bookingCount: "SELECT COUNT(*) AS count FROM bookings",
         paymentCount: "SELECT COUNT(*) AS count FROM payments",
         feedbackCount: "SELECT COUNT(*) AS count FROM feedbacks",
+        discountCount: "SELECT COUNT(*) AS count FROM package_discounts",
         userCount: "SELECT COUNT(*) AS count FROM users WHERE account_type = 1",
         businessCount:
           "SELECT COUNT(*) AS count FROM users WHERE account_type = 2",
@@ -788,35 +801,38 @@ app.post("/login", async (req, res) => {
 });
 
 //Login
-app.post('/login', async (req, res) => {
+app.post("/login", async (req, res) => {
   const { username, password } = req.body;
   if (!username || !password) {
-    return res.json({ success: false, message: 'Username and password are required' });
+    return res.json({
+      success: false,
+      message: "Username and password are required",
+    });
   }
 
   // First try as admin
-  const adminResult = await checkLogin(db, req, username, password, 'admins');
+  const adminResult = await checkLogin(db, req, username, password, "admins");
   if (adminResult.success) {
     return res.json({
       success: true,
-      role: 'admin',
+      role: "admin",
       message: adminResult.message,
-      user: { name: adminResult.user.name }
+      user: { name: adminResult.user.name },
     });
   }
 
   // If not admin, try as user
-  const userResult = await checkLogin(db, req, username, password, 'users');
+  const userResult = await checkLogin(db, req, username, password, "users");
   if (userResult.success) {
     return res.json({
       success: true,
-      role: 'user',
+      role: "user",
       message: userResult.message,
       user: {
         name: userResult.user.name,
         username: userResult.user.username,
-        account_type: userResult.user.account_type
-      }
+        account_type: userResult.user.account_type,
+      },
     });
   }
 
@@ -824,8 +840,8 @@ app.post('/login', async (req, res) => {
   return res.json({ success: false, message: userResult.message });
 });
 
-app.get('/admin/profile', (req, res) => {
-  console.log('🛡️ Checking admin session:', req.session.admin);
+app.get("/admin/profile", (req, res) => {
+  console.log("🛡️ Checking admin session:", req.session.admin);
 
   if (req.session && req.session.admin) {
     return res.json({ loggedIn: true, admin: req.session.admin });
@@ -837,7 +853,9 @@ app.get('/admin/profile', (req, res) => {
 app.get("/user/profile", (req, res) => {
   const userId = req.session.user?.user_id;
   if (!userId) {
-    return res.status(401).json({ success: false, message: "Unauthorized. Please login." });
+    return res
+      .status(401)
+      .json({ success: false, message: "Unauthorized. Please login." });
   }
 
   const userQuery = "SELECT * FROM users WHERE user_id = ?";
@@ -846,16 +864,24 @@ app.get("/user/profile", (req, res) => {
 
   db.query(userQuery, [userId], (err, userResults) => {
     if (err || userResults.length === 0) {
-      return res.status(500).json({ success: false, message: "User not found" });
+      return res
+        .status(500)
+        .json({ success: false, message: "User not found" });
     }
 
     const user = userResults[0];
 
     db.query(bookingsQuery, [userId], (err, bookingResults) => {
-      if (err) return res.status(500).json({ success: false, message: "Error fetching bookings" });
+      if (err)
+        return res
+          .status(500)
+          .json({ success: false, message: "Error fetching bookings" });
 
       db.query(paymentsQuery, [userId], (err, paymentResults) => {
-        if (err) return res.status(500).json({ success: false, message: "Error fetching payments" });
+        if (err)
+          return res
+            .status(500)
+            .json({ success: false, message: "Error fetching payments" });
 
         res.json({
           success: true,
@@ -873,13 +899,24 @@ app.put("/user/:id", (req, res) => {
   const paramUserId = parseInt(req.params.id);
 
   if (!sessionUserId || sessionUserId !== paramUserId) {
-    return res.status(403).json({ success: false, message: "Forbidden. Invalid user." });
+    return res
+      .status(403)
+      .json({ success: false, message: "Forbidden. Invalid user." });
   }
 
   const {
-    name, phone, email, country, company_name,
-    business_reg_number, account_manager, travel_interest,
-    business_type, description, account_type, profile_picture
+    name,
+    phone,
+    email,
+    country,
+    company_name,
+    business_reg_number,
+    account_manager,
+    travel_interest,
+    business_type,
+    description,
+    account_type,
+    profile_picture,
   } = req.body;
 
   const updateQuery = `
@@ -891,10 +928,19 @@ app.put("/user/:id", (req, res) => {
   `;
 
   const values = [
-    name, phone, email, country, company_name,
-    business_reg_number, account_manager, travel_interest,
-    business_type, description, account_type, profile_picture,
-    paramUserId
+    name,
+    phone,
+    email,
+    country,
+    company_name,
+    business_reg_number,
+    account_manager,
+    travel_interest,
+    business_type,
+    description,
+    account_type,
+    profile_picture,
+    paramUserId,
   ];
 
   db.query(updateQuery, values, (err) => {
@@ -1137,9 +1183,10 @@ app.get("/edit_tour", (req, res) => {
         return res.status(404).json({ message: "Tour not found" });
       }
 
-    console.log("Tour fetched from DB:", results[0]);
-    res.json(results[0]);
-  });
+      console.log("Tour fetched from DB:", results[0]);
+      res.json(results[0]);
+    }
+  );
 });
 
 app.post("/edit_tour", uploadTourEdit, async (req, res) => {
@@ -1269,7 +1316,7 @@ app.get("/book_tour", (req, res) => {
   });
 });
 
-app.post('/book_tour', (req, res) => {
+app.post("/book_tour", (req, res) => {
   const user = req.session.user;
   const { tour_id, ticket_count, check_in_date, check_out_date, bulk_order } =
     req.body;
@@ -1288,7 +1335,6 @@ app.post('/book_tour', (req, res) => {
   INSERT INTO bookings (user_id, bookable_id, ticket_count, check_in_date, check_out_date, bulk_order)
   VALUES (?, ?, ?, ?, ?, ?)
 `;
-
 
   db.query(
     sql,
@@ -1347,13 +1393,13 @@ app.get("/book_confirmation", (req, res) => {
   });
 });
 
-app.post('/book_confirmation', (req, res) => {
+app.post("/book_confirmation", (req, res) => {
   const { booking_id } = req.body;
-  console.log('Received booking_id:', booking_id);
+  console.log("Received booking_id:", booking_id);
 
   const bookingIdNum = Number(booking_id);
   if (!bookingIdNum || isNaN(bookingIdNum)) {
-    return res.json({ success: false, message: 'Invalid booking ID' });
+    return res.json({ success: false, message: "Invalid booking ID" });
   }
 
   const query = `
@@ -1372,12 +1418,18 @@ app.post('/book_confirmation', (req, res) => {
 
   db.query(query, [bookingIdNum], (err, result) => {
     if (err) {
-      console.error('Error fetching booking with tour!', err);
-      return res.status(500).json({ success: false, message: 'Failed to fetch data', error: err.message });
+      console.error("Error fetching booking with tour!", err);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to fetch data",
+        error: err.message,
+      });
     }
 
     if (result.length === 0) {
-      return res.status(404).json({ success: false, message: 'Booking not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     const booking = result[0];
@@ -1392,7 +1444,7 @@ app.post('/book_confirmation', (req, res) => {
         tour_id: booking.tour_id,
         booking_id: bookingIdNum,
         bulk_order: booking.bulk_order,
-      }
+      },
     });
   });
 });
@@ -1419,7 +1471,9 @@ app.get("/feedback_form", (req, res) => {
   db.query(sql, [tour_id], (err, results) => {
     if (err) {
       console.error("Error fetching approved feedback:", err);
-      return res.status(500).json({ success: false, message: "Database error" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
     }
 
     return res.json(results); // send reviews to frontend
@@ -1440,9 +1494,10 @@ app.post("/feedback_form", (req, res) => {
   const ratingNum = parseInt(rating, 10);
 
   if (!rating || !comment || ratingNum < 1 || ratingNum > 5 || !tour_id) {
-    return res
-      .status(400)
-      .json({ success: false, message: "Invalid rating, comment, or tour ID." });
+    return res.status(400).json({
+      success: false,
+      message: "Invalid rating, comment, or tour ID.",
+    });
   }
 
   // Insert feedback
@@ -1555,7 +1610,10 @@ app.get("/payment_confirmation", (req, res) => {
   `;
 
   db.query(query, [booking_id], (err, result) => {
-    if (err) return res.status(500).json({ success: false, message: 'DB error', error: err.message });
+    if (err)
+      return res
+        .status(500)
+        .json({ success: false, message: "DB error", error: err.message });
 
     if (result.length === 0) {
       return res
@@ -1578,17 +1636,20 @@ app.get("/payment_confirmation", (req, res) => {
   });
 });
 
-app.post('/payment_confirmation', (req, res) => {
+app.post("/payment_confirmation", (req, res) => {
   const user = req.session.user;
 
   if (!user) {
-    return res.status(401).json({ success: false, message: 'Unauthorized' });
+    return res.status(401).json({ success: false, message: "Unauthorized" });
   }
 
-  const { booking_id, amount, method, bankName, accountNumber, remarks } = req.body;
+  const { booking_id, amount, method, bankName, accountNumber, remarks } =
+    req.body;
 
   if (!booking_id || !amount || !method) {
-    return res.status(400).json({ success: false, message: 'Missing required fields' });
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing required fields" });
   }
 
   const query = `
@@ -1601,16 +1662,23 @@ app.post('/payment_confirmation', (req, res) => {
 
   db.query(query, values, (err, result) => {
     if (err) {
-      console.error('Payment insert error:', err);
-      return res.status(500).json({ success: false, message: 'Failed to confirm payment', error: err.message });
+      console.error("Payment insert error:", err);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to confirm payment",
+        error: err.message,
+      });
     }
 
-    return res.json({ success: true, message: 'Payment confirmation recorded in `payments` table' });
+    return res.json({
+      success: true,
+      message: "Payment confirmation recorded in `payments` table",
+    });
   });
 });
 
 // Handles payment proof image upload
-app.post('/upload', uploadPaymentProof, (req, res) => {
+app.post("/upload", uploadPaymentProof, (req, res) => {
   const user = req.session.user;
   const booking_id = req.body.booking_id;
 
@@ -1802,7 +1870,7 @@ app.get("/view_booking", (req, res) => {
     LEFT JOIN admins a ON b.admin_id = a.admin_id
     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
     LEFT JOIN packages pk ON b.bookable_type = 'package' AND b.bookable_id = pk.package_id
-    ORDER BY b.booking_date DESC
+    ORDER BY b.booking_date ASC
   `;
 
   db.query(query, (err, results) => {
@@ -2153,6 +2221,341 @@ app.get("/delete_package", async (req, res) => {
   );
 });
 
+// GET a discount by ID
+app.get("/get_discount", (req, res) => {
+  const discount_id = req.query.discount_id;
+
+  if (!discount_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing discount_id" });
+  }
+
+  db.query(
+    "SELECT * FROM discounts WHERE discount_id = ?",
+    [discount_id],
+    (err, results) => {
+      if (err) {
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error", error: err });
+      }
+
+      if (results.length === 0) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Discount not found" });
+      }
+
+      res.json({ success: true, discount: results[0] });
+    }
+  );
+});
+
+// PUT to update a discount
+app.put("/update_discount", (req, res) => {
+  const {
+    discount_id,
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+  } = req.body;
+
+  const admin_id = req.session?.admin?.admin_id;
+  if (!admin_id) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  if (!discount_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing discount_id" });
+  }
+
+  const sql = `
+    UPDATE discounts SET
+      discount_name = ?,
+      discount_type = ?,
+      discount_value = ?,
+      promo_code = ?,
+      package_id = ?,
+      valid_from = ?,
+      valid_to = ?,
+      is_active = ?,
+      code_required = ?,
+      admin_id = ?
+    WHERE discount_id = ?
+  `;
+
+  const params = [
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+    admin_id,
+    discount_id,
+  ];
+
+  db.query(sql, params, (err, result) => {
+    if (err) {
+      console.error("Update error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error", error: err });
+    }
+
+    if (result.affectedRows === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Discount not found" });
+    }
+
+    res.json({ success: true, message: "Discount updated successfully!" });
+  });
+});
+// GET discount by ID
+app.get("/get_discount", (req, res) => {
+  const discount_id = req.query.discount_id;
+
+  if (!discount_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing discount_id" });
+  }
+
+  db.query(
+    "SELECT * FROM discounts WHERE discount_id = ?",
+    [discount_id],
+    (err, results) => {
+      if (err) {
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error", error: err });
+      }
+
+      if (results.length === 0) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Discount not found" });
+      }
+
+      res.json({ success: true, discount: results[0] });
+    }
+  );
+});
+
+// PUT to update discount
+app.put("/update_discount", (req, res) => {
+  const {
+    discount_id,
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+  } = req.body;
+
+  const admin_id = req.session?.admin?.admin_id;
+  if (!admin_id) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  const sql = `
+    UPDATE discounts SET 
+      discount_name = ?, 
+      discount_type = ?, 
+      discount_value = ?, 
+      promo_code = ?, 
+      package_id = ?, 
+      valid_from = ?, 
+      valid_to = ?, 
+      is_active = ?, 
+      code_required = ?, 
+      admin_id = ?
+    WHERE discount_id = ?
+  `;
+
+  const values = [
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+    admin_id,
+    discount_id,
+  ];
+
+  db.query(sql, values, (err, result) => {
+    if (err) {
+      console.error("Update error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
+    }
+
+    if (result.affectedRows === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Discount not found" });
+    }
+
+    res.json({ success: true, message: "Discount updated successfully!" });
+  });
+});
+// GET discount by ID using query string
+app.get("/get_discount", (req, res) => {
+  const discount_id = req.query.discount_id;
+
+  if (!discount_id) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing discount_id in query" });
+  }
+
+  db.query(
+    "SELECT * FROM discounts WHERE discount_id = ?",
+    [discount_id],
+    (err, results) => {
+      if (err) {
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error", error: err });
+      }
+
+      if (results.length === 0) {
+        return res
+          .status(404)
+          .json({ success: false, message: "Discount not found" });
+      }
+
+      res.json({ success: true, discount: results[0] });
+    }
+  );
+});
+
+// PUT update discount
+app.put("/update_discount", (req, res) => {
+  const {
+    discount_id,
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+  } = req.body;
+
+  const admin_id = req.session?.admin?.admin_id;
+
+  if (!admin_id) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  const sql = `
+    UPDATE discounts SET 
+      discount_name = ?, 
+      discount_type = ?, 
+      discount_value = ?, 
+      promo_code = ?, 
+      package_id = ?, 
+      valid_from = ?, 
+      valid_to = ?, 
+      is_active = ?, 
+      code_required = ?, 
+      admin_id = ?
+    WHERE discount_id = ?
+  `;
+
+  const params = [
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+    admin_id,
+    discount_id,
+  ];
+
+  db.query(sql, params, (err, result) => {
+    if (err) {
+      console.error("Update error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error", error: err });
+    }
+
+    if (result.affectedRows === 0) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Discount not found" });
+    }
+
+    res.json({ success: true, message: "Discount updated successfully!" });
+  });
+});
+
+// Delete Package
+app.get("/delete_package", async (req, res) => {
+  const packageId = req.query.id;
+
+  if (!packageId) {
+    return res.send("No package ID found");
+  }
+
+  db.query(
+    "SELECT image_path FROM packages WHERE package_id = ?",
+    [packageId],
+    (err, results) => {
+      if (err) {
+        return res.send("Database error: " + err);
+      }
+
+      if (results.length === 0) {
+        return res.send("Package not found");
+      }
+
+      const imagePath = results[0].image_path;
+
+      db.query(
+        "DELETE FROM packages WHERE package_id = ?",
+        [packageId],
+        (deleteErr) => {
+          if (deleteErr) {
+            return res.send("Package deletion unsuccessful: " + deleteErr);
+          }
+          return res.send("Package and image deleted successfully");
+        }
+      );
+    }
+  );
+});
+
 //View Tour
 app.get("/view_tours", (req, res) => {
   const query =
@@ -2166,6 +2569,575 @@ app.get("/view_tours", (req, res) => {
   });
 });
 
+// Manage Discounts
+app.get("/manage_discounts", (req, res) => {
+  const sql = `
+  SELECT 
+    d.id,
+    d.discount_name,
+    d.discount_type,  
+    d.promo_code,
+    d.discount_value,
+    d.valid_from,
+    d.valid_to,
+    d.is_active,
+    d.package_id,
+    p.name,
+    a.name AS admin_name
+  FROM package_discounts d
+  LEFT JOIN admins a ON a.admin_id = d.admin_id
+  LEFT JOIN packages p ON p.package_id = d.package_id
+  ORDER BY d.id ASC
+`;
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("Manage Discounts Query Error:", err);
+      return res.status(500).json({
+        success: false,
+        error: "Database error",
+        details: err.message,
+      });
+    }
+    const formattedResults = results; // or your formatting logic
+
+    res.json(formattedResults);
+  });
+});
+
+// Route: Get Packages for Discount
+app.get("/get_packages_for_discount", (req, res) => {
+  const sql = `SELECT package_id, name FROM packages`;
+  db.query(sql, (err, results) => {
+    if (err) {
+      console.error("Database error:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
+    }
+    res.json({ success: true, packages: results });
+  });
+});
+// Route: Add Discount
+app.post("/add_discount", (req, res) => {
+  const {
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+  } = req.body;
+
+  // Safely check for session and admin_id
+  const admin_id =
+    req.session && req.session.admin && req.session.admin.admin_id
+      ? req.session.admin.admin_id
+      : 1; // fallback to 1 if not logged in (or handle error if needed)
+
+  if (
+    !discount_name ||
+    !discount_type ||
+    !discount_value ||
+    !valid_from ||
+    !valid_to
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "All required fields must be provided",
+    });
+  }
+
+  const numericValue = parseFloat(discount_value);
+  if (
+    discount_type === "percentage" &&
+    (numericValue <= 0 || numericValue > 100)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Percentage discount must be between 0 and 100",
+    });
+  }
+
+  const sql = `
+    INSERT INTO package_discounts (
+      discount_name,
+      discount_type,
+      discount_value,
+      promo_code,
+      package_id,
+      valid_from,
+      valid_to,
+      is_active,
+      code_required,
+      admin_id,
+      created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+  `;
+
+  const values = [
+    discount_name,
+    discount_type,
+    numericValue,
+    code_required ? promo_code : null,
+    package_id || null,
+    valid_from,
+    valid_to,
+    is_active ? 1 : 0,
+    code_required ? 1 : 0,
+    admin_id,
+  ];
+
+  db.query(sql, values, (err, result) => {
+    if (err) {
+      console.error("Add Discount Error:", err);
+      return res.status(500).json({
+        success: false,
+        message: "Failed to add discount",
+        error: err.message,
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Discount added successfully",
+      discount_id: result.insertId,
+    });
+  });
+});
+
+// GET /edit_discounts
+app.get("/edit_discounts", async (req, res) => {
+  const discount_id = req.query.discount_id;
+
+  const getPackages = () =>
+    new Promise((resolve, reject) => {
+      db.query(
+        "SELECT package_id, name AS package_name FROM packages",
+        (err, results) => {
+          if (err) return reject(err);
+          resolve(results);
+        }
+      );
+    });
+
+  if (discount_id) {
+    const sql = `
+      SELECT 
+        id,
+        discount_name AS name,
+        discount_type,
+        discount_value AS value,
+        promo_code AS code,
+        package_id,
+        DATE_FORMAT(valid_from, '%Y-%m-%d') AS valid_from,
+        DATE_FORMAT(valid_to, '%Y-%m-%d') AS valid_to,
+        is_active,
+        code_required
+      FROM package_discounts
+      WHERE id = ?
+    `;
+
+    db.query(sql, [discount_id], async (err, discountResults) => {
+      if (err) {
+        return res.status(500).json({ success: false, error: err.message });
+      }
+
+      if (!discountResults.length) {
+        return res.status(404).json({
+          success: false,
+          message: "Discount not found",
+        });
+      }
+
+      try {
+        const packages = await getPackages();
+        return res.json({
+          success: true,
+          data: discountResults[0],
+          packages,
+        });
+      } catch (err) {
+        return res.status(500).json({
+          success: false,
+          message: "Failed to load packages",
+        });
+      }
+    });
+  } else {
+    // No discount_id – just return package list
+    getPackages()
+      .then((packages) => res.json({ success: true, packages }))
+      .catch((err) =>
+        res.status(500).json({ success: false, message: err.message })
+      );
+  }
+});
+// POST /edit_discount
+app.post("/edit_discount", (req, res) => {
+  const {
+    discount_id,
+    discount_name,
+    discount_type,
+    discount_value,
+    promo_code,
+    package_id,
+    valid_from,
+    valid_to,
+    is_active,
+    code_required,
+  } = req.body;
+
+  if (new Date(valid_from) >= new Date(valid_to)) {
+    return res
+      .status(400)
+      .json({ success: false, message: "End date must be after start date" });
+  }
+
+  if (
+    discount_type === "percentage" &&
+    (discount_value < 0 || discount_value > 100)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Percentage discount must be between 0 and 100",
+    });
+  }
+
+  const sql = `
+    UPDATE package_discounts
+    SET 
+      discount_name = ?, 
+      discount_type = ?, 
+      discount_value = ?, 
+      promo_code = ?, 
+      package_id = ?, 
+      valid_from = ?, 
+      valid_to = ?, 
+      is_active = ?, 
+      code_required = ? 
+    WHERE id = ?
+  `;
+
+  const values = [
+    discount_name,
+    discount_type,
+    parseFloat(discount_value),
+    code_required ? promo_code : null,
+    package_id || null,
+    valid_from,
+    valid_to,
+    is_active ? 1 : 0,
+    code_required ? 1 : 0,
+    discount_id,
+  ];
+
+  db.query(sql, values, (err, result) => {
+    if (err) {
+      console.error("Database error:", err);
+      return res.status(500).json({
+        success: false,
+        message: "Database error",
+        error: err.message,
+      });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Discount not found or no changes made",
+      });
+    }
+
+    res.json({
+      success: true,
+      message: "Discount updated successfully",
+      discount_id,
+    });
+  });
+});
+
+// DELETE Discount endpoint
+app.delete("/discounts/:id", async (req, res) => {
+  const discountId = req.params.id;
+
+  if (!discountId) {
+    return res.status(400).json({
+      success: false,
+      message: "No discount ID provided",
+    });
+  }
+
+  db.query(
+    "DELETE FROM package_discounts WHERE id = ?",
+    [discountId],
+    (deleteErr, result) => {
+      if (deleteErr) {
+        console.error("Database error:", deleteErr);
+        return res.status(500).json({
+          success: false,
+          message: "Database error",
+          error: deleteErr.message,
+        });
+      }
+
+      if (result.affectedRows === 0) {
+        return res.status(404).json({
+          success: false,
+          message: "Discount not found",
+        });
+      }
+
+      res.json({
+        success: true,
+        message: "Discount deleted successfully",
+      });
+    }
+  );
+});
+// app.get("/manage_discounts", (req, res) => {
+//   const sql = `
+//     SELECT
+//       d.discount_id,
+//       d.promo_code,
+//       d.discount_amount,
+//       d.valid_from,
+//       d.valid_to,
+//       d.is_active,
+//       d.created_at,
+//       a.name AS admin_name
+//     FROM discounts d
+//     LEFT JOIN admins a ON a.admin_id = d.admin_id
+//     ORDER BY d.discount_id ASC
+//   `;
+
+//   db.query(sql, (err, results) => {
+//     if (err) {
+//       console.error("Manage Discounts Query Error:", err);
+//       return res.status(500).json({
+//         success: false,
+//         error: "Database error",
+//         details: err.message,
+//       });
+//     }
+
+//     // Format the results with proper data types
+//     const formattedResults = results.map((discount) => ({
+//       ...discount,
+//       is_active: discount.is_active === 1, // Convert tinyint to boolean
+//       valid_from: discount.valid_to
+//         ? new Date(discount.valid_from).toISOString()
+//         : null,
+//       valid_to: discount.valid_to
+//         ? new Date(discount.valid_to).toISOString()
+//         : null,
+//       created_at: discount.created_at
+//         ? new Date(discount.created_at).toISOString()
+//         : null,
+//     }));
+
+//     res.json({
+//       success: true,
+//       data: formattedResults,
+//     });
+//   });
+// });
+
+// // Add Discount (without image)
+// app.post("/add_discount", (req, res) => {
+//   const {
+//     name,
+//     description,
+//     discount_amount,
+//     valid_from,
+//     valid_to,
+//     is_active,
+//   } = req.body;
+//   const admin_id = req.session?.admin?.admin_id;
+//   const created_at = new Date().toISOString().slice(0, 19).replace("T", " ");
+
+//   const sql = `INSERT INTO discounts
+//               (name, description, discount_amount, valid_from, valid_to, is_active, created_at, admin_id)
+//               VALUES (?, ?, ?, ?, ?, ?, ?, ?)`;
+
+//   db.query(
+//     sql,
+//     [
+//       name,
+//       description,
+//       discount_amount,
+//       valid_from,
+//       valid_to,
+//       is_active,
+//       created_at,
+//       admin_id,
+//     ],
+//     (err, result) => {
+//       if (err) {
+//         console.error("Database error:", err);
+//         return res.status(500).json({
+//           success: false,
+//           message: "Database error",
+//           error: err.message,
+//         });
+//       }
+
+//       res.json({
+//         success: true,
+//         message: "Discount added successfully.",
+//         discount: {
+//           name,
+//           description,
+//           discount_amount,
+//           valid_from,
+//           valid_to,
+//           is_active,
+//         },
+//       });
+//     }
+//   );
+// });
+
+// // GET discount details by ID
+// app.get("/edit_discounts", (req, res) => {
+//   const discount_id = req.query.discount_id;
+
+//   if (!discount_id) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "Missing discount_id in query",
+//     });
+//   }
+
+//   db.query(
+//     "SELECT * FROM discounts WHERE discount_id = ?",
+//     [discount_id],
+//     (err, results) => {
+//       if (err) {
+//         return res.status(500).json({
+//           success: false,
+//           message: "Error fetching discount",
+//           error: err.message,
+//         });
+//       }
+
+//       if (results.length === 0) {
+//         return res.status(404).json({
+//           success: false,
+//           message: "Discount not found",
+//         });
+//       }
+
+//       res.json({
+//         success: true,
+//         data: results[0],
+//       });
+//     }
+//   );
+// });
+
+// // POST to update the discount
+// app.post("/edit_discount", async (req, res) => {
+//   const {
+//     discount_id,
+//     name,
+//     description,
+//     discount_amount,
+//     valid_from,
+//     valid_to,
+//     is_active,
+//   } = req.body;
+//   const admin_id = req.session?.admin?.admin_id;
+
+//   if (!admin_id) {
+//     return res.status(401).json({
+//       success: false,
+//       message: "Unauthorized",
+//     });
+//   }
+
+//   const query = `
+//     UPDATE discounts
+//     SET name = ?, description = ?, discount_amount = ?,
+//         valid_from = ?, valid_to = ?, is_active = ?, admin_id = ?
+//     WHERE discount_id = ?
+//   `;
+
+//   const params = [
+//     name,
+//     description,
+//     discount_amount,
+//     valid_from,
+//     valid_to,
+//     is_active,
+//     admin_id,
+//     discount_id,
+//   ];
+
+//   try {
+//     const [result] = await db.promise().query(query, params);
+
+//     if (result.affectedRows > 0) {
+//       res.json({
+//         success: true,
+//         message: "Discount updated successfully!",
+//       });
+//     } else {
+//       res.status(404).json({
+//         success: false,
+//         message: "Discount not found",
+//       });
+//     }
+//   } catch (error) {
+//     console.error(error);
+//     res.status(500).json({
+//       success: false,
+//       message: "Database error",
+//       error: error.message,
+//     });
+//   }
+// });
+
+// // Delete Discount
+// app.get("/delete_discount", async (req, res) => {
+//   const discountId = req.query.id;
+
+//   if (!discountId) {
+//     return res.status(400).json({
+//       success: false,
+//       message: "No discount ID provided",
+//     });
+//   }
+
+//   db.query(
+//     "DELETE FROM discounts WHERE discount_id = ?",
+//     [discountId],
+//     (deleteErr, result) => {
+//       if (deleteErr) {
+//         return res.status(500).json({
+//           success: false,
+//           message: "Database error",
+//           error: deleteErr.message,
+//         });
+//       }
+
+//       if (result.affectedRows === 0) {
+//         return res.status(404).json({
+//           success: false,
+//           message: "Discount not found",
+//         });
+//       }
+
+//       res.json({
+//         success: true,
+//         message: "Discount deleted successfully",
+//       });
+//     }
+//   );
+// });
+
 // Tour details
 app.get("/tours/:id", (req, res) => {
   const tourId = req.params.id;
@@ -2178,6 +3150,23 @@ app.get("/tours/:id", (req, res) => {
     }
     if (results.length === 0) {
       return res.status(404).json({ message: "Tour not found" });
+    }
+    res.json(results[0]);
+  });
+});
+
+// Package details
+app.get("/packages/:id", (req, res) => {
+  const packageId = req.params.id;
+
+  const query = "SELECT * FROM packages WHERE package_id = ?";
+  db.query(query, [packageId], (err, results) => {
+    if (err) {
+      console.error("Error fetching package details:", err);
+      return res.status(500).json({ message: "Server error" });
+    }
+    if (results.length === 0) {
+      return res.status(404).json({ message: "Package not found" });
     }
     res.json(results[0]);
   });

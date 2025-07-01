@@ -73,11 +73,13 @@ export default function PackageDetailsPage() {
   const nature = data?.en?.nature?.find((a) => a.name === tour.name);
   const tourData = adventure || culture || nature;
 
-  const category =
-    adventure ? data?.en?.categories?.adventure :
-    culture ? data?.en?.categories?.culture :
-    nature ? data?.en?.categories?.nature :
-    null;
+  const category = adventure
+    ? data?.en?.categories?.adventure
+    : culture
+    ? data?.en?.categories?.culture
+    : nature
+    ? data?.en?.categories?.nature
+    : null;
 
   return (
     <div className="bg-white text-gray-900 relative">
@@ -90,7 +92,10 @@ export default function PackageDetailsPage() {
       >
         {/* Breadcrumb */}
         <div className="text-sm text-gray-500 mb-4 flex items-center gap-1">
-          <Link to="/" className="text-blue-600 hover:underline flex items-center gap-1">
+          <Link
+            to="/"
+            className="text-blue-600 hover:underline flex items-center gap-1"
+          >
             <FaHome className="inline-block text-base" />
           </Link>
           <span className="mx-1">&gt;</span>
@@ -220,7 +225,10 @@ export default function PackageDetailsPage() {
             <ul className="list-disc pl-5 space-y-2 text-gray-700">
               {Object.entries(tourData.notes).map(([key, value]) => (
                 <li key={key}>
-                  <span className="capitalize font-medium">{key.replace(/([A-Z])/g, " $1")}:</span> {value}
+                  <span className="capitalize font-medium">
+                    {key.replace(/([A-Z])/g, " $1")}:
+                  </span>{" "}
+                  {value}
                 </li>
               ))}
             </ul>

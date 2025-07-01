@@ -8,23 +8,23 @@ const api = axios.create({
 
 const AddPackages = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    duration_days: '',
-    image: '',
+    name: "",
+    description: "",
+    price: "",
+    duration_days: "",
+    image: "",
     admin_id: 1,
   });
 
-  const [message, setMessage] = useState({ text: '', type: '' });
+  const [message, setMessage] = useState({ text: "", type: "" });
 
   // Auto-dismiss message after 5 seconds
   useEffect(() => {
     let timer;
     if (message.text) {
       timer = setTimeout(() => {
-        setMessage({ text: '', type: '' });
-      }, 3000); 
+        setMessage({ text: "", type: "" });
+      }, 3000);
     }
     return () => clearTimeout(timer); // Cleanup on unmount
   }, [message.text]);
@@ -32,25 +32,29 @@ const AddPackages = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (message.text) setMessage({ text: '', type: '' });
+    if (message.text) setMessage({ text: "", type: "" });
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       setFormData((prev) => ({ ...prev, image: file }));
-      if (message.text) setMessage({ text: '', type: '' });
+      if (message.text) setMessage({ text: "", type: "" });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage({ text: '', type: '' });
+    setMessage({ text: "", type: "" });
 
-    const { name, description, price, duration_days, image, admin_id } = formData;
+    const { name, description, price, duration_days, image, admin_id } =
+      formData;
 
     if (!name || !description || !price || !duration_days || !image) {
-      setMessage({ text: "❌ Please fill all fields including the image.", type: "error" });
+      setMessage({
+        text: "❌ Please fill all fields including the image.",
+        type: "error",
+      });
       return;
     }
 
@@ -74,11 +78,11 @@ const AddPackages = () => {
 
       // Reset form
       setFormData({
-        name: '',
-        description: '',
-        price: '',
-        duration_days: '',
-        image: '',
+        name: "",
+        description: "",
+        price: "",
+        duration_days: "",
+        image: "",
         admin_id: 1,
       });
     } catch (error) {
@@ -88,51 +92,87 @@ const AddPackages = () => {
   };
 
   return (
-    <div style={{
-      maxWidth: 480,
-      margin: "40px auto",
-      padding: 20,
-      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-      background: "#fff",
-      borderRadius: 8,
-      boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
-    }}>
-      <h2 style={{ marginBottom: 16, fontSize: 28, fontWeight: "700", color: "#0b3d91", textAlign: "center" }}>
+    <div
+      style={{
+        maxWidth: 480,
+        margin: "40px auto",
+        padding: 20,
+        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        background: "#fff",
+        borderRadius: 8,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+      }}
+    >
+      <h2
+        style={{
+          marginBottom: 16,
+          fontSize: 28,
+          fontWeight: "700",
+          color: "#0b3d91",
+          textAlign: "center",
+        }}
+      >
         Add New Package
       </h2>
 
       {message.text && (
-        <div style={{
-          position: "fixed",
-          top: "20px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          zIndex: 1050,
-          maxWidth: "600px",
-          width: "calc(100% - 40px)",
-        }}>
-          <div className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"}`} role="alert" style={{
-            borderRadius: "8px",
-            padding: "12px 16px",
-            fontSize: "16px",
-            fontWeight: "500",
-            display: "flex",
-            alignItems: "center",
-            gap: "12px",
-            backgroundColor: message.type === "success" ? "#d1e7dd" : "#f8d7da",
-            color: message.type === "success" ? "#0f5132" : "#842029",
-            boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
-          }}>
-            <svg className="bi" width="24" height="24" role="img" aria-label="icon">
-              <use xlinkHref={message.type === "success" ? "#check-circle-fill" : "#exclamation-triangle-fill"} />
+        <div
+          style={{
+            position: "fixed",
+            top: "20px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 1050,
+            maxWidth: "600px",
+            width: "calc(100% - 40px)",
+          }}
+        >
+          <div
+            className={`alert ${
+              message.type === "success" ? "alert-success" : "alert-danger"
+            }`}
+            role="alert"
+            style={{
+              borderRadius: "8px",
+              padding: "12px 16px",
+              fontSize: "16px",
+              fontWeight: "500",
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
+              backgroundColor:
+                message.type === "success" ? "#d1e7dd" : "#f8d7da",
+              color: message.type === "success" ? "#0f5132" : "#842029",
+              boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
+            }}
+          >
+            <svg
+              className="bi"
+              width="24"
+              height="24"
+              role="img"
+              aria-label="icon"
+            >
+              <use
+                xlinkHref={
+                  message.type === "success"
+                    ? "#check-circle-fill"
+                    : "#exclamation-triangle-fill"
+                }
+              />
             </svg>
             <span>{message.text}</span>
           </div>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Package Name:</label>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+      >
+        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Package Name:
+        </label>
         <input
           id="name"
           type="text"
@@ -143,7 +183,12 @@ const AddPackages = () => {
           style={inputStyle}
         />
 
-        <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>Description:</label>
+        <label
+          htmlFor="description"
+          style={{ fontWeight: 600, color: "#164d9e" }}
+        >
+          Description:
+        </label>
         <textarea
           id="description"
           name="description"
@@ -154,7 +199,9 @@ const AddPackages = () => {
           style={inputStyle}
         />
 
-        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price (RM):</label>
+        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Price (RM):
+        </label>
         <input
           id="price"
           type="number"
@@ -167,7 +214,12 @@ const AddPackages = () => {
           style={inputStyle}
         />
 
-        <label htmlFor="duration_days" style={{ fontWeight: 600, color: "#164d9e" }}>Duration (Days):</label>
+        <label
+          htmlFor="duration_days"
+          style={{ fontWeight: 600, color: "#164d9e" }}
+        >
+          Duration (Days):
+        </label>
         <input
           id="duration_days"
           type="number"
@@ -179,7 +231,9 @@ const AddPackages = () => {
           style={inputStyle}
         />
 
-        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>Package Image:</label>
+        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Package Image:
+        </label>
         <input
           id="image"
           type="file"
@@ -189,7 +243,7 @@ const AddPackages = () => {
           required
           style={{
             ...inputStyle,
-            cursor: "pointer"
+            cursor: "pointer",
           }}
         />
 
@@ -201,22 +255,30 @@ const AddPackages = () => {
       {/* SVG icons for alerts */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+          <path
+            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
             0 0 0-1.08.022L7.477 9.417 5.384 
             7.323a.75.75 0 0 0-1.06 
             1.06L6.97 11.03a.75.75 0 0 0 
             1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z"/>
+            0-.01-1.05z"
+          />
         </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+        <symbol
+          id="exclamation-triangle-fill"
+          fill="currentColor"
+          viewBox="0 0 16 16"
+        >
+          <path
+            d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
             0L.165 13.233c-.457.778.091 
             1.767.98 1.767h13.713c.889 0 
             1.438-.99.98-1.767L8.982 
             1.566zM8 5c.535 0 .954.462.9.995l-.35 
             3.507a.552.552 0 0 1-1.1 
             0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"/>
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
+          />
         </symbol>
       </svg>
     </div>
@@ -228,7 +290,7 @@ const inputStyle = {
   borderRadius: 4,
   border: "1.5px solid #b9d4fc",
   fontSize: 16,
-  outlineColor: "#007bff"
+  outlineColor: "#007bff",
 };
 
 const submitButtonStyle = {

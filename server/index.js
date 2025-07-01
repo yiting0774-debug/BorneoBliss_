@@ -1461,14 +1461,15 @@ app.post("/verify_payment/delete", (req, res) => {
     res.json({ success: true, message: "Payment deleted successfully." });
   });
 });
+
 // View Bookings with improved admin handling
 app.get('/view_booking', (req, res) => {
   const query = `
     SELECT 
-      b.booking_id, 
-      b.status, 
-      b.booking_date, 
-      b.check_in_date, 
+      b.booking_id,
+      b.status,
+      b.booking_date,
+      b.check_in_date,
       b.check_out_date,
       b.ticket_count,
       b.bulk_order,
@@ -1476,24 +1477,26 @@ app.get('/view_booking', (req, res) => {
       b.bookable_type,
       b.admin_id,
       u.name AS user_name,
-CASE
-  WHEN b.admin_id IS NOT NULL AND a.name IS NOT NULL THEN a.name
-  WHEN b.admin_id IS NOT NULL THEN CONCAT('Admin', b.admin_id)
-  WHEN b.status IN ('confirmed', 'cancelled') THEN '-'
-  ELSE NULL
-END AS admin_name,
-a.email AS admin_email,
 
-      -- Resource details
+      -- Detect admin name conditionally
+      CASE
+        WHEN b.admin_id IS NOT NULL AND a.name IS NOT NULL THEN a.name
+        WHEN b.admin_id IS NOT NULL THEN CONCAT('Admin', b.admin_id)
+        WHEN b.status = 'pending' THEN '-'
+        ELSE NULL
+      END AS admin_name,
+
+      a.email AS admin_email,
+
       CASE 
         WHEN b.bookable_type = 'tour' THEN t.name
-        WHEN b.bookable_type = 'package' THEN p.name
+        WHEN b.bookable_type = 'package' THEN pk.name
         ELSE 'Unknown'
       END AS resource_name,
 
       CASE
         WHEN b.bookable_type = 'tour' THEN t.price
-        WHEN b.bookable_type = 'package' THEN p.price
+        WHEN b.bookable_type = 'package' THEN pk.price
         ELSE NULL
       END AS price
 
@@ -1501,9 +1504,10 @@ a.email AS admin_email,
     LEFT JOIN users u ON b.user_id = u.user_id
     LEFT JOIN admins a ON b.admin_id = a.admin_id
     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
-    LEFT JOIN packages p ON b.bookable_type = 'package' AND b.bookable_id = p.package_id
+    LEFT JOIN packages pk ON b.bookable_type = 'package' AND b.bookable_id = pk.package_id
     ORDER BY b.booking_date DESC
   `;
+
   db.query(query, (err, results) => {
     if (err) {
       console.error('Database error:', err);
@@ -1513,16 +1517,15 @@ a.email AS admin_email,
         error: err.message
       });
     }
-    
-    // Log sample data for debugging
+
     if (results.length > 0) {
       console.log('Sample booking:', {
-        id: results[0].booking_id,
+        booking_id: results[0].booking_id,
         admin_id: results[0].admin_id,
         admin_name: results[0].admin_name
       });
     }
-    
+
     res.json({
       success: true,
       data: results
@@ -1532,7 +1535,7 @@ a.email AS admin_email,
 
 // Update Booking Status with Admin Tracking
 app.post('/view_booking', (req, res) => {
-  const bookingId = req.body.id;
+  const bookingId = req.body.booking_id;
   const adminId = req.session?.admin?.admin_id;
 
   if (!adminId) {

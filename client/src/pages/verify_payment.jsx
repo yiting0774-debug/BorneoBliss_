@@ -89,9 +89,7 @@ useEffect(() => {
       setExportLoading(prev => ({ ...prev, excel: false }));
     }
   };
-
-  // Export to PDF function
-// Export to PDF function - Fixed Version
+  
 const exportToPDF = async () => {
   if (!payments.length) {
     setMessage({ text: 'No data to export', type: 'error' });
@@ -101,7 +99,6 @@ const exportToPDF = async () => {
   setExportLoading(prev => ({ ...prev, pdf: true }));
 
   try {
-    // 1. Load dependencies with retry and timeout
     const loadWithRetry = async (url, retries = 3) => {
       for (let i = 0; i < retries; i++) {
         try {
@@ -113,7 +110,6 @@ const exportToPDF = async () => {
         }
       }
     };
-
     await Promise.race([
       Promise.all([
         loadWithRetry('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
@@ -127,8 +123,6 @@ const exportToPDF = async () => {
     }
 
     const { jsPDF } = window.jspdf;
-    
-    // 2. Create PDF document with better metadata
     const doc = new jsPDF({
       orientation: 'landscape',
       unit: 'mm',
@@ -156,8 +150,6 @@ const exportToPDF = async () => {
       'Payment Proof',
       'Managed By'
     ];
-    
-    // 3. Prepare data with proper error handling
     const data = payments.map((payment, index) => {
       try {
         return [

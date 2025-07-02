@@ -34,6 +34,7 @@ export default function AdminDashboard() {
   const [error, setError] = useState("");
   const [paymentsOverview, setPaymentsOverview] = useState([]);
 
+  // const chartRef = useRef(null);
   useEffect(() => {
     async function fetchData() {
       try {
@@ -85,7 +86,6 @@ export default function AdminDashboard() {
             { name: "Pending", value: pending },
             { name: "Failed", value: failed },
           ];
-
           setPaymentsOverview(isAllZero ? fakeData : realData);
         } else {
           setError("Invalid admin data received.");
@@ -234,7 +234,7 @@ export default function AdminDashboard() {
             >
               <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#6b7280" }} />
-              <YAxis hide />
+              <YAxis hide /> {/* Hides number scale */}
               <Tooltip
                 formatter={(value, name) => {
                   const total = paymentsOverview.reduce(

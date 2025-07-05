@@ -1,5 +1,5 @@
-import React, { useState, useEffect, } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ManagePackages = () => {
   const [packages, setPackages] = useState([]);
@@ -61,7 +61,7 @@ const ManagePackages = () => {
           "#": index + 1,
           ID: pkg.package_id,
           Name: pkg.name,
-          Price: `$${parseFloat(pkg.price).toFixed(2)}`,
+          Price: `RM${parseFloat(pkg.price).toFixed(2)}`,
           "Duration (days)": pkg.duration_days,
           "Edited By": pkg.admin_name || "-",
           // 'Image Path': pkg.image_path || '-'

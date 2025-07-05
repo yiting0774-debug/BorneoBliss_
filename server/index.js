@@ -1304,11 +1304,15 @@ app.get("/book_tour", (req, res) => {
   db.query(query, [user.user_id], (err, results) => {
     if (err) {
       console.error("Failed to fetch user:", err);
-      return res.status(500).json({ success: false, message: "Database error" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
     }
 
     if (results.length === 0) {
-      return res.status(404).json({ success: false, message: "User not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
     }
 
     return res.json({
@@ -1327,11 +1331,13 @@ app.post("/book_tour", (req, res) => {
     ticket_count,
     check_in_date,
     check_out_date,
-    bulk_order
+    bulk_order,
   } = req.body;
 
   if (!user || !user.user_id) {
-    return res.status(401).json({ success: false, message: "Unauthorized: Please log in first." });
+    return res
+      .status(401)
+      .json({ success: false, message: "Unauthorized: Please log in first." });
   }
 
   if (
@@ -1341,11 +1347,15 @@ app.post("/book_tour", (req, res) => {
     !check_in_date ||
     !check_out_date
   ) {
-    return res.status(400).json({ success: false, message: "Missing required fields." });
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing required fields." });
   }
 
-  if (!['tour', 'package'].includes(bookable_type)) {
-    return res.status(400).json({ success: false, message: "Invalid bookable type." });
+  if (!["tour", "package"].includes(bookable_type)) {
+    return res
+      .status(400)
+      .json({ success: false, message: "Invalid bookable type." });
   }
 
   const sql = `
@@ -1368,7 +1378,9 @@ app.post("/book_tour", (req, res) => {
     (err, result) => {
       if (err) {
         console.error("Booking error:", err);
-        return res.status(500).json({ success: false, message: "Database error during booking" });
+        return res
+          .status(500)
+          .json({ success: false, message: "Database error during booking" });
       }
 
       return res.json({
@@ -1399,11 +1411,15 @@ app.get("/book_confirmation", (req, res) => {
   db.query(bookingQuery, [user.user_id], (err, bookingResult) => {
     if (err) {
       console.error("Error fetching booking:", err);
-      return res.status(500).json({ success: false, message: "Database error" });
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error" });
     }
 
     if (bookingResult.length === 0) {
-      return res.status(404).json({ success: false, message: "No recent booking found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "No recent booking found" });
     }
 
     const booking = bookingResult[0];
@@ -1414,22 +1430,26 @@ app.get("/book_confirmation", (req, res) => {
       ticket_count,
       check_in_date,
       check_out_date,
-      bulk_order
+      bulk_order,
     } = booking;
 
-    const table = bookable_type === 'package' ? 'packages' : 'tours';
-    const idColumn = bookable_type === 'package' ? 'package_id' : 'tour_id';
+    const table = bookable_type === "package" ? "packages" : "tours";
+    const idColumn = bookable_type === "package" ? "package_id" : "tour_id";
 
     const itemQuery = `SELECT name, price FROM ${table} WHERE ${idColumn} = ?`;
 
     db.query(itemQuery, [bookable_id], (err, itemResult) => {
       if (err) {
         console.error(`Error fetching ${bookable_type} details:`, err);
-        return res.status(500).json({ success: false, message: "Error fetching booking details" });
+        return res
+          .status(500)
+          .json({ success: false, message: "Error fetching booking details" });
       }
 
       if (itemResult.length === 0) {
-        return res.status(404).json({ success: false, message: `${bookable_type} not found` });
+        return res
+          .status(404)
+          .json({ success: false, message: `${bookable_type} not found` });
       }
 
       const { name, price } = itemResult[0];
@@ -1445,8 +1465,8 @@ app.get("/book_confirmation", (req, res) => {
           ticket_count,
           check_in_date,
           check_out_date,
-          bulk_order
-        }
+          bulk_order,
+        },
       });
     });
   });
@@ -1466,12 +1486,16 @@ app.post("/book_confirmation", (req, res) => {
 
   db.query(bookingQuery, [bookingIdNum], (err, bookingResult) => {
     if (err) {
-      console.error('Error fetching booking info:', err);
-      return res.status(500).json({ success: false, message: 'Database error fetching booking' });
+      console.error("Error fetching booking info:", err);
+      return res
+        .status(500)
+        .json({ success: false, message: "Database error fetching booking" });
     }
 
     if (bookingResult.length === 0) {
-      return res.status(404).json({ success: false, message: 'Booking not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     const booking = bookingResult[0];
@@ -1481,22 +1505,26 @@ app.post("/book_confirmation", (req, res) => {
       check_out_date,
       bulk_order,
       bookable_id,
-      bookable_type
+      bookable_type,
     } = booking;
 
-    const table = bookable_type === 'package' ? 'packages' : 'tours';
-    const idColumn = bookable_type === 'package' ? 'package_id' : 'tour_id';
+    const table = bookable_type === "package" ? "packages" : "tours";
+    const idColumn = bookable_type === "package" ? "package_id" : "tour_id";
 
     const detailQuery = `SELECT name, price FROM ${table} WHERE ${idColumn} = ?`;
 
     db.query(detailQuery, [bookable_id], (err, detailResult) => {
       if (err) {
         console.error(`Error fetching ${bookable_type} details:`, err);
-        return res.status(500).json({ success: false, message: 'Failed to fetch booking details' });
+        return res
+          .status(500)
+          .json({ success: false, message: "Failed to fetch booking details" });
       }
 
       if (detailResult.length === 0) {
-        return res.status(404).json({ success: false, message: `${bookable_type} not found` });
+        return res
+          .status(404)
+          .json({ success: false, message: `${bookable_type} not found` });
       }
 
       const { name, price } = detailResult[0];
@@ -1512,8 +1540,8 @@ app.post("/book_confirmation", (req, res) => {
           ticket_count,
           check_in_date,
           check_out_date,
-          bulk_order
-        }
+          bulk_order,
+        },
       });
     });
   });
@@ -1669,7 +1697,9 @@ app.get("/payment_confirmation", (req, res) => {
   }
 
   if (!booking_id) {
-    return res.status(400).json({ success: false, message: "Missing booking ID" });
+    return res
+      .status(400)
+      .json({ success: false, message: "Missing booking ID" });
   }
 
   let query = "";
@@ -1691,11 +1721,15 @@ app.get("/payment_confirmation", (req, res) => {
 
   db.query(query, [booking_id], (err, result) => {
     if (err) {
-      return res.status(500).json({ success: false, message: 'DB error', error: err.message });
+      return res
+        .status(500)
+        .json({ success: false, message: "DB error", error: err.message });
     }
 
     if (result.length === 0) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Booking not found" });
     }
 
     const b = result[0];

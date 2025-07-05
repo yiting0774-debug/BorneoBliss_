@@ -63,7 +63,7 @@ const VerifyPayment = () => {
           "#": index + 1,
           "Payment ID": payment.payment_id,
           User: payment.user_name || "-",
-          "Booking ID": payment.booking_id || "-",
+          "Resource Name": payment.bookable_name || "-",
           Type: payment.bookable_type === "tour" ? "Tour" : "Package",
           Amount: `RM ${
             payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"
@@ -149,7 +149,7 @@ const VerifyPayment = () => {
         "#",
         "Payment ID",
         "User",
-        "Booking ID",
+        "Tour/ Package Name",
         "Type",
         "Amount",
         "Status",
@@ -164,7 +164,7 @@ const VerifyPayment = () => {
               index + 1,
               payment.payment_id || "-",
               payment.user_name || "-",
-              payment.booking_id || "-",
+              payment.bookable_name || "-",
               payment.bookable_type === "tour" ? "Tour" : "Package",
               `RM ${
                 payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"
@@ -341,7 +341,7 @@ const VerifyPayment = () => {
                   <th>#</th>
                   <th>Payment ID</th>
                   <th>User</th>
-                  <th>Booking ID</th>
+                  <th>Tour/Package Name</th>
                   <th>Type</th>
                   <th>Amount</th>
                   <th>Status</th>
@@ -358,7 +358,7 @@ const VerifyPayment = () => {
                     <td>${index + 1}</td>
                     <td>${payment.payment_id}</td>
                     <td>${payment.user_name || "-"}</td>
-                    <td>${payment.booking_id || "-"}</td>
+                    <td>${payment.bookable_name || "-"}</td>
                     <td>${
                       payment.bookable_type === "tour" ? "Tour" : "Package"
                     }</td>
@@ -654,7 +654,7 @@ const VerifyPayment = () => {
                   "#",
                   "Payment ID",
                   "User",
-                  "Booking ID",
+                  "Tour/Package Name",
                   "Bookable Type",
                   "Amount",
                   "Status",
@@ -678,7 +678,7 @@ const VerifyPayment = () => {
                   <td className="px-4 py-3">{index + 1}</td>
                   <td className="px-4 py-3">{p.payment_id}</td>
                   <td className="px-4 py-3">{p.user_name || "-"}</td>
-                  <td className="px-4 py-3">{p.booking_id || "-"}</td>
+                  <td className="px-4 py-3">{p.bookable_name || "-"}</td>
                   <td className="px-4 py-3">
                     {p.bookable_type === "tour" ? "Tour" : "Package"}
                   </td>

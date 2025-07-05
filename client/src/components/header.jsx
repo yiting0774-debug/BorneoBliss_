@@ -70,7 +70,9 @@ const Header = ({ variant = "default" }) => {
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      window.location.href = `/search?query=${encodeURIComponent(searchQuery.trim())}`;
+      window.location.href = `/search?query=${encodeURIComponent(
+        searchQuery.trim()
+      )}`;
     }
   };
 
@@ -98,9 +100,24 @@ const Header = ({ variant = "default" }) => {
               <PiGlobeHemisphereWest size={18} /> {t("language")}
             </div>
             <div className="flex flex-col gap-1 pl-6">
-              <button onClick={() => i18n.changeLanguage("en")} className="text-left hover:underline">English</button>
-              <button onClick={() => i18n.changeLanguage("zh")} className="text-left hover:underline">中文</button>
-              <button onClick={() => i18n.changeLanguage("ms")} className="text-left hover:underline">Bahasa</button>
+              <button
+                onClick={() => i18n.changeLanguage("en")}
+                className="text-left hover:underline"
+              >
+                English
+              </button>
+              <button
+                onClick={() => i18n.changeLanguage("zh")}
+                className="text-left hover:underline"
+              >
+                中文
+              </button>
+              <button
+                onClick={() => i18n.changeLanguage("ms")}
+                className="text-left hover:underline"
+              >
+                Bahasa
+              </button>
             </div>
           </div>
 
@@ -133,7 +150,8 @@ const Header = ({ variant = "default" }) => {
             }}
             className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
           >
-            <PiSignOutBold size={18} />{t("logout").toUpperCase()}
+            <PiSignOutBold size={18} />
+            {t("logout").toUpperCase()}
           </button>
         </div>
       )}
@@ -187,7 +205,10 @@ const Header = ({ variant = "default" }) => {
   return (
     <>
       <div className="flex justify-between items-center bg-[var(--color-royal)] h-[100px] px-5">
-        <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
+        <a
+          href="/"
+          className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold"
+        >
           <img src={Logo} alt="Logo" className="h-[60px]" />
           <span className="text-white">BorneoBliss</span>
         </a>

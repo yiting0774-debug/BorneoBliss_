@@ -1686,7 +1686,8 @@ app.post("/feedback_manage", (req, res) => {
   }
 });
 
-//Payment_Confirmation
+// //Payment_Confirmation
+
 app.get("/payment_confirmation", (req, res) => {
   const user = req.session.user;
   const booking_id = req.query.booking_id;
@@ -1941,6 +1942,8 @@ app.post("/verify_payment/delete", (req, res) => {
     res.json({ success: true, message: "Payment deleted successfully." });
   });
 });
+
+// Replace all axios.get/post calls with api.get/post
 
 // View Bookings with improved admin handling
 app.get("/view_booking", (req, res) => {

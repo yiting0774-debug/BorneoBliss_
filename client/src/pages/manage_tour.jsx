@@ -321,7 +321,7 @@ const ManageTours = () => {
                     <td>${tour.tour_id}</td>
                     <td>${tour.name}</td>
                     <td>${tour.description}</td>
-                    <td>$${tour.price}</td>
+                    <td>RM${tour.price}</td>
                     <td>${tour.admin_name || "-"}</td>
                   </tr>
                 `
@@ -605,7 +605,7 @@ const ManageTours = () => {
                       borderBottom: "1px solid #e5e7eb",
                     }}
                   >
-                    ${tour.price}
+                    RM{tour.price}
                   </td>
                   <td
                     style={{

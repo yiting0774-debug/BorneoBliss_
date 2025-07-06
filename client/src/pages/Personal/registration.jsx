@@ -78,6 +78,7 @@ export default function PersonalRegister() {
   const [stateid, setStateid] = useState(0);
   const [postalCodeError, setPostalCodeError] = useState("");
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -965,29 +966,41 @@ export default function PersonalRegister() {
                     </div>
 
                     {/* Password */}
-                    <div>
+                    <div className="relative">
                       <label
                         htmlFor="password"
                         className="block mb-1 font-medium text-gray-700"
                       >
                         Password *
                       </label>
-                      <input
-                        id="password"
-                        type="password"
-                        name="password"
-                        value={formData.password}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur("password")}
-                        className={`w-full p-2 border rounded-md ${
-                          touched.password && errors.password
-                            ? "border-red-500"
-                            : "border-gray-300"
-                        } focus:ring-blue-500 focus:border-blue-500`}
-                        placeholder="Enter password"
-                        aria-invalid={!!errors.password}
-                        aria-describedby="password-error"
-                      />
+                      <div className="relative">
+                        <input
+                          id="password"
+                          type={showPassword ? "text" : "password"}
+                          name="password"
+                          value={formData.password}
+                          onChange={handleChange}
+                          onBlur={() => handleBlur("password")}
+                          className={`w-full p-2 pr-10 border rounded-md ${
+                            touched.password && errors.password
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          } focus:ring-blue-500 focus:border-blue-500`}
+                          placeholder="Enter password"
+                          aria-invalid={!!errors.password}
+                          aria-describedby="password-error"
+                        />
+                        <button
+                          type="button"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                        >
+                          {showPassword ? <FaEyeSlash /> : <FaEye />}
+                        </button>
+                      </div>
                       {touched.password && errors.password && (
                         <p
                           id="password-error"

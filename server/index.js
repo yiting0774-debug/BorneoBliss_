@@ -1624,21 +1624,69 @@ app.post("/feedback_form", (req, res) => {
   );
 });
 
-// GET: Manage Feedback with Bookable Type Info
+// // GET: Manage Feedback with Bookable Type Info
+// app.get("/feedback_management", (req, res) => {
+//   const sql = `
+//     SELECT
+//       f.*,
+//       a.name AS admin_name,
+//       u.name AS user_name,
+//       t.name AS tour_name,
+//       'tour' AS bookable_type,
+//       f.tour_id AS bookable_id
+//     FROM feedbacks f
+//     LEFT JOIN admins a ON f.admin_id = a.admin_id
+//     LEFT JOIN users u ON f.user_id = u.user_id
+//     LEFT JOIN tours t ON f.tour_id = t.tour_id
+//     ORDER BY f.feedback_id ASC;
+//   `;
+
+//   db.query(sql, (err, result) => {
+//     if (err) {
+//       console.error("[ERROR] Failed to fetch feedbacks:", err);
+//       return res
+//         .status(500)
+//         .json({ success: false, message: "Database error", error: err });
+//     }
+//     return res.json(result);
+//   });
+// });
+
 app.get("/feedback_management", (req, res) => {
   const sql = `
-    SELECT 
-      f.*, 
-      a.name AS admin_name, 
-      u.name AS user_name, 
-      t.name AS tour_name,
-      'tour' AS bookable_type,
-      f.tour_id AS bookable_id
-    FROM feedbacks f 
-    LEFT JOIN admins a ON f.admin_id = a.admin_id 
-    LEFT JOIN users u ON f.user_id = u.user_id 
-    LEFT JOIN tours t ON f.tour_id = t.tour_id
-    ORDER BY f.feedback_id ASC;
+SELECT 
+  f.*,
+  a.name AS admin_name,
+  u.name AS user_name,
+  COALESCE(
+    (SELECT b.bookable_type 
+     FROM bookings b 
+     WHERE b.bookable_id = f.tour_id 
+     LIMIT 1),
+    'tour'
+  ) AS bookable_type,
+  f.tour_id AS bookable_id,
+  CASE
+    WHEN EXISTS (
+      SELECT 1 FROM bookings 
+      WHERE bookable_id = f.tour_id 
+      AND bookable_type = 'package'
+    ) THEN (
+      SELECT p.name FROM packages p
+      WHERE p.package_id = f.tour_id
+      LIMIT 1
+    )
+    ELSE (
+      SELECT t.name FROM tours t
+      WHERE t.tour_id = f.tour_id
+      LIMIT 1
+    )
+  END AS bookable_name,
+  (SELECT t.name FROM tours t WHERE t.tour_id = f.tour_id LIMIT 1) AS tour_name
+FROM feedbacks f
+LEFT JOIN admins a ON f.admin_id = a.admin_id
+LEFT JOIN users u ON f.user_id = u.user_id
+ORDER BY f.feedback_id ASC;
   `;
 
   db.query(sql, (err, result) => {

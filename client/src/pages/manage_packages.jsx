@@ -322,7 +322,7 @@ const ManagePackages = () => {
                     <td>${index + 1}</td>
                     <td>${pkg.package_id}</td>
                     <td>${pkg.name}</td>
-                    <td>$${parseFloat(pkg.price).toFixed(2)}</td>
+                    <td>RM${parseFloat(pkg.price).toFixed(2)}</td>
                     <td>${pkg.duration_days}</td>
                     <td>${pkg.admin_name || "-"}</td>
                   </tr>
@@ -561,7 +561,7 @@ const ManagePackages = () => {
                   <td className="px-4 py-3">{pkg.package_id}</td>
                   <td className="px-4 py-3">{pkg.name}</td>
                   <td className="px-4 py-3">
-                    ${parseFloat(pkg.price).toFixed(2)}
+                    RM{parseFloat(pkg.price).toFixed(2)}
                   </td>
                   <td className="px-4 py-3">{pkg.duration_days} days</td>
                   <td className="px-4 py-3">{pkg.admin_name || "-"}</td>

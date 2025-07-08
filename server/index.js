@@ -131,10 +131,12 @@ app.use(
 app.get("/admin/dashboard", (req, res) => {
   const adminId = req.session.admin?.admin_id;
   if (!adminId) {
-    return res
-      .status(401)
-      .json({ success: false, message: "Unauthorized access. Please login." });
+    return res.status(401).json({
+      success: false,
+      message: "Unauthorized access. Please login.",
+    });
   }
+
   db.query(
     "SELECT * FROM admins WHERE admin_id = ?",
     [adminId],
@@ -145,15 +147,18 @@ app.get("/admin/dashboard", (req, res) => {
           .status(500)
           .json({ success: false, message: "Server error" });
       }
+
       if (adminResults.length === 0) {
         return res
           .status(404)
           .json({ success: false, message: "Admin not found" });
       }
+
       const admin = adminResults[0];
       const dashboardData = {
         admin: { name: admin.name, email: admin.email },
       };
+
       const countQueries = {
         adminCount: "SELECT COUNT(*) AS count FROM admins",
         tourCount: "SELECT COUNT(*) AS count FROM tours",
@@ -163,11 +168,12 @@ app.get("/admin/dashboard", (req, res) => {
         feedbackCount: "SELECT COUNT(*) AS count FROM feedbacks",
         discountCount: "SELECT COUNT(*) AS count FROM package_discounts",
         userCount: "SELECT COUNT(*) AS count FROM users WHERE account_type = 1",
-        businessCount:
-          "SELECT COUNT(*) AS count FROM users WHERE account_type = 2",
+        businessCount: "SELECT COUNT(*) AS count FROM users WHERE account_type = 2",
       };
+
       const keys = Object.keys(countQueries);
       let completed = 0;
+
       keys.forEach((key) => {
         db.query(countQueries[key], (err, result) => {
           if (err) {
@@ -177,17 +183,50 @@ app.get("/admin/dashboard", (req, res) => {
             dashboardData[key] = result[0].count;
           }
           completed++;
+
+          // Once all queries are done, fetch payment totals
           if (completed === keys.length) {
-            res.json({
-              success: true,
-              ...dashboardData,
-            });
+            db.query(
+              "SELECT status, SUM(amount) AS total FROM payments GROUP BY status",
+              (err, totalsResult) => {
+                if (err) {
+                  console.error("Error fetching payment totals:", err);
+                  dashboardData.paymentTotals = {
+                    paid: 0,
+                    pending: 0,
+                    failed: 0,
+                  };
+                } else {
+                  const paymentTotals = {
+                    paid: 0,
+                    pending: 0,
+                    failed: 0,
+                  };
+
+                  totalsResult.forEach((row) => {
+                    const status = row.status?.toLowerCase();
+                    if (status === "paid" || status === "pending" || status === "failed") {
+                      paymentTotals[status] = parseFloat(row.total) || 0;
+                    }
+                  });
+
+                  dashboardData.paymentTotals = paymentTotals;
+                }
+
+                // ✅ Final response
+                res.json({
+                  success: true,
+                  ...dashboardData,
+                });
+              }
+            );
           }
         });
       });
     }
   );
 });
+
 
 app.post("/admin/dashboard", (req, res) => {
   const adminId = req.session.admin?.admin_id;

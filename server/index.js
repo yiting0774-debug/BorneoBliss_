@@ -2939,6 +2939,7 @@ app.get("/get_packages_for_discount", (req, res) => {
     res.json({ success: true, packages: results });
   });
 });
+
 // Route: Add Discount
 app.post("/add_discount", (req, res) => {
   const {

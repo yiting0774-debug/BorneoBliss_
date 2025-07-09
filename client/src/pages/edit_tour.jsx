@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -16,13 +15,12 @@ const EditTour = () => {
   const [price, setPrice] = useState("");
   const [placeType, setPlaceType] = useState("culture");
   const [image, setImage] = useState(null);
-  const { t } = useTranslation();
   const [message, setMessage] = useState({ type: "", text: "" });
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!tour_id) {
-      setMessage({ type: "error", text: t("edit.invalid_tour_id") });
+      setMessage({ type: "error", text: "Invalid tour ID" });
       return;
     }
 
@@ -40,7 +38,7 @@ const EditTour = () => {
         }
       } catch (error) {
         console.error("Error fetching tour:", error);
-        setMessage({ type: "error", text: t("edit.error_fetching") });
+        setMessage({ type: "error", text: "Error fetching tour data" });
       }
     };
 
@@ -62,7 +60,7 @@ const EditTour = () => {
     if (!name || !description || !price || !placeType) {
       setMessage({
         type: "error",
-        text: t("edit.fill_required"),
+        text: "Please fill all required fields",
       });
       return;
     }
@@ -83,15 +81,16 @@ const EditTour = () => {
       });
 
       if (response.data.success) {
-        setMessage({ type: "success", text: t("edit.update_success") });
+        setMessage({ type: "success", text: "Tour updated successfully" });
       } else {
-        setMessage({ type: "error", text: t("edit.update_failed") });
+        setMessage({ type: "error", text: "Failed to update tour" });
       }
     } catch (error) {
       console.error("Error:", error.response?.data || error.message);
-      setMessage({ type: "error", text: t("edit.error_updating") });
+      setMessage({ type: "error", text: "Error updating tour" });
     }
   };
+
   return (
     <div
       style={{
@@ -162,7 +161,7 @@ const EditTour = () => {
           padding: 32,
           boxSizing: "border-box",
           border: "1px solid #d0e6f9",
-          position: "relative", // For absolute positioning of close button
+          position: "relative",
         }}
       >
         {/* Close button at top right */}
@@ -203,10 +202,10 @@ const EditTour = () => {
             textAlign: "center",
             letterSpacing: "0.03em",
             userSelect: "none",
-            paddingRight: "24px", // Prevent text overlap with close button
+            paddingRight: "24px",
           }}
         >
-          {t("edit.edit_tour")}
+          Edit Tour
         </h2>
 
         {tour ? (
@@ -216,7 +215,7 @@ const EditTour = () => {
             style={{ display: "flex", flexDirection: "column", gap: 18 }}
           >
             <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
-              {t("edit.tour_name")}:
+              Tour Name:
             </label>
             <input
               id="name"
@@ -237,7 +236,7 @@ const EditTour = () => {
               htmlFor="description"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              {t("edit.description")}:
+              Description:
             </label>
             <textarea
               id="description"
@@ -259,7 +258,7 @@ const EditTour = () => {
               htmlFor="price"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              {t("edit.price")}:
+              Price:
             </label>
             <input
               id="price"
@@ -282,7 +281,7 @@ const EditTour = () => {
               htmlFor="place_type"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              {t("edit.place_type")}:
+              Place Type:
             </label>
             <select
               id="place_type"
@@ -297,9 +296,9 @@ const EditTour = () => {
                 cursor: "pointer",
               }}
             >
-              <option value="culture">{t("edit.culture")}</option>
-              <option value="nature">{t("edit.nature")}</option>
-              <option value="adventure">{t("edit.adventure")}</option>
+              <option value="culture">Culture</option>
+              <option value="nature">Nature</option>
+              <option value="adventure">Adventure</option>
             </select>
 
             {tour.image_path && (
@@ -311,7 +310,7 @@ const EditTour = () => {
                     marginBottom: 8,
                   }}
                 >
-                  {t("edit.current_image")}:
+                  Current Image:
                 </p>
                 <img
                   src={`http://localhost:5174/assets/uploads/${tour.image_path}`}
@@ -331,7 +330,7 @@ const EditTour = () => {
               htmlFor="image"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              {t("edit.tour_image")}:
+              Tour Image:
             </label>
             <input
               id="image"
@@ -372,7 +371,7 @@ const EditTour = () => {
                   "0 6px 15px rgba(11, 61, 145, 0.3)";
               }}
             >
-              {t("edit.update_tour")}
+              Update Tour
             </button>
           </form>
         ) : (
@@ -383,7 +382,7 @@ const EditTour = () => {
               fontWeight: 600,
             }}
           >
-            {t("edit.loading_tour")}
+            Loading tour data...
           </p>
         )}
       </div>

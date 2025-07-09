@@ -430,6 +430,7 @@ export default function ManageDiscount() {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
+
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this discount?")) {
       return;
@@ -441,17 +442,20 @@ export default function ManageDiscount() {
       });
 
       if (res.data.success) {
-        fetchDiscounts();
-        setMessage({ text: "Discount deleted successfully.", type: "success" });
+        fetchDiscounts(); // Refresh the discounts list
+        setMessage({
+          text: "Discount deleted successfully!",
+          type: "success",
+        });
       } else {
         setMessage({
-          text: res.data.message || "Delete failed.",
+          text: res.data.message || "Failed to delete discount.",
           type: "error",
         });
       }
-    } catch (err) {
+    } catch {
       setMessage({
-        text: err.response?.data?.message || "Failed to delete discount.",
+        text: err.response?.data?.message || "Error deleting discount.",
         type: "error",
       });
     }
@@ -511,7 +515,7 @@ export default function ManageDiscount() {
     if (message.text) {
       const timer = setTimeout(() => {
         setMessage({ text: "", type: "" });
-      }, 3000);
+      }, 4000);
       return () => clearTimeout(timer);
     }
   }, [message]);
@@ -520,7 +524,8 @@ export default function ManageDiscount() {
     <div style={{ padding: 30 }}>
       {/* Back Button */}
       <button
-        onClick={() => navigate(-1)} // Goes back to previous page
+        // onClick={() => navigate(-1)}
+        onClick={() => navigate("/admin/dashboard")}
         style={{
           background: "#f8f9fa",
           border: "1px solid #dee2e6",

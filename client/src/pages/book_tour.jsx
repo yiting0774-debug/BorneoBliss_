@@ -6,36 +6,17 @@ import Cart from '../components/cart';
 export default function BookTour() {
   const navigate = useNavigate();
 
-  const selectedTourRaw = localStorage.getItem('selectedTour');
-  let storedTour = null;
-
-  try {
-    const parsed = JSON.parse(selectedTourRaw);
-    storedTour = Array.isArray(parsed) ? parsed[0] : parsed;
-
-    if (storedTour && !storedTour.bookable_type && storedTour.bookable_id) {
-      const id = storedTour.bookable_id.toString();
-      if (id.startsWith('pkg_')) {
-        storedTour.bookable_type = 'package';
-      } else if (id.startsWith('tour_')) {
-        storedTour.bookable_type = 'tour';
-      }
-    }
-  } catch {
-    console.error('Invalid selectedTour in localStorage');
-  }
-
-  const bookableType = storedTour?.bookable_type || 'tour';
-  const isPackage = bookableType === 'package';
-  const isTour = bookableType === 'tour';
+  const [storedTour, setStoredTour] = useState(null);
+  const [loadingInitial, setLoadingInitial] = useState(true);
+  const [initialError, setInitialError] = useState(null);
 
   const [durationDays, setDurationDays] = useState(1);
   const [formData, setFormData] = useState({
-    bookable_id: storedTour?.bookable_id || '',
-    ticket_count: storedTour?.quantity || 1,
-    check_in_date: isPackage ? storedTour?.date || '' : '',
-    check_out_date: isPackage ? storedTour?.date || '' : '',
-    booking_date: isTour ? storedTour?.date || '' : '',
+    bookable_id: '',
+    ticket_count: 1,
+    check_in_date: '',
+    check_out_date: '',
+    booking_date: '',
     bulk_order: 0,
   });
 
@@ -50,21 +31,126 @@ export default function BookTour() {
     return stored ? JSON.parse(stored) : [];
   });
 
-  useEffect(() => {
-    if (!storedTour) return navigate('/');
+  const parsedDate = (d) => (d ? d.split('T')[0] : '');
 
-    axios
-      .get('http://localhost:5174/user/profile', { withCredentials: true })
-      .then((res) => {
+  useEffect(() => {
+    const loadBookingData = async () => {
+      try {
+        const restoreId = localStorage.getItem('restoreBookingId');
+
+        if (restoreId) {
+          const res = await axios.post('http://localhost:5174/book_confirmation', {
+            booking_id: restoreId,
+          });
+
+          if (res.data.success && res.data.booking) {
+            const booking = res.data.booking;
+
+            if (!booking.bookable_type && booking.bookable_id) {
+              const id = booking.bookable_id.toString();
+              booking.bookable_type = id.startsWith('pkg_') ? 'package' : 'tour';
+            }
+
+            setStoredTour(booking);
+            localStorage.removeItem('restoreBookingId');
+            return;
+          } else {
+            setInitialError('Failed to restore previous booking.');
+            return;
+          }
+        }
+
+        const selectedTourRaw = localStorage.getItem('selectedTour');
+        if (!selectedTourRaw) {
+          setInitialError('No booking data found. Please select a tour or package again.');
+          return;
+        }
+
+        const parsed = JSON.parse(selectedTourRaw);
+        const tourData = Array.isArray(parsed) ? parsed[0] : parsed;
+        setStoredTour(tourData);
+      } catch (error) {
+        console.error('Error loading booking data:', error);
+        setInitialError('Something went wrong while restoring booking data.');
+      } finally {
+        setLoadingInitial(false);
+      }
+    };
+
+    loadBookingData();
+  }, [navigate]);
+
+  useEffect(() => {
+    if (storedTour) {
+      const bookable_type = storedTour.bookable_type || 'tour';
+      const isPackage = bookable_type === 'package';
+      const isTour = bookable_type === 'tour';
+
+      setFormData({
+        bookable_id: storedTour.bookable_id || '',
+        ticket_count: storedTour.quantity || storedTour.ticket_count || 1,
+        check_in_date: isPackage ? parsedDate(storedTour.check_in_date) : '',
+        check_out_date: isPackage ? parsedDate(storedTour.check_out_date) : '',
+        booking_date: isTour ? parsedDate(storedTour.check_in_date) : '',
+        bulk_order: storedTour.bulk_order || 0,
+      });
+    }
+  }, [storedTour]);
+
+  useEffect(() => {
+    if (!storedTour) return;
+
+    const loadUserProfile = async () => {
+      try {
+        const res = await axios.get('http://localhost:5174/user/profile', {
+          withCredentials: true
+        });
+
         if (res.data.success && res.data.user?.account_type) {
           setRegistrationType(res.data.user.account_type);
           sessionStorage.setItem('user_id', res.data.user.user_id);
         } else {
           setError('User not authorized. Please login again.');
         }
-      })
-      .catch(() => setError('Unable to verify user session. Please login again.'));
+      } catch (err) {
+        console.error('Error loading user profile:', err);
+        setError('Unable to verify user session. Please login again.');
+      }
+    };
+
+    loadUserProfile();
   }, [navigate, storedTour]);
+
+  useEffect(() => {
+    if (
+      storedTour?.bookable_type === 'package' &&
+      formData.bookable_id &&
+      formData.check_in_date
+    ) {
+      const fetchPackageDuration = async () => {
+        try {
+          const res = await axios.get(
+            `http://localhost:5174/packages/${formData.bookable_id}`
+          );
+          const duration = res.data.duration_days || 1;
+          setDurationDays(duration);
+
+          const checkIn = new Date(formData.check_in_date);
+          const checkOut = new Date(checkIn);
+          checkOut.setDate(checkIn.getDate() + duration);
+
+          setFormData((prev) => ({
+            ...prev,
+            check_out_date: checkOut.toISOString().split('T')[0],
+          }));
+        } catch (err) {
+          console.error('Error fetching package duration:', err);
+        }
+      };
+
+      fetchPackageDuration();
+    }
+  }, [formData.check_in_date, formData.bookable_id, storedTour?.bookable_type]);
 
   useEffect(() => {
     if (message?.text) {
@@ -73,28 +159,12 @@ export default function BookTour() {
     }
   }, [message]);
 
-  useEffect(() => {
-    if (isPackage && formData.bookable_id && formData.check_in_date) {
-      axios.get(`http://localhost:5174/packages/${formData.bookable_id}`).then((res) => {
-        const duration = res.data.duration_days || 1;
-        setDurationDays(duration);
-        const checkIn = new Date(formData.check_in_date);
-        const checkOut = new Date(checkIn);
-        checkOut.setDate(checkIn.getDate() + duration);
-        setFormData((prev) => ({
-          ...prev,
-          check_out_date: checkOut.toISOString().split('T')[0],
-        }));
-      });
-    }
-  }, [formData.check_in_date, formData.bookable_id, isPackage]);
-
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     if (name === 'ticket_count') {
-      const count = Number(value);
-      if (count < 1) return;
-      setFormData((prev) => ({ ...prev, ticket_count: count }));
+      const count = Math.max(1, Number(value));
+      setFormData((prev) => ({ ...prev, [name]: count }));
     } else {
       setFormData((prev) => ({ ...prev, [name]: value }));
     }
@@ -102,20 +172,28 @@ export default function BookTour() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
+    setMessage(null);
 
     const ticketNum = Number(formData.ticket_count);
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    const checkIn = isPackage ? new Date(formData.check_in_date) : new Date(formData.booking_date);
+    const checkIn = storedTour?.bookable_type === 'package'
+      ? new Date(formData.check_in_date)
+      : new Date(formData.booking_date);
 
     if (!formData.bookable_id) {
-      return setMessage({ type: 'error', text: 'Missing ID. Please try again.' });
+      return setMessage({ type: 'error', text: 'Missing booking ID. Please try again.' });
     }
 
-    if (isTour && !formData.booking_date) {
+    if (storedTour?.bookable_type === 'tour' && !formData.booking_date) {
       return setMessage({ type: 'error', text: 'Please select a booking date.' });
     }
-    if (isPackage && (!formData.check_in_date || !formData.check_out_date)) {
+
+    if (
+      storedTour?.bookable_type === 'package' &&
+      (!formData.check_in_date || !formData.check_out_date)
+    ) {
       return setMessage({ type: 'error', text: 'Please select check-in and check-out dates.' });
     }
 
@@ -123,58 +201,112 @@ export default function BookTour() {
       return setMessage({ type: 'error', text: 'Booking date cannot be in the past.' });
     }
 
-    if (registrationType === 1 && ticketNum > 15) {
-      return setMessage({ type: 'error', text: 'Personal account can book max 15 tickets.' });
-    }
-    if (registrationType === 2 && ticketNum < 15) {
-      return setMessage({ type: 'error', text: 'Business account must book at least 15 tickets.' });
-    }
-
     const user_id = sessionStorage.getItem('user_id');
     if (!user_id) {
       return setMessage({ type: 'error', text: 'User session expired. Please login again.' });
     }
 
+    if (registrationType === 1 && ticketNum > 15) {
+      return setMessage({
+        type: 'error',
+        text: 'Personal accounts can book maximum 15 tickets.'
+      });
+    }
+
+    if (registrationType === 2 && ticketNum < 15) {
+      return setMessage({
+        type: 'error',
+        text: 'Business accounts must book at least 15 tickets.'
+      });
+    }
+
     const payload = {
       bookable_id: formData.bookable_id,
-      bookable_type: bookableType,
+      bookable_type: storedTour?.bookable_type,
       ticket_count: ticketNum,
-      check_in_date: isPackage ? formData.check_in_date : formData.booking_date,
-      check_out_date: isPackage ? formData.check_out_date : formData.booking_date,
+      check_in_date: storedTour?.bookable_type === 'package' ? formData.check_in_date : formData.booking_date,
+      check_out_date: storedTour?.bookable_type === 'package' ? formData.check_out_date : formData.booking_date,
       bulk_order: registrationType === 2 && ticketNum >= 15 ? 1 : 0,
     };
 
     setLoading(true);
 
     try {
-      const res = await axios.post('http://localhost:5174/book_tour', payload, {
-        withCredentials: true,
-      });
+      const res = await axios.post(
+        'http://localhost:5174/book_tour',
+        payload,
+        { withCredentials: true }
+      );
 
       if (res.data.success && res.data.booking_id) {
         localStorage.removeItem('selectedTour');
-        localStorage.removeItem('cartItems');
-        setMessage({ type: 'success', text: 'Booking successful!' });
+
+        setMessage({
+          type: 'success',
+          text: 'Booking successful! Redirecting...'
+        });
 
         setTimeout(() => {
-          navigate('/book_confirmation', { state: { booking_id: res.data.booking_id } });
+          navigate('/book_confirmation', {
+            state: { booking_id: res.data.booking_id }
+          });
         }, 1000);
       } else {
-        setMessage({ type: 'error', text: res.data.message || 'Booking failed.' });
+        setMessage({
+          type: 'error',
+          text: res.data.message || 'Booking failed. Please try again.'
+        });
       }
-    } catch {
-      setMessage({ type: 'error', text: 'Error occurred during booking.' });
+    } catch (err) {
+      console.error('Booking error:', err);
+      setMessage({
+        type: 'error',
+        text: 'An error occurred during booking. Please try again.'
+      });
     } finally {
       setLoading(false);
     }
   };
 
+  const handleKeepShopping = () => {
+    sessionStorage.setItem('open_cart_after_login', 'true');
+
+    if (storedTour?.bookable_type === 'package') {
+      navigate(`/packages/${storedTour.bookable_id}`);
+    } else {
+      navigate(`/deals/${storedTour.bookable_id}`);
+    }
+  };
+
+  if (loadingInitial) {
+    return (
+      <div className="max-w-md w-full mx-auto my-10 p-6 bg-white rounded-xl shadow-xl text-center">
+        <p>Loading booking details...</p>
+      </div>
+    );
+  }
+
+  if (initialError) {
+    return (
+      <div className="max-w-md w-full mx-auto my-10 p-6 bg-white rounded-xl shadow-xl text-center">
+        <p className="text-red-600">{initialError}</p>
+        <button
+          onClick={() => navigate('/')}
+          className="mt-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+        >
+          Return Home
+        </button>
+      </div>
+    );
+  }
+
   const isLoginError = error?.toLowerCase().includes('login');
   const unitPrice = parseFloat(storedTour?.price || 0);
   const subtotal = (unitPrice * formData.ticket_count).toFixed(2);
+  const isPackage = storedTour?.bookable_type === 'package';
 
   return (
-    <div className="max-w-md w-full mx-auto my-10 p-6 md:p-8 bg-white rounded-xl shadow-xl relative">
+    <div className="max-w-md w-full mx-auto my-10 p-6 bg-white rounded-xl shadow-xl relative">
       <h2 className="text-2xl font-semibold text-center text-gray-800 mb-6 flex items-center justify-center gap-2">
         📅 <span>{isPackage ? 'Package Booking' : 'Tour Booking'}</span>
       </h2>
@@ -184,7 +316,9 @@ export default function BookTour() {
           {isLoginError ? (
             <span>
               User not authorized. Please{' '}
-              <a href="/registration" className="text-blue-600 underline font-medium">login</a> again.
+              <a href="/registration" className="text-blue-600 underline font-medium">
+                login
+              </a> again.
             </span>
           ) : (
             error
@@ -193,7 +327,9 @@ export default function BookTour() {
       )}
 
       {message?.text && (
-        <div className={`mb-4 p-3 text-center rounded ${message.type === 'error' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'}`}>
+        <div className={`mb-4 p-3 text-center rounded ${message.type === 'error'
+          ? 'bg-red-100 text-red-700'
+          : 'bg-green-100 text-green-700'}`}>
           {message.text}
         </div>
       )}
@@ -208,7 +344,7 @@ export default function BookTour() {
             value={storedTour?.name || '—'}
             readOnly
             disabled
-            className="w-full p-3 border border-gray-300 rounded-md bg-gray-100 text-gray-700 cursor-not-allowed"
+            className="w-full p-3 border border-gray-300 rounded-md bg-gray-100 text-gray-700"
           />
         </div>
 
@@ -233,7 +369,7 @@ export default function BookTour() {
           <strong>Subtotal:</strong> RM{subtotal}
         </div>
 
-        {isTour && (
+        {!isPackage && (
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Booking Date</label>
             <input
@@ -241,6 +377,7 @@ export default function BookTour() {
               name="booking_date"
               value={formData.booking_date}
               onChange={handleChange}
+              min={new Date().toISOString().split('T')[0]}
               required
               className="w-full p-3 border border-gray-300 rounded-md bg-gray-50"
             />
@@ -259,6 +396,7 @@ export default function BookTour() {
                 name="check_in_date"
                 value={formData.check_in_date}
                 onChange={handleChange}
+                min={new Date().toISOString().split('T')[0]}
                 required
                 className="w-full p-3 border border-gray-300 rounded-md bg-gray-50"
               />
@@ -270,7 +408,7 @@ export default function BookTour() {
                 name="check_out_date"
                 value={formData.check_out_date}
                 disabled
-                className="w-full p-3 border border-gray-300 rounded-md bg-gray-100 text-gray-700 cursor-not-allowed"
+                className="w-full p-3 border border-gray-300 rounded-md bg-gray-100"
               />
             </div>
           </>
@@ -279,30 +417,23 @@ export default function BookTour() {
         <button
           type="submit"
           disabled={loading || isLoginError}
-          className={`w-full py-3 rounded-md text-white font-semibold transition duration-200 ${loading || isLoginError ? 'bg-gray-400 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-700'}`}
+          className={`w-full py-3 rounded-md text-white font-semibold transition duration-200 ${loading || isLoginError
+            ? 'bg-gray-400 cursor-not-allowed'
+            : 'bg-blue-600 hover:bg-blue-700'}`}
         >
-          {loading ? "Loading . . ." : 'Book Now'}
+          {loading ? 'Processing...' : 'Book Now'}
         </button>
       </form>
 
       <button
-      type="button"
-      onClick={() => {
-        sessionStorage.setItem('open_cart_after_login', 'true');
-        if (storedTour?.bookable_type === 'package') {
-          navigate(`/packages/${storedTour.bookable_id}`);
-        } else {
-          navigate(`/deals/${storedTour.bookable_id}`);
-        }
-      }}
-      className="w-full mt-4 py-2 px-4 rounded text-black border border-gray-400 hover:bg-gray-100"
-    >
-      KEEP SHOPPING
-    </button>
-    
-      {cartOpen && (
-        <div className="fixed inset-0 bg-black opacity-40 z-30"></div>
-      )}
+        type="button"
+        onClick={handleKeepShopping}
+        className="w-full mt-4 py-2 px-4 rounded text-black border border-gray-400 hover:bg-gray-100"
+      >
+        KEEP SHOPPING
+      </button>
+
+      {cartOpen && <div className="fixed inset-0 bg-black opacity-40 z-30"></div>}
 
       <Cart
         isOpen={cartOpen}

@@ -15,6 +15,7 @@ export default function PackagesPage() {
   const [backendData, setBackendData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
+  
 
   // Local packages with fallback category
   const localPackages = (data.en.package || []).map((pkg, i) => ({
@@ -85,7 +86,7 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="bg-[var(--color-quaternary)] text-gray-900">
+    <div className="bg-[var(--color-quaternary)]">
       <Header />
 
       <div className="px-6 md:px-12 py-12 max-w-screen-xl mx-auto">

@@ -5,13 +5,13 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const BookConfirmation = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const formatDateOnly = (isoDate) =>
-    isoDate ? new Date(isoDate).toISOString().split('T')[0] : '';
   const booking_id = location.state?.booking_id;
 
   const [error, setError] = useState('');
   const [booking, setBooking] = useState(null);
   const [message, setMessage] = useState({ text: '', type: '' });
+
+  const formatDate = (isoDate) => (isoDate ? isoDate.slice(0, 10) : '');
 
   useEffect(() => {
     if (!booking_id) {
@@ -44,8 +44,6 @@ const BookConfirmation = () => {
     }
   }, [message]);
 
-  const formatDate = (isoDate) => (isoDate ? isoDate.slice(0, 10) : '');
-
   const handleProceed = (e) => {
     e.preventDefault();
     if (!booking) return;
@@ -69,39 +67,14 @@ const BookConfirmation = () => {
   };
 
   const handleReturnToBooking = () => {
-    if (booking) {
-      const restoreData = {
-        bookable_id: booking.bookable_id,
-        bookable_type: booking.bookable_type,
-        name: booking.name,
-        price: booking.price,
-        ticket_count: booking.ticket_count,
-        check_in_date: formatDateOnly(booking.check_in_date),
-        check_out_date: formatDateOnly(booking.check_out_date),
-        booking_date:
-          booking.bookable_type === 'tour'
-            ? formatDateOnly(booking.check_in_date)
-            : formatDateOnly(booking.booking_date),
-        bulk_order: booking.bulk_order || 0,
-      };
-      localStorage.setItem('restoreBookingData', JSON.stringify(restoreData));
+    if (booking?.booking_id) {
+      localStorage.setItem('restoreBookingId', booking.booking_id);
     }
     navigate('/book_tour');
   };
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-gray-50 px-4 py-8">
-      {/* SVG Icons */}
-      <svg xmlns="http://www.w3.org/2000/svg" style={{ display: 'none' }}>
-        <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM12.03 4.97a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
-        </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
-        </symbol>
-      </svg>
-
-      {/* Alert Message */}
       {message.text && (
         <div className="fixed top-6 left-1/2 transform -translate-x-1/2 w-full max-w-md z-50">
           <div
@@ -111,21 +84,11 @@ const BookConfirmation = () => {
                 : 'bg-red-100 text-red-800 border-red-300'
             }`}
           >
-            <svg className="bi" width="20" height="20" role="img" aria-label="icon">
-              <use
-                xlinkHref={
-                  message.type === 'success'
-                    ? '#check-circle-fill'
-                    : '#exclamation-triangle-fill'
-                }
-              />
-            </svg>
             <span className="font-medium">{message.text}</span>
           </div>
         </div>
       )}
 
-      {/* Confirmation Card */}
       <div className="w-full max-w-md p-6 bg-white rounded-xl shadow-lg">
         <h2 className="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">
           🎟️ Booking Confirmation
@@ -142,12 +105,10 @@ const BookConfirmation = () => {
                 </div>
                 <div>: {booking.name}</div>
               </div>
-
               <div className="flex">
                 <div className="w-32 font-medium">Tickets</div>
                 <div>: {booking.ticket_count}</div>
               </div>
-
               {booking.bookable_type === 'package' ? (
                 <>
                   <div className="flex">
@@ -165,24 +126,18 @@ const BookConfirmation = () => {
                   <div>: {formatDate(booking.check_in_date)}</div>
                 </div>
               )}
-
               {booking.bulk_order > 0 && (
                 <div className="flex">
                   <div className="w-32 font-medium">Bulk Quantity</div>
                   <div>: {booking.bulk_order}</div>
                 </div>
               )}
-
               <div className="flex pt-2 text-base">
                 <div className="w-32 font-semibold">Total</div>
                 <div className="text-blue-600 font-semibold">
                   : RM{(booking.price * booking.ticket_count).toFixed(2)}
                 </div>
               </div>
-            </div>
-
-            <div className="text-sm text-gray-500 mb-4">
-              Please make the payment to our official bank account to complete your booking.
             </div>
 
             <form onSubmit={handleProceed} className="space-y-3">

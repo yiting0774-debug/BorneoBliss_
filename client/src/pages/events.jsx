@@ -67,7 +67,7 @@ export default function EventsPage() {
   };
 
   return (
-    <>
+    <div className="border-b border-[var(--color-accent)]">
       <Header />
 
       <div className="p-6 sm:p-8 max-w-7xl mx-auto">
@@ -217,6 +217,6 @@ export default function EventsPage() {
       </div>
 
       <Footer />
-    </>
+    </div>
   );
 }

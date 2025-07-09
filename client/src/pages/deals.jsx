@@ -15,7 +15,7 @@ export default function DealsPage() {
   const [selectedCategories, setSelectedCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [showAll, setShowAll] = useState(false);
-
+  
   const langData = data.en;
   const categories = ["adventures", "culture", "nature"];
 
@@ -78,7 +78,7 @@ export default function DealsPage() {
   };
 
   return (
-    <div className="bg-[var(--color-quaternary)] text-gray-900">
+    <div className="bg-[var(--color-quaternary)]">
       <Header />
 
       <div className="max-w-screen-xl mx-auto px-4 md:px-8 py-12">

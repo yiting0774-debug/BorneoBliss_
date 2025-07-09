@@ -67,10 +67,16 @@ const uploadDir = (dir) => {
 };
 uploadDir(path.join(__dirname, "../client/src/assets/uploads"));
 
-// Multer storage setup
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads/"),
-  filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
+// Profile storage setup
+const profileStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, "../client/src/assets/uploads"); // Make sure this folder exists
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const uniqueName = "profile_" + Date.now() + ext;
+    cb(null, uniqueName);
+  },
 });
 
 // Tour image storage (frontend folder)
@@ -933,14 +939,12 @@ app.get("/user/profile", (req, res) => {
   });
 });
 
-app.put("/user/:id", (req, res) => {
+app.put("/user/:id", upload.single("profile_picture"), (req, res) => {
   const sessionUserId = req.session.user?.user_id;
   const paramUserId = parseInt(req.params.id);
 
   if (!sessionUserId || sessionUserId !== paramUserId) {
-    return res
-      .status(403)
-      .json({ success: false, message: "Forbidden. Invalid user." });
+    return res.status(403).json({ success: false, message: "Forbidden. Invalid user." });
   }
 
   const {
@@ -955,14 +959,17 @@ app.put("/user/:id", (req, res) => {
     business_type,
     description,
     account_type,
-    profile_picture,
   } = req.body;
+
+  // Use uploaded file path if exists
+  const profile_picture = req.file ? `/../client/src/assets/uploads/${req.file.filename}` : null;
 
   const updateQuery = `
     UPDATE users SET
       name = ?, phone = ?, email = ?, country = ?, company_name = ?,
       business_reg_number = ?, account_manager = ?, travel_interest = ?,
-      business_type = ?, description = ?, account_type = ?, profile_picture = ?
+      business_type = ?, description = ?, account_type = ?
+      ${profile_picture ? `, profile_picture = ?` : ``}
     WHERE user_id = ?
   `;
 
@@ -978,9 +985,13 @@ app.put("/user/:id", (req, res) => {
     business_type,
     description,
     account_type,
-    profile_picture,
-    paramUserId,
   ];
+
+  if (profile_picture) {
+    values.push(profile_picture);
+  }
+
+  values.push(paramUserId);
 
   db.query(updateQuery, values, (err) => {
     if (err) {
@@ -991,6 +1002,7 @@ app.put("/user/:id", (req, res) => {
     res.json({ success: true, message: "Profile updated successfully" });
   });
 });
+
 
 //Forgot password
 const transporter = nodemailer.createTransport({
@@ -2038,7 +2050,16 @@ app.post("/verify_payment/delete", (req, res) => {
 
 // View Bookings with improved admin handling
 app.get("/view_booking", (req, res) => {
-  const query = `
+  const sessionUser = req.session.user || req.session.admin;
+  const isAdmin = req.session.admin != null;
+
+  if (!sessionUser) {
+    return res.status(401).json({ success: false, message: "Unauthorized" });
+  }
+
+  const userId = sessionUser.user_id; // ✅ THIS FIXES YOUR CRASH
+
+  let query = `
     SELECT 
       b.booking_id,
       b.status,
@@ -2052,7 +2073,6 @@ app.get("/view_booking", (req, res) => {
       b.admin_id,
       u.name AS user_name,
 
-      -- Detect admin name conditionally
       CASE
         WHEN b.admin_id IS NOT NULL AND a.name IS NOT NULL THEN a.name
         WHEN b.admin_id IS NOT NULL THEN CONCAT('Admin', b.admin_id)
@@ -2079,10 +2099,18 @@ app.get("/view_booking", (req, res) => {
     LEFT JOIN admins a ON b.admin_id = a.admin_id
     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
     LEFT JOIN packages pk ON b.bookable_type = 'package' AND b.bookable_id = pk.package_id
-    ORDER BY b.booking_date ASC
   `;
 
-  db.query(query, (err, results) => {
+  const values = [];
+
+  if (!isAdmin) {
+    query += ` WHERE b.user_id = ?`;
+    values.push(userId);
+  }
+
+  query += ` ORDER BY b.booking_date ASC `;
+
+  db.query(query, values, (err, results) => {
     if (err) {
       console.error("Database error:", err);
       return res.status(500).json({
@@ -2092,20 +2120,13 @@ app.get("/view_booking", (req, res) => {
       });
     }
 
-    // if (results.length > 0) {
-    //   console.log("Sample booking:", {
-    //     booking_id: results[0].booking_id,
-    //     admin_id: results[0].admin_id,
-    //     admin_name: results[0].admin_name,
-    //   });
-    // }
-
     res.json({
       success: true,
       data: results,
     });
   });
 });
+
 
 // Update Booking Status with Admin Tracking
 app.post("/view_booking", (req, res) => {

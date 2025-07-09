@@ -373,7 +373,7 @@ const ViewBookings = () => {
   };
 
   if (loading)
-    return <Loading />
+    return <p className="text-center text-gray-500">Loading...</p>;
   if (error)
     return <div className="text-red-500 text-center py-8">{error}</div>;
 

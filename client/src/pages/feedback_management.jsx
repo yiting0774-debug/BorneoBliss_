@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -14,7 +15,7 @@ const ManageFeedback = () => {
     pdf: false,
     print: false,
   });
-
+  const navigate = useNavigate();
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) {
@@ -474,6 +475,31 @@ const ManageFeedback = () => {
 
   return (
     <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
+      {/* Back Button - Same style as other management pages */}
+      <button
+        onClick={() => navigate(-1)}
+        style={{
+          background: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          cursor: "pointer",
+          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "5px",
+          color: "#333",
+          padding: "8px 15px",
+          borderRadius: "5px",
+          marginBottom: "15px",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#e9ecef",
+            borderColor: "#ced4da",
+          },
+        }}
+      >
+        ← Back
+      </button>
+
       <div style={{ marginBottom: "20px" }}>
         <h2
           style={{

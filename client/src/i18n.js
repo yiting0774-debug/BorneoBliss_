@@ -2,7 +2,7 @@ import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import data from "./data";
 
-const LANGUAGES = ["en"];
+const LANGUAGES = ["en", "bm", "zh"];
 
 const loadResources = async () => {
   const resources = {};

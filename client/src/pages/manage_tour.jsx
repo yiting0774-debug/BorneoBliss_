@@ -64,7 +64,7 @@ const ManageTours = () => {
           'ID': tour.tour_id,
           'Name': tour.name,
           'Description': tour.description,
-          'Price': `$${tour.price}`,
+          'Price': `RM${tour.price}`,
           'Edited By': tour.admin_name || '-'
         }))
       );
@@ -138,7 +138,7 @@ const ManageTours = () => {
             tour.tour_id || '-',
             tour.name || '-',
             tour.description || '-',
-            `$${tour.price ? parseFloat(tour.price).toFixed(2) : "0.00"}`,
+            `RM${tour.price ? parseFloat(tour.price).toFixed(2) : "0.00"}`,
             tour.admin_name || '-'
           ];
         } catch (err) {
@@ -294,7 +294,7 @@ const ManageTours = () => {
                     <td>${tour.tour_id}</td>
                     <td>${tour.name}</td>
                     <td>${tour.description}</td>
-                    <td>$${tour.price}</td>
+                    <td>RM${tour.price}</td>
                     <td>${tour.admin_name || '-'}</td>
                   </tr>
                 `).join('')}
@@ -545,7 +545,7 @@ const ManageTours = () => {
                   <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>{tour.tour_id}</td>
                   <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>{tour.name}</td>
                   <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>{tour.description}</td>
-                  <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>${tour.price}</td>
+                  <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>RM{tour.price}</td>
                   <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>{tour.admin_name || '-'}</td>
                   <td style={{ padding: '12px 16px', borderBottom: '1px solid #e5e7eb' }}>
                     <div style={{ display: 'flex', gap: '12px' }}>

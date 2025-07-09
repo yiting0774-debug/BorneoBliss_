@@ -10,7 +10,6 @@ const ManageTours = () => {
     pdf: false,
     print: false
   });
-  // const tableRef = useRef(null);
 
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
@@ -90,7 +89,6 @@ const ManageTours = () => {
     setExportLoading(prev => ({ ...prev, pdf: true }));
 
     try {
-      // 1. Enhanced script loading with retry and timeout
       const loadWithRetry = async (url, retries = 3) => {
         for (let i = 0; i < retries; i++) {
           try {
@@ -117,7 +115,6 @@ const ManageTours = () => {
 
       const { jsPDF } = window.jspdf;
       
-      // 2. Create PDF with metadata and landscape orientation
       const doc = new jsPDF({
         orientation: 'landscape',
         unit: 'mm',
@@ -134,7 +131,6 @@ const ManageTours = () => {
       const title = "Tour Records";
       const headers = ['#', 'ID', 'Name', 'Description', 'Price', 'Edited By'];
       
-      // 3. Safe data preparation with error handling
       const data = tours.map((tour, index) => {
         try {
           return [
@@ -151,13 +147,11 @@ const ManageTours = () => {
         }
       }).filter(row => !row.includes('ERROR'));
 
-      // 4. Add title and page info
       doc.setFontSize(16);
       doc.text(title, 14, 15);
       doc.setFontSize(10);
       doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
 
-      // 5. Configure table with proper column widths
       const tableConfig = {
         head: [headers],
         startY: 20,
@@ -179,15 +173,14 @@ const ManageTours = () => {
           minCellHeight: 8
         },
         columnStyles: {
-          0: { cellWidth: 8 },   // #
-          1: { cellWidth: 15 },  // ID
-          2: { cellWidth: 25 },  // Name
-          3: { cellWidth: 60 },  // Description (wider for text)
-          4: { cellWidth: 15 },  // Price
-          5: { cellWidth: 20 }   // Edited By
+          0: { cellWidth: 8 },
+          1: { cellWidth: 15 },
+          2: { cellWidth: 25 },
+          3: { cellWidth: 60 },
+          4: { cellWidth: 15 },
+          5: { cellWidth: 20 }
         },
         didDrawPage: (data) => {
-          // Footer with page number
           doc.setFontSize(8);
           doc.text(
             `Page ${data.pageNumber} of ${data.pageCount}`,
@@ -197,7 +190,6 @@ const ManageTours = () => {
         }
       };
 
-      // 6. Process data in chunks if needed
       const itemsPerPage = 40;
       if (data.length > itemsPerPage) {
         let pageNumber = 1;
@@ -216,7 +208,6 @@ const ManageTours = () => {
             pageNumber: pageNumber
           });
 
-          // Small delay to prevent UI freezing
           await new Promise(resolve => setTimeout(resolve, 50));
         }
       } else {
@@ -228,7 +219,6 @@ const ManageTours = () => {
         });
       }
 
-      // 7. Save with timestamp in filename
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       doc.save(`Tour_Records_${timestamp}.pdf`);
       
@@ -378,80 +368,113 @@ const ManageTours = () => {
   };
 
   return (
-  <div style={{ padding: 30 }}>
-    <div style={{ display: "flex", flexDirection: "column", marginBottom: 20 }}>
-      <h2 style={{ fontSize: "24px", margin: 0, color: "#333", marginBottom: '10px' }}>
-        📍 Manage Tours
-      </h2>
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "center"
-      }}>
-      <div style={{ display: 'flex', gap: '5px', marginTop: '10px' }}>
-          {[
-            {
-              label: exportLoading.excel ? 'Exporting...' : 'Export to Excel',
-              onClick: exportToExcel,
-              disabled: tours.length === 0 || exportLoading.excel
-            },
-            {
-              label: exportLoading.pdf ? 'Exporting...' : 'Export to PDF',
-              onClick: exportToPDF,
-              disabled: tours.length === 0 || exportLoading.pdf
-            },
-            {
-              label: exportLoading.print ? 'Preparing...' : 'Print',
-              onClick: printTable,
-              disabled: tours.length === 0 || exportLoading.print
-            }
-          ].map((btn, idx) => (
-            <button
-              key={idx}
-              onClick={btn.onClick}
-              style={{
-                padding: '8px 16px',
-                backgroundColor: '#2c3e50',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '5px',
-                cursor: btn.disabled ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '14px',
-                transition: 'background-color 0.2s',
-                opacity: btn.disabled ? 0.7 : 1,
-                pointerEvents: btn.disabled ? 'none' : 'auto'
-              }}
-            >
-              {btn.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Right: Add Tour button */}
-        <button
-          onClick={() => navigate('/add_tour')}
-          style={{
-            padding: '8px 16px',
-            backgroundColor: '#2563eb',
-            color: '#fff',
-            border: 'none',
-            borderRadius: '5px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontSize: '14px',
-            transition: 'background-color 0.2s',
-            whiteSpace: 'nowrap'
-          }}
+    <div style={{ padding: 30 }}>
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        style={{
+          background: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          cursor: "pointer",
+          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "5px",
+          color: "#333",
+          padding: "8px 15px",
+          borderRadius: "5px",
+          marginBottom: "15px",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#e9ecef",
+            borderColor: "#ced4da",
+          },
+        }}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
         >
-          ➕ Add Tour
-        </button>
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back
+      </button>
+
+      <div style={{ display: "flex", flexDirection: "column", marginBottom: 20 }}>
+        <h2 style={{ fontSize: "24px", margin: 0, color: "#333", marginBottom: "10px" }}>
+          📍 Manage Tours
+        </h2>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", gap: "5px", marginTop: "10px" }}>
+            {[
+              {
+                label: exportLoading.excel ? "Exporting..." : "Export to Excel",
+                onClick: exportToExcel,
+                disabled: tours.length === 0 || exportLoading.excel,
+              },
+              {
+                label: exportLoading.pdf ? "Exporting..." : "Export to PDF",
+                onClick: exportToPDF,
+                disabled: tours.length === 0 || exportLoading.pdf,
+              },
+              {
+                label: exportLoading.print ? "Preparing..." : "Print",
+                onClick: printTable,
+                disabled: tours.length === 0 || exportLoading.print,
+              },
+            ].map((btn, idx) => (
+              <button
+                key={idx}
+                onClick={btn.onClick}
+                style={{
+                  padding: "8px 16px",
+                  backgroundColor: "#2c3e50",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: btn.disabled ? "not-allowed" : "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "8px",
+                  fontSize: "14px",
+                  transition: "background-color 0.2s",
+                  opacity: btn.disabled ? 0.7 : 1,
+                  pointerEvents: btn.disabled ? "none" : "auto",
+                }}
+              >
+                {btn.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Add Tour button */}
+          <button
+            onClick={() => navigate("/add_tour")}
+            style={{
+              padding: "8px 16px",
+              backgroundColor: "#2563eb",
+              color: "#fff",
+              border: "none",
+              borderRadius: "5px",
+              cursor: "pointer",
+              display: "flex",
+              alignItems: "center",
+              gap: "8px",
+              fontSize: "14px",
+              transition: "background-color 0.2s",
+              whiteSpace: "nowrap",
+            }}
+          >
+            ➕ Add Tour
+          </button>
+        </div>
       </div>
-    </div>
 
       {message.text && (
         <div

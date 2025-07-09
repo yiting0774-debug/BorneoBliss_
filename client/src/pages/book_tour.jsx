@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import Cart from '../components/cart';
 
 export default function BookTour() {
   const navigate = useNavigate();
@@ -12,7 +13,6 @@ export default function BookTour() {
     const parsed = JSON.parse(selectedTourRaw);
     storedTour = Array.isArray(parsed) ? parsed[0] : parsed;
 
-    // Infer bookable_type from bookable_id if not set
     if (storedTour && !storedTour.bookable_type && storedTour.bookable_id) {
       const id = storedTour.bookable_id.toString();
       if (id.startsWith('pkg_')) {
@@ -44,6 +44,12 @@ export default function BookTour() {
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState(() => {
+    const stored = localStorage.getItem("cartItems");
+    return stored ? JSON.parse(stored) : [];
+  });
+
   useEffect(() => {
     if (!storedTour) return navigate('/');
 
@@ -74,7 +80,7 @@ export default function BookTour() {
         setDurationDays(duration);
         const checkIn = new Date(formData.check_in_date);
         const checkOut = new Date(checkIn);
-        checkOut.setDate(checkIn.getDate() + duration );
+        checkOut.setDate(checkIn.getDate() + duration);
         setFormData((prev) => ({
           ...prev,
           check_out_date: checkOut.toISOString().split('T')[0],
@@ -168,7 +174,7 @@ export default function BookTour() {
   const subtotal = (unitPrice * formData.ticket_count).toFixed(2);
 
   return (
-    <div className="max-w-md w-full mx-auto my-10 p-6 md:p-8 bg-white rounded-xl shadow-xl">
+    <div className="max-w-md w-full mx-auto my-10 p-6 md:p-8 bg-white rounded-xl shadow-xl relative">
       <h2 className="text-2xl font-semibold text-center text-gray-800 mb-6 flex items-center justify-center gap-2">
         📅 <span>{isPackage ? 'Package Booking' : 'Tour Booking'}</span>
       </h2>
@@ -278,6 +284,32 @@ export default function BookTour() {
           {loading ? "Loading . . ." : 'Book Now'}
         </button>
       </form>
+
+      <button
+      type="button"
+      onClick={() => {
+        sessionStorage.setItem('open_cart_after_login', 'true');
+        if (storedTour?.bookable_type === 'package') {
+          navigate(`/packages/${storedTour.bookable_id}`);
+        } else {
+          navigate(`/deals/${storedTour.bookable_id}`);
+        }
+      }}
+      className="w-full mt-4 py-2 px-4 rounded text-black border border-gray-400 hover:bg-gray-100"
+    >
+      KEEP SHOPPING
+    </button>
+    
+      {cartOpen && (
+        <div className="fixed inset-0 bg-black opacity-40 z-30"></div>
+      )}
+
+      <Cart
+        isOpen={cartOpen}
+        onClose={() => setCartOpen(false)}
+        cartItems={cartItems}
+        setCartItems={setCartItems}
+      />
     </div>
   );
 }

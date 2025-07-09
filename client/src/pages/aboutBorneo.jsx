@@ -470,7 +470,7 @@ export default function AboutBorneoPage() {
   };
 
   return (
-    <div>
+    <div className="bg-[var(--color-quaternary)]">
       <Header />
       <div className="min-h-screen font-sans text-[#000] px-6 md:px-20 py-10">
         {/* Top Section */}

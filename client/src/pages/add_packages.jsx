@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -17,8 +18,8 @@ const AddPackages = () => {
   });
 
   const [message, setMessage] = useState({ text: "", type: "" });
+  const navigate = useNavigate();
 
-  // Auto-dismiss message after 5 seconds
   useEffect(() => {
     let timer;
     if (message.text) {
@@ -101,8 +102,48 @@ const AddPackages = () => {
         background: "#fff",
         borderRadius: 8,
         boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+        position: "relative", // Added for absolute positioning
       }}
     >
+      {/* Close (X) Button - Top Right */}
+      <button
+        onClick={() => navigate(-1)}
+        style={{
+          position: "absolute",
+          top: "12px",
+          right: "12px",
+          background: "none",
+          border: "none",
+          cursor: "pointer",
+          padding: "6px",
+          borderRadius: "50%",
+          width: "32px",
+          height: "32px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "all 0.2s ease",
+          ":hover": {
+            backgroundColor: "#f0f0f0",
+          },
+        }}
+        aria-label="Close"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#666"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+
       <h2
         style={{
           marginBottom: 16,
@@ -110,6 +151,7 @@ const AddPackages = () => {
           fontWeight: "700",
           color: "#0b3d91",
           textAlign: "center",
+          paddingRight: "32px",
         }}
       >
         Add New Package

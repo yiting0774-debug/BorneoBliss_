@@ -19,7 +19,7 @@ export default function LogoutPage() {
           href="/login"
           className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-6 py-3 rounded-full transition"
         >
-          Sign back in
+          Back to Login
         </a>
       </div>
     </div>

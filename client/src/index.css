@@ -3,8 +3,9 @@
 :root {
   --color-primary: #243D67;
   --color-secondary: #FF9746;
-  --color-tertiary: #E2E1E7;
-  --color-quaternary: #FFFFF7;
+  --color-tertiary: #e8e7ed;
+  --color-quaternary: #f3fdede4;
+  --color-quaternary-medium: #e6f5d8e4;
   --color-accent: #4F4716;
   --color-royal: #4347AE;
 }
@@ -19,4 +20,34 @@ html, body, #root {
 .PhoneInputInput:focus {
   border: 0;
   outline: none;
+}
+
+@keyframes slide-down {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-slide-down {
+  animation: slide-down 0.6s ease-out forwards;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.fade-in-up {
+  animation: fadeInUp 0.4s ease-out forwards;
 }

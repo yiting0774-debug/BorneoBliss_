@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { FaHome } from "react-icons/fa";
+import { FaChevronDown, FaChevronUp, FaHome } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
+import { useInView } from 'react-intersection-observer';
 import Header from "../components/header";
 import Footer from "../components/footer";
 import Loading from "../components/loading";
@@ -107,6 +108,97 @@ export default function TourDetailsPage() {
     nature ? data?.en?.categories?.nature :
     null;
 
+  const CollapsibleSection = ({ title, items }) => {
+    const [isOpen, setIsOpen] = useState(true);
+
+    return (
+      <div className="rounded-lg mb-6 overflow-hidden">
+        <button
+          onClick={() => setIsOpen(!isOpen)}
+          className="w-full flex justify-between items-center px-6 py-4 hover:bg-gray-200 focus:outline-none"
+        >
+          <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+          {isOpen ? (
+            <FaChevronUp className="text-gray-600" />
+          ) : (
+            <FaChevronDown className="text-gray-600" />
+          )}
+        </button>
+
+        {isOpen && (
+          <ul className="px-8 py-4 list-disc space-y-2 text-gray-700">
+            {items.map((item, index) => (
+              <li key={index} className="leading-relaxed">
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  };
+
+  const ScrollAnimatedNotes = ({ notes }) => {
+    const { ref, inView } = useInView({ triggerOnce: true });
+    const entries = Object.entries(notes);
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [typedTexts, setTypedTexts] = useState(Array(entries.length).fill(''));
+
+    useEffect(() => {
+  if (!inView) return;
+
+  const entries = Object.entries(notes);
+
+  const typeLine = (index) => {
+    if (index >= entries.length) return;
+
+    const [, fullText] = entries[index];
+    let charIndex = 0;
+
+    const typingInterval = setInterval(() => {
+      setTypedTexts((prev) => {
+        const updated = [...prev];
+        updated[index] = fullText.slice(0, charIndex + 1);
+        return updated;
+      });
+
+      charIndex++;
+      if (charIndex === fullText.length) {
+        clearInterval(typingInterval);
+        setTimeout(() => {
+          setCurrentIndex(index + 1);
+        }, 300);
+      }
+    }, 10);
+  };
+
+    typeLine(currentIndex);
+  }, [inView, currentIndex, notes]);
+
+    return (
+      <div
+        ref={ref}
+        className="mb-12 bg-gray-50 border border-gray-200 rounded-lg p-6 shadow-sm"
+      >
+        <h2 className="text-2xl font-semibold text-primary-600 mb-4 border-b border-gray-300 pb-2">
+          📝 Additional Notes
+        </h2>
+        <ul className="space-y-2 text-sm text-gray-800">
+          {entries.map(([key], idx) => (
+            <li key={key}>
+              <span className="inline-block w-40 font-semibold">
+                {key
+                  .replace(/([A-Z])/g, ' $1')
+                  .replace(/^./, (c) => c.toUpperCase())}:
+              </span>
+              <span className="font-mono">{typedTexts[idx]}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  };
+
   return (
     <div className="bg-white text-gray-900 relative">
       <Header />
@@ -116,16 +208,23 @@ export default function TourDetailsPage() {
           cartOpen ? "blur-sm pointer-events-none select-none" : ""
         }`}
       >
-        <div className="text-sm text-gray-500 mb-4 flex items-center gap-1">
-          <Link to="/" className="text-blue-600 hover:underline flex items-center gap-1">
-            <FaHome className="inline-block text-base" />
-          </Link>
-          <span className="mx-1">&gt;</span>
-          <Link to="/deals" className="text-blue-600 hover:no-underline">
-            Deals
-          </Link>
-          <span className="mx-1">&gt;</span>
-          <span className="text-black">{tour.name}</span>
+        <div className="text-sm text-gray-600 mb-6">
+          <nav className="flex items-center space-x-2" aria-label="Breadcrumb">
+            <Link to="/" className="text-blue-600 hover:underline flex items-center gap-1">
+              <FaHome className="text-base" />
+              <span className="sr-only">Home</span>
+            </Link>
+
+            <span className="text-gray-400">/</span>
+
+            <Link to="/deals" className="text-blue-600 hover:underline transition-all duration-150">
+              Deals
+            </Link>
+
+            <span className="text-gray-400">/</span>
+
+            <span className="font-medium text-gray-800 truncate max-w-xs">{tour.name}</span>
+          </nav>
         </div>
 
         <div className="flex flex-col md:flex-row gap-8 mb-10">
@@ -197,6 +296,21 @@ export default function TourDetailsPage() {
                   alert("Please log in or register to proceed.");
                   navigate("/registration");
                 } else {
+                  const today = new Date().toISOString().split("T")[0];
+
+                  const selectedTour = {
+                    bookable_id: tour.tour_id,
+                    bookable_type: "tour",
+                    name: tour.name,
+                    price: parseFloat(tour.price),
+                    image: `http://localhost:5174${tour.image_path}`,
+                    quantity,
+                    date: today,
+                    type: "tour",
+                    ticket_count: quantity,
+                  };
+
+                  localStorage.setItem("selectedTour", JSON.stringify(selectedTour));
                   navigate("/book_tour");
                 }
               }}
@@ -208,55 +322,50 @@ export default function TourDetailsPage() {
         </div>
 
         {tour.description && (
-          <div className="mb-12">
-            <p className="text-gray-700">{tour.description}</p>
+          <div className="mb-12 px-4 py-6">
+            <p className="text-gray-800 text-lg leading-relaxed whitespace-pre-line">
+              {tour.description}
+            </p>
           </div>
         )}
 
         {tourData?.details && (
-          <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Tour Details</h2>
-            <ul className="list-disc pl-5 space-y-2 text-gray-700">
+          <div className="mb-12 px-4 py-6shadow-md">
+            <h2 className="text-2xl font-semibold mb-4 text-gray-800">Tour Details</h2>
+            <ul className="space-y-3">
               {Object.entries(tourData.details).map(([key, value]) => (
-                <li key={key}>{value}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {tourData?.inclusions?.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Inclusions</h2>
-            <ul className="list-disc pl-5 space-y-1 text-gray-700">
-              {tourData.inclusions.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {tourData?.exclusions?.length > 0 && (
-          <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Exclusions</h2>
-            <ul className="list-disc pl-5 space-y-1 text-gray-700">
-              {tourData.exclusions.map((item, idx) => (
-                <li key={idx}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {tourData?.notes && (
-          <div className="mb-12">
-            <h2 className="text-xl font-bold mb-2">Additional Notes</h2>
-            <ul className="list-disc pl-5 space-y-2 text-gray-700">
-              {Object.entries(tourData.notes).map(([key, value]) => (
-                <li key={key}>
-                  <span className="capitalize font-medium">{key.replace(/([A-Z])/g, " $1")}:</span> {value}
+                <li key={key} className="flex items-start">
+                  <svg
+                    className="w-5 h-5 text-green-600 mt-1 mr-3 flex-shrink-0"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414L9 14.414 5.293 10.707a1 1 0 011.414-1.414L9 11.586l6.293-6.293a1 1 0 011.414 0z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  <span className="text-gray-700">{value}</span>
                 </li>
               ))}
             </ul>
           </div>
+        )}
+
+        {(tourData?.inclusions?.length > 0 || tourData?.exclusions?.length > 0) && (
+          <div className="mb-12 space-y-6">
+            {tourData?.inclusions?.length > 0 && (
+              <CollapsibleSection title="Inclusions" items={tourData.inclusions} />
+            )}
+            {tourData?.exclusions?.length > 0 && (
+              <CollapsibleSection title="Exclusions" items={tourData.exclusions} />
+            )}
+          </div>
+        )}
+
+        {tourData?.notes && (
+          <ScrollAnimatedNotes notes={tourData.notes} />
         )}
 
         <Reviews />

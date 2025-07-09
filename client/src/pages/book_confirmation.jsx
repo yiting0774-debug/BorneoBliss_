@@ -5,6 +5,8 @@ import { useLocation, useNavigate } from 'react-router-dom';
 const BookConfirmation = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const formatDateOnly = (isoDate) =>
+    isoDate ? new Date(isoDate).toISOString().split('T')[0] : '';
   const booking_id = location.state?.booking_id;
 
   const [error, setError] = useState('');
@@ -64,6 +66,27 @@ const BookConfirmation = () => {
         totalCost: totalCost.toFixed(2),
       },
     });
+  };
+
+  const handleReturnToBooking = () => {
+    if (booking) {
+      const restoreData = {
+        bookable_id: booking.bookable_id,
+        bookable_type: booking.bookable_type,
+        name: booking.name,
+        price: booking.price,
+        ticket_count: booking.ticket_count,
+        check_in_date: formatDateOnly(booking.check_in_date),
+        check_out_date: formatDateOnly(booking.check_out_date),
+        booking_date:
+          booking.bookable_type === 'tour'
+            ? formatDateOnly(booking.check_in_date)
+            : formatDateOnly(booking.booking_date),
+        bulk_order: booking.bulk_order || 0,
+      };
+      localStorage.setItem('restoreBookingData', JSON.stringify(restoreData));
+    }
+    navigate('/book_tour');
   };
 
   return (
@@ -162,12 +185,20 @@ const BookConfirmation = () => {
               Please make the payment to our official bank account to complete your booking.
             </div>
 
-            <form onSubmit={handleProceed}>
+            <form onSubmit={handleProceed} className="space-y-3">
               <button
                 type="submit"
                 className="w-full bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-lg transition font-semibold"
               >
                 Proceed to Payment
+              </button>
+
+              <button
+                type="button"
+                onClick={handleReturnToBooking}
+                className="w-full border border-gray-300 hover:bg-gray-100 text-gray-700 py-2 px-4 rounded-lg transition font-medium"
+              >
+                Return Back
               </button>
             </form>
           </>

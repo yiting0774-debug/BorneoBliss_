@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -15,6 +16,7 @@ const VerifyPayment = () => {
     pdf: false,
     print: false,
   });
+  const navigate = useNavigate();
 
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
@@ -187,13 +189,11 @@ const VerifyPayment = () => {
         })
         .filter((row) => !row.includes("ERROR"));
 
-      // 4. Add title and page number
       doc.setFontSize(16);
       doc.text(title, 14, 15);
       doc.setFontSize(10);
       doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
 
-      // 5. Configure table styles
       const tableConfig = {
         head: [headers],
         startY: 20,
@@ -215,16 +215,16 @@ const VerifyPayment = () => {
           minCellHeight: 8,
         },
         columnStyles: {
-          0: { cellWidth: 8 }, // #
-          1: { cellWidth: 25 }, // Payment ID
-          2: { cellWidth: 20 }, // User
-          3: { cellWidth: 20 }, // Booking ID
-          4: { cellWidth: 15 }, // Type
-          5: { cellWidth: 15 }, // Amount
-          6: { cellWidth: 15 }, // Status
-          7: { cellWidth: 20 }, // Transaction Date
-          8: { cellWidth: 30 }, // Payment Proof
-          9: { cellWidth: 20 }, // Managed By
+          0: { cellWidth: 8 },
+          1: { cellWidth: 25 },
+          2: { cellWidth: 20 },
+          3: { cellWidth: 20 },
+          4: { cellWidth: 15 },
+          5: { cellWidth: 15 },
+          6: { cellWidth: 15 },
+          7: { cellWidth: 20 },
+          8: { cellWidth: 30 },
+          9: { cellWidth: 20 },
         },
       };
 
@@ -300,7 +300,6 @@ const VerifyPayment = () => {
     }
   };
 
-  // Print function
   const printTable = () => {
     if (!payments.length) {
       setMessage({ text: "No data to print", type: "error" });
@@ -411,7 +410,6 @@ const VerifyPayment = () => {
               </button>
             </div>
             <script>
-              // Auto-print when window loads
               window.onload = function() {
                 setTimeout(() => {
                   window.print();
@@ -432,6 +430,7 @@ const VerifyPayment = () => {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
+  
   const updateStatus = async (payment_id, status) => {
     try {
       const res = await api.post("/verify_payment", { payment_id, status });
@@ -477,18 +476,6 @@ const VerifyPayment = () => {
     return date.toLocaleDateString();
   };
 
-  // const getStatusStyle = (status) => {
-  //   switch (status.toLowerCase()) {
-  //     case "paid":
-  //       return { background: "#d1e7dd", color: "#0f5132" };
-  //     case "failed":
-  //       return { background: "#f8d7da", color: "#842029" };
-  //     case "pending":
-  //     default:
-  //       return { background: "#fff3cd", color: "#664d03" };
-  //   }
-  // };
-
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
@@ -499,16 +486,30 @@ const VerifyPayment = () => {
   }, [message]);
 
   return (
-    <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
-      <div style={{ marginBottom: "20px" }}>
-        <h2
-          style={{
-            fontSize: "24px",
-            margin: 0,
-            marginBottom: "10px",
-            color: "#333",
-          }}
+    <div className="p-8 bg-gray-50 min-h-screen">
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-2 bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 py-2 px-4 rounded-lg mb-4 transition-colors duration-200 cursor-pointer"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
         >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Back
+      </button>
+
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">
           💳 Verify Payments
         </h2>
         <div
@@ -560,7 +561,6 @@ const VerifyPayment = () => {
           ))}
         </div>
       </div>
-      {/* Toast Message */}
       {message.text && (
         <div
           style={{
@@ -611,7 +611,6 @@ const VerifyPayment = () => {
         </div>
       )}
 
-      {/* SVG icons */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path

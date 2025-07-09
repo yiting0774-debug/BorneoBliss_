@@ -496,7 +496,17 @@ export default function ManageDiscount() {
       setMessage({ text: "Error updating status", type: "error" });
     }
   };
+  const formatDate = (dateString) => {
+    if (!dateString) return "-";
 
+    const date = new Date(dateString);
+    const day = String(date.getDate()).padStart(2, "0");
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const year = date.getFullYear();
+
+    return `${day}/${month}/${year}`;
+  };
+  // Shows like: "Jul 9, 2023"
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
@@ -508,6 +518,31 @@ export default function ManageDiscount() {
 
   return (
     <div style={{ padding: 30 }}>
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)} // Goes back to previous page
+        style={{
+          background: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          cursor: "pointer",
+          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "5px",
+          color: "#333",
+          padding: "8px 15px",
+          borderRadius: "5px",
+          marginBottom: "15px",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#e9ecef",
+            borderColor: "#ced4da",
+          },
+        }}
+      >
+        ← Back
+      </button>
+
       <h2
         style={{
           fontSize: "24px",
@@ -518,6 +553,7 @@ export default function ManageDiscount() {
       >
         🏷️ Manage Discounts
       </h2>
+
       <div
         style={{
           display: "flex",
@@ -668,7 +704,7 @@ export default function ManageDiscount() {
                       "—"
                     )}
                   </td>
-                  <td className="px-4 py-3">
+                  {/* <td className="px-4 py-3">
                     {discount.valid_from
                       ? new Date(discount.valid_from).toLocaleString()
                       : "—"}
@@ -677,7 +713,11 @@ export default function ManageDiscount() {
                     {discount.valid_to
                       ? new Date(discount.valid_to).toLocaleString()
                       : "—"}
+                  </td> */}
+                  <td className="px-4 py-3">
+                    {formatDate(discount.valid_from)}
                   </td>
+                  <td className="px-4 py-3">{formatDate(discount.valid_to)}</td>
                   <td className="px-4 py-3">
                     <button
                       onClick={() =>

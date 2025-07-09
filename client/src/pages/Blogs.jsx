@@ -1,13 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { BookOpen } from "lucide-react";
+import { FaBookOpen } from "react-icons/fa";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import data from "../data";
 
 const Blogs = () => {
   return (
-    <div className="flex flex-col min-h-screen bg-gray-50">
+    <div className="flex flex-col min-h-screen bg-[var(--color-quaternary)]">
       <Header />
 
       <main className="flex-grow container mx-auto px-4 py-12">
@@ -35,7 +35,7 @@ const Blogs = () => {
 
               <div className="p-6">
                 <div className="flex items-center gap-2 text-sm text-blue-600 font-medium uppercase mb-2">
-                  <BookOpen size={16} />
+                  <FaBookOpen size={16} />
                   <span>{post.category}</span>
                 </div>
 

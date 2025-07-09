@@ -40,13 +40,15 @@ export default function DealsPage() {
     };
   });
 
-  // Filter by search and selected categories
-  const filteredTours = mergedTours.filter((tour) => {
-    const matchesSearch = tour.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      selectedCategories.length === 0 || selectedCategories.includes(tour.category);
-    return matchesSearch && matchesCategory;
-  });
+  // Filter out unwanted tour by ID (e.g., culture-2)
+  const filteredTours = mergedTours
+    .filter((tour) => tour.tour_id !== "culture-2")
+    .filter((tour) => {
+      const matchesSearch = tour.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory =
+        selectedCategories.length === 0 || selectedCategories.includes(tour.category);
+      return matchesSearch && matchesCategory;
+    });
 
   const displayedTours = showAll ? filteredTours : filteredTours.slice(0, 6);
 
@@ -76,14 +78,15 @@ export default function DealsPage() {
   };
 
   return (
-    <div className="bg-white text-gray-900">
+    <div className="bg-[var(--color-quaternary)] text-gray-900">
       <Header />
 
       <div className="max-w-screen-xl mx-auto px-4 md:px-8 py-12">
         {/* Page Header */}
         <div className="mb-10">
-          <h1 className="text-5xl font-bold mb-4">{t("travel")} {t("deals")}</h1>
-          <h2 className="text-4xl font-light mb-2"></h2>
+          <h1 className="text-5xl font-bold mb-4">
+            {t("travel")} {t("deals")}
+          </h1>
           <p className="text-gray-600 max-w-2xl">
             Explore our latest curated travel experiences, from relaxing getaways to adventurous
             excursions across Borneo and beyond.
@@ -97,7 +100,7 @@ export default function DealsPage() {
               id="searchInput"
               type="text"
               placeholder="Search..."
-              className="w-full border p-2 rounded"
+              className="w-full border p-2 rounded bg-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -111,7 +114,7 @@ export default function DealsPage() {
                     onClick={() => handleCategoryChange(type)}
                     className={`px-3 py-1 rounded-full border capitalize ${
                       selectedCategories.includes(type)
-                        ? "bg-black text-white"
+                        ? "bg-[var(--color-secondary)] text-[var(--color-tertiary)]"
                         : "bg-white text-black"
                     }`}
                   >
@@ -124,7 +127,7 @@ export default function DealsPage() {
             {(searchTerm.trim() !== "" || selectedCategories.length > 0) && (
               <button
                 onClick={clearFilters}
-                className="text-sm bg-gray-100 hover:bg-gray-200 rounded px-3 py-1 text-gray-700 w-full"
+                className="text-sm bg-[var(--color-primary)] hover:bg-[var(--color-accent)] rounded px-3 py-1 text-[var(--color-tertiary)] w-full"
               >
                 {t("clear")} {t("filter")}
               </button>
@@ -145,20 +148,36 @@ export default function DealsPage() {
                   <Link
                     to={`/deals/${tour.tour_id}`}
                     key={tour.tour_id}
-                    className="border rounded overflow-hidden shadow-sm hover:shadow-lg transition"
+                    className="group rounded-2xl overflow-hidden border shadow hover:shadow-xl bg-white transition-all duration-300 relative flex flex-col"
                   >
-                    <img
-                      src={getImageUrl(tour.image_path)}
-                      alt={tour.name}
-                      className="h-48 w-full object-cover"
-                    />
-                    <div className="p-4">
-                      <p className="text-sm text-gray-700 mb-1">
-                        {tour.price !== null
-                          ? `${parseFloat(tour.price).toFixed(2)} MYR`
-                          : "No price"}
-                      </p>
-                      <p className="font-semibold text-base">{tour.name}</p>
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={getImageUrl(tour.image_path)}
+                        alt={tour.name}
+                        className="w-full h-56 object-cover rounded-t-2xl transform group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute top-3 left-3 bg-[var(--color-secondary)] text-[var(--color-tertiary)] text-xs px-3 py-1 rounded-full capitalize shadow">
+                        {tour.category}
+                      </div>
+                      {tour.price && (
+                        <div className="absolute bottom-3 right-3 bg-[var(--color-primary)] text-white text-sm px-3 py-1 rounded-full shadow">
+                          From RM {parseFloat(tour.price).toFixed(2)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 p-4 flex flex-col justify-between">
+                      <div>
+                        <h4 className="font-semibold text-lg mb-1 text-gray-800">{tour.name}</h4>
+                        <p className="text-sm text-gray-500 line-clamp-2">
+                          {tour.description || "Explore this exciting deal now."}
+                        </p>
+                      </div>
+                      <div className="mt-4">
+                        <button className="w-full bg-[var(--color-accent)] text-white py-2 rounded hover:bg-[var(--color-secondary)] transition">
+                          View Deal
+                        </button>
+                      </div>
                     </div>
                   </Link>
                 ))}
@@ -169,7 +188,7 @@ export default function DealsPage() {
               <div className="mt-6 text-center">
                 <button
                   onClick={() => setShowAll(!showAll)}
-                  className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800"
+                  className="bg-[var(--color-primary)] text-white px-6 py-2 rounded hover:bg-gray-800"
                 >
                   {showAll ? t("view_less") : t("view_all")} {t("deals")}
                 </button>
@@ -200,9 +219,11 @@ export default function DealsPage() {
             access exclusive discounts, and maximize your reach on the Borneo Bliss platform.
           </p>
 
-          <button className="bg-black text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
-            {t("learn_more").toUpperCase()}
-          </button>
+          <Link to="/business/registration">
+            <button className="bg-[var(--color-primary)] text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
+              {t("learn_more").toUpperCase()}
+            </button>
+          </Link>
         </div>
       </div>
 

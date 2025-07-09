@@ -212,7 +212,6 @@ import 'react-phone-number-input/style.css';
 import { CountrySelect, StateSelect, CitySelect } from "react-country-state-city";
 import Header from '../../components/header';
 import Footer from '../../components/footer';
-import { useNavigate } from 'react-router-dom';
 
 const SvgIcons = () => (
   <svg xmlns="http://www.w3.org/2000/svg" className="hidden">
@@ -243,7 +242,6 @@ const Notification = ({ message }) => (
 );
 
 export default function PersonalRegister() {
-  const navigate = useNavigate();
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '', email: '', phone: '', country: '', state: '', city: '', postal_code: '',
@@ -447,43 +445,96 @@ export default function PersonalRegister() {
     }
   };
 
-const handleSubmit = async (e) => {
-  e.preventDefault();
-  if (!validateStep(3)) return;
-
-  const formPayload = new FormData();
-  Object.entries(formData).forEach(([key, value]) => {
-    if (value !== null && value !== undefined) {
-      formPayload.append(key, value);
-    }
-  });
-
-  try {
-    setIsSubmitting(true);
-    const response = await axios.post('http://localhost:5174/personal/registration', formPayload, {
-      headers: {
-        'Content-Type': 'multipart/form-data'
-      }
-    });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
     
-    if (response.data.success) {
-      setMessage({
-        type: 'success',
-        text: 'Registration successful!'
+    // Validate all fields for current step
+    if (!validateStep(3)) return;
+
+    try {
+      setIsSubmitting(true);
+      
+      // Create FormData object to handle file upload
+      const formPayload = new FormData();
+      
+      // Append all form fields
+      Object.entries(formData).forEach(([key, value]) => {
+        if (value !== null && value !== undefined) {
+          // Handle file upload separately
+          if (key === 'profile_picture' && value instanceof File) {
+            formPayload.append(key, value, value.name);
+          } else {
+            formPayload.append(key, value);
+          }
+        }
       });
-      setTimeout(() => navigate('/login'), 2000);
-    } else {
-      throw new Error(response.data.message || 'Registration failed');
+
+      // Add account type (1 for personal)
+      formPayload.append('account_type', '1');
+
+      // Make API call
+      const response = await axios.post('http://localhost:5174/personal/registration', formPayload, {
+        headers: {
+          'Content-Type': 'multipart/form-data'
+        }
+      });
+      
+      if (response.data.success) {
+        // Store authentication data
+        localStorage.setItem('token', response.data.token);
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userRole', 'personal');
+        localStorage.setItem('userId', response.data.user_id);
+        
+        // Store user data in session storage
+        sessionStorage.setItem('user', JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          role: 'personal',
+          profilePicture: response.data.profile_url
+        }));
+
+        // Show success message
+        setMessage({
+          type: 'success',
+          text: 'Registration successful! You will be redirected shortly...'
+        });
+
+        // Redirect after delay
+        setTimeout(() => {
+          // Check for redirect URL or default to home
+          const redirectUrl = sessionStorage.getItem('redirect_after_login') || '/';
+          sessionStorage.removeItem('redirect_after_login');
+          
+          // Force full reload to update all components
+          window.location.href = redirectUrl;
+        }, 2000);
+      } else {
+        throw new Error(response.data.message || 'Registration failed');
+      }
+    } catch (error) {
+      console.error("Registration error:", error);
+      
+      // Handle different error cases
+      let errorMessage = 'Registration failed. Please try again.';
+      if (error.response) {
+        if (error.response.status === 409) {
+          errorMessage = 'An account with this email already exists';
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
+      setMessage({ 
+        type: 'error', 
+        text: errorMessage 
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-  } catch (error) {
-    setMessage({ 
-      type: 'error', 
-      text: error.response?.data?.message || error.message || 'Registration failed. Please try again.' 
-    });
-  } finally {
-    setIsSubmitting(false);
-  }
-};
+  };
 
   return (
     <>

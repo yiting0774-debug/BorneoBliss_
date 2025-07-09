@@ -67,10 +67,16 @@ const uploadDir = (dir) => {
 };
 uploadDir(path.join(__dirname, "../client/src/assets/uploads"));
 
-// Multer storage setup
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads/"),
-  filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
+// Profile storage setup
+const profileStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, "../client/src/assets/uploads"));
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const uniqueName = `profile_${Date.now()}${ext}`;
+    cb(null, uniqueName);
+  },
 });
 
 // Tour image storage (frontend folder)
@@ -113,6 +119,7 @@ const uploadPackageEdit = multer({ storage: packageStorage }).single(
   "package_image"
 );
 const uploadPaymentProof = multer({ storage: paymentStorage }).single("proof");
+const uploadProfilePic = multer({ storage: profileStorage }).single("profile_picture");
 
 app.use(
   session({
@@ -933,48 +940,43 @@ app.get("/user/profile", (req, res) => {
   });
 });
 
-app.put("/user/:id", (req, res) => {
-  const sessionUserId = req.session.user?.user_id;
-  const paramUserId = parseInt(req.params.id);
-
-  if (!sessionUserId || sessionUserId !== paramUserId) {
-    return res
-      .status(403)
-      .json({ success: false, message: "Forbidden. Invalid user." });
-  }
-
+app.put("/user/:id", uploadProfilePic, (req, res) => {
+  const user_id = req.params.id;
   const {
     name,
-    phone,
     email,
+    phone,
     country,
+    travel_interest,
     company_name,
     business_reg_number,
     account_manager,
-    travel_interest,
     business_type,
     description,
-    account_type,
-    profile_picture,
   } = req.body;
 
+  const profile_picture = req.file
+  ? `/assets/uploads/${req.file.filename}`
+  : null;
+
   const updateQuery = `
-    UPDATE users SET
-      name = ?, phone = ?, email = ?, country = ?, company_name = ?,
-      business_reg_number = ?, account_manager = ?, travel_interest = ?,
-      business_type = ?, description = ?, account_type = ?, profile_picture = ?
+    UPDATE users SET 
+      name = ?, email = ?, phone = ?, country = ?, travel_interest = ?, 
+      company_name = ?, business_reg_number = ?, account_manager = ?, 
+      business_type = ?, description = ?, 
+      profile_picture = COALESCE(?, profile_picture) 
     WHERE user_id = ?
   `;
 
   const values = [
     name,
-    phone,
     email,
+    phone,
     country,
+    travel_interest,
     company_name,
     business_reg_number,
     account_manager,
-    travel_interest,
     business_type,
     description,
     account_type,
@@ -984,11 +986,10 @@ app.put("/user/:id", (req, res) => {
 
   db.query(updateQuery, values, (err) => {
     if (err) {
-      console.error("Profile update error:", err);
-      return res.status(500).json({ success: false, message: "Update failed" });
+      console.error("Error updating user:", err);
+      return res.status(500).json({ success: false, message: "Internal Server Error" });
     }
-
-    res.json({ success: true, message: "Profile updated successfully" });
+    res.json({ success: true, message: "User updated successfully" });
   });
 });
 

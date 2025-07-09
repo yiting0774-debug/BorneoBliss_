@@ -31,6 +31,7 @@ import DeleteTour from "./pages/delete_tour";
 import UpdateTour from "./pages/update_tour";
 import BookTour from "./pages/book_tour";
 import ViewTour from "./pages/view_tours";
+import BookingHistory from "./pages/book_history";
 /* -------------------------------------------------------------------- */
 {  /* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
@@ -68,12 +69,12 @@ export default function App() {
         <Route path="/deals" element={<DealsPage />} />
         <Route path="/packages" element={<PackagesPage />} />
         <Route path="/deals/:id" element={<TourDetailsPage />} />
-        <Route path="/privacyPolicy" element={<PrivacyPolicy />} />
-        <Route path="/AboutUs" element={<AboutUs />} />
+        <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+        <Route path="/us" element={<AboutUs />} />
         <Route path="/FAQs" element={<FAQs />} />
-        <Route path="/Blogs" element={<Blogs />} />
+        <Route path="/blogs" element={<Blogs />} />
         <Route path="/blog/:id" element={<BlogDetail />} />
-        <Route path="/TermsAndConditions" element={<TermsAndConditions />} />
+        <Route path="/tnc" element={<TermsAndConditions />} />
         <Route path="/cancellation-policy" element={<CancellationPolicy />} />
         <Route path="/packages/:id" element={<PackageDetailsPage />} />
         <Route path="/add_packages" element={<AddPackages />} />
@@ -89,6 +90,7 @@ export default function App() {
         <Route path="/update_tour" element={<UpdateTour />} />
         <Route path="/view_tours" element={<ViewTour />} />
         <Route path="/summary" element={<OrderSummaryPage />} />
+        <Route path="/history" element={<BookingHistory />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}

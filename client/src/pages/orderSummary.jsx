@@ -12,6 +12,7 @@ export default function OrderSummaryPage() {
   const location = useLocation();
   const navigate = useNavigate();
   const summaryRef = useRef(null);
+  const [imageUrl, setImageUrl] = useState(Imgplaceholder);
 
   const booking_id =
     location?.state?.booking_id ||
@@ -68,7 +69,41 @@ export default function OrderSummaryPage() {
     return () => (document.body.style.overflow = "auto");
   }, [showQR, showSharePopup]);
 
-  const getImageUrl = () => Imgplaceholder;
+  useEffect(() => {
+    const fetchImageFromBackend = async () => {
+      if (!order) return;
+
+      try {
+        if (bookable_type === "tour" && order.tour_id) {
+          const res = await axios.get(`http://localhost:5174/tours/${order.tour_id}`);
+          if (res.data?.image_path) {
+            setImageUrl(`http://localhost:5174/assets/uploads/${res.data.image_path}`);
+          }
+        } else if (bookable_type === "package" && order.package_id) {
+          const res = await axios.get(`http://localhost:5174/packages/${order.package_id}`);
+          if (res.data?.image_path) {
+            setImageUrl(`http://localhost:5174/assets/uploads/${res.data.image_path}`);
+          }
+        }
+      } catch (error) {
+        console.error("Failed to fetch image:", error);
+      }
+    };
+
+    fetchImageFromBackend();
+  }, [order, bookable_type]);
+
+  const getImageUrl = () => {
+    if (order?.image_path) {
+      return `http://localhost:5174/assets/uploads/${order.image_path}`;
+    } else if (order?.image) {
+      return order.image.startsWith("http")
+        ? order.image
+        : `http://localhost:5174${order.image}`;
+    } else {
+      return imageUrl;
+    }
+  };
 
   const copyLinkToClipboard = async () => {
     try {
@@ -297,16 +332,11 @@ export default function OrderSummaryPage() {
   return (
     <>
       <Header variant="register" />
-      <div className="p-6 max-w-4xl mx-auto text-gray-800" ref={summaryRef}>
-        <h1 className="text-2xl font-semibold mb-2">Thank you for your purchase.</h1>
-        <p className="mb-6 text-gray-600">Your order has been successfully completed.</p>
-
-        <div className="mb-4 flex justify-between items-center">
-          <p className="font-semibold">
-            Booking ID: {String(booking_id).padStart(4, "0")}
-          </p>
+      <div className="min-h-screen bg-[#f8fbff] px-6 py-10 text-gray-800" ref={summaryRef}>
+        {/* Share Button */}
+        <div className="flex justify-end mb-4">
           <button
-            className="text-gray-700 hover:text-black"
+            className="text-gray-500 hover:text-gray-800"
             onClick={() => setShowSharePopup(true)}
             title="Share"
           >
@@ -314,51 +344,73 @@ export default function OrderSummaryPage() {
           </button>
         </div>
 
-        <div className="mb-6 border rounded-md p-4">
-          <h2 className="font-bold mb-2 text-lg">Order Summary</h2>
-          <div className="flex items-center space-x-4">
+        {/* Confirmation Icon and Heading */}
+        <div className="flex flex-col items-center mb-6">
+          <div className="bg-green-100 p-3 rounded-full mb-3">
+            <svg
+              className="h-6 w-6 text-green-600"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+          </div>
+          <h1 className="text-2xl font-semibold text-gray-900 mb-1">Thank you for your purchase</h1>
+          <p className="text-sm text-gray-600 text-center">
+            We’ve received your order. It will ship in 5–7 business days. <br />
+            Your order number is <span className="font-semibold text-black">#{String(booking_id).padStart(4, "0")}</span>.
+          </p>
+        </div>
+
+        {/* Order Summary */}
+        <div className="max-w-4xl mx-auto mb-8">
+          <h2 className="font-semibold text-lg mb-4">Order Summary</h2>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 bg-white rounded-lg shadow-sm p-4">
             <img
               src={getImageUrl()}
               alt={title}
-              className="w-24 h-24 object-cover rounded"
+              className="w-28 h-20 object-cover rounded"
             />
-            <div>
-              <p className="font-semibold">{title}</p>
-              <p className="text-sm text-gray-600">
-                👤 {order.ticket_count} {order.ticket_count > 1 ? "Adults" : "Adult"}
-              </p>
-              <p className="text-sm text-gray-600">
-                📅{" "}
-                {new Date(order.check_in_date).toLocaleDateString()} to{" "}
-                {new Date(order.check_out_date).toLocaleDateString()}
-              </p>
-              <p className="text-sm text-gray-600">
-                💰 RM {Number(total).toFixed(2)}
-              </p>
+            <div className="flex-1">
+              <p className="font-medium text-gray-900 text-lg">{title}</p>
+              <div className="text-sm text-gray-600 mt-1 flex items-center gap-1">
+                <span className="text-purple-700">👤</span>
+                {order.ticket_count} {order.ticket_count > 1 ? "Adults" : "Adult"}
+              </div>
+              <div className="text-sm text-gray-600 flex items-center gap-1">
+                <span className="text-purple-700">📅</span>
+                {new Date(order.check_in_date).toLocaleDateString()} – {new Date(order.check_out_date).toLocaleDateString()}
+              </div>
             </div>
+            <div className="text-sm font-semibold text-gray-800 whitespace-nowrap">
+              RM {Number(total).toFixed(2)}
+            </div>
+          </div>
+
+          <div className="flex justify-between mt-4 text-base font-semibold text-gray-900 border-t pt-4">
+            <span>Total</span>
+            <span>RM {Number(total).toFixed(2)}</span>
           </div>
         </div>
 
-        <div className="mb-6">
-          <h2 className="font-bold mb-2 text-lg">Contact Information</h2>
-          <p><span className="font-medium">Name:</span> {contact_name}</p>
-          <p><span className="font-medium">Email:</span> {contact_email}</p>
-          <p><span className="font-medium">Phone:</span> {contact_phone}</p>
+        {/* Back to Home */}
+        <div className="flex justify-center">
+          <button
+            className="border border-gray-700 text-gray-700 px-6 py-2 rounded hover:bg-gray-100 transition"
+            onClick={() => {
+              localStorage.removeItem("contact_name");
+              localStorage.removeItem("contact_email");
+              localStorage.removeItem("contact_phone");
+              navigate("/");
+            }}
+          >
+            Back to Home
+          </button>
         </div>
-
-        <button
-          className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition"
-          onClick={() => {
-            localStorage.removeItem("contact_name");
-            localStorage.removeItem("contact_email");
-            localStorage.removeItem("contact_phone");
-            navigate("/");
-          }}
-        >
-          Return to Home Page →
-        </button>
       </div>
-      <Footer />
+      <Footer bare />
 
       {/* QR Code Modal */}
       {showQR && (

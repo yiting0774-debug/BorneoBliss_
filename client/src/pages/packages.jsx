@@ -85,7 +85,7 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="bg-white text-gray-900">
+    <div className="bg-[var(--color-quaternary)] text-gray-900">
       <Header />
 
       <div className="px-6 md:px-12 py-12 max-w-screen-xl mx-auto">
@@ -102,7 +102,7 @@ export default function PackagesPage() {
             <input
               type="text"
               placeholder="Search Package"
-              className="w-full border p-2 rounded"
+              className="w-full border p-2 rounded bg-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -211,9 +211,11 @@ export default function PackagesPage() {
           Borneo Bliss platform.
         </p>
 
-        <button className="bg-black text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
-          {t("learn_more").toUpperCase()}
-        </button>
+        <Link to="/business/registration">
+          <button className="bg-black text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
+            {t("learn_more").toUpperCase()}
+          </button>
+        </Link>
       </div>
 
       <ScrollToTopButton />

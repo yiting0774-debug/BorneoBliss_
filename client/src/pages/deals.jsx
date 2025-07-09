@@ -76,7 +76,7 @@ export default function DealsPage() {
   };
 
   return (
-    <div className="bg-white text-gray-900">
+    <div className="bg-[var(--color-quaternary)] text-gray-900">
       <Header />
 
       <div className="max-w-screen-xl mx-auto px-4 md:px-8 py-12">
@@ -97,7 +97,7 @@ export default function DealsPage() {
               id="searchInput"
               type="text"
               placeholder="Search..."
-              className="w-full border p-2 rounded"
+              className="w-full border p-2 rounded bg-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -111,7 +111,7 @@ export default function DealsPage() {
                     onClick={() => handleCategoryChange(type)}
                     className={`px-3 py-1 rounded-full border capitalize ${
                       selectedCategories.includes(type)
-                        ? "bg-black text-white"
+                        ? "bg-[var(--color-secondary)] text-[var(--color-tertiary)]"
                         : "bg-white text-black"
                     }`}
                   >
@@ -124,7 +124,7 @@ export default function DealsPage() {
             {(searchTerm.trim() !== "" || selectedCategories.length > 0) && (
               <button
                 onClick={clearFilters}
-                className="text-sm bg-gray-100 hover:bg-gray-200 rounded px-3 py-1 text-gray-700 w-full"
+                className="text-sm bg-[var(--color-primary)] hover:bg-[var(--color-accent)] rounded px-3 py-1 text-[var(--color-tertiary)] w-full"
               >
                 {t("clear")} {t("filter")}
               </button>
@@ -169,7 +169,7 @@ export default function DealsPage() {
               <div className="mt-6 text-center">
                 <button
                   onClick={() => setShowAll(!showAll)}
-                  className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800"
+                  className="bg-[var(--color-primary)] text-white px-6 py-2 rounded hover:bg-gray-800"
                 >
                   {showAll ? t("view_less") : t("view_all")} {t("deals")}
                 </button>
@@ -200,9 +200,11 @@ export default function DealsPage() {
             access exclusive discounts, and maximize your reach on the Borneo Bliss platform.
           </p>
 
-          <button className="bg-black text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
-            {t("learn_more").toUpperCase()}
-          </button>
+          <Link to="/business/registration">
+            <button className="bg-[var(--color-primary)] text-white px-6 py-3 rounded font-semibold text-sm md:text-base hover:bg-gray-800">
+              {t("learn_more").toUpperCase()}
+            </button>
+          </Link>
         </div>
       </div>
 

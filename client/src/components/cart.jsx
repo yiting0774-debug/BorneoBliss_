@@ -3,11 +3,11 @@ import { FaTrash } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import emptyImage from "../assets/empty.webp";
 import { useTranslation } from "react-i18next";
+import { IoCloseOutline } from "react-icons/io5";
 
 export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const today = new Date().toISOString().split("T")[0];
   const [selectedIndex, setSelectedIndex] = useState(null);
 
   useEffect(() => {
@@ -20,14 +20,14 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
 
   const handleCheckout = () => {
     if (selectedIndex === null) {
-      alert("Please select one item to checkout.");
+      alert(t("c.selectOne"));
       return;
     }
 
     const selectedItem = cartItems[selectedIndex];
 
     if (!selectedItem.date) {
-      alert("Please select a date for the selected item.");
+      alert(t("c.selectDate"));
       return;
     }
 
@@ -39,9 +39,9 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       price: selectedItem.price,
       image: selectedItem.image,
       quantity: selectedItem.quantity,
-      date: selectedItem.date || today,
     };
 
+    localStorage.setItem("restoreBookingData", JSON.stringify(formattedItem));
     localStorage.setItem("selectedTour", JSON.stringify([formattedItem]));
     navigate("/book_tour");
   };
@@ -69,12 +69,6 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
     }
 
     updated[index] = item;
-    setCartItems(updated);
-  };
-
-  const handleDateChange = (index, value) => {
-    const updated = [...cartItems];
-    updated[index].date = value;
     setCartItems(updated);
   };
 
@@ -113,7 +107,7 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       <div className="p-4 border-b bg-white flex justify-between items-center">
         <h2 className="text-xl font-semibold">{t("c.title")}</h2>
         <button onClick={onClose} className="text-gray-500 hover:text-black">
-          ✕
+          <IoCloseOutline />
         </button>
       </div>
 
@@ -152,19 +146,9 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
                     <p className="font-semibold leading-snug">
                       {item.name}{" "}
                       <span className="text-xs text-gray-500">
-                        ({isTour ? "tour" : "package"})
+                        ({t(isTour ? "tour" : "pkg")})
                       </span>
                     </p>
-
-                    <input
-                      type="date"
-                      value={item.date}
-                      onChange={(e) =>
-                        handleDateChange(index, e.target.value)
-                      }
-                      min={today}
-                      className="w-full text-sm border rounded px-2 py-1 mt-1"
-                    />
 
                     <div className="flex items-center justify-between mt-2">
                       <div className="flex items-center gap-1">

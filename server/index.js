@@ -1658,11 +1658,10 @@ app.post("/feedback_manage", (req, res) => {
   }
 });
 
-//Payment_Confirmation
+// GET /payment_confirmation
 app.get("/payment_confirmation", (req, res) => {
   const user = req.session.user;
   const booking_id = req.query.booking_id;
-  const bookable_type = req.query.bookable_type || "tour"; // default to 'tour'
 
   if (!user) {
     return res.status(401).json({ success: false, message: "Unauthorized" });
@@ -1672,51 +1671,78 @@ app.get("/payment_confirmation", (req, res) => {
     return res.status(400).json({ success: false, message: "Missing booking ID" });
   }
 
-  let query = "";
-  if (bookable_type === "package") {
-    query = `
-      SELECT b.*, p.name AS package_name, p.price AS package_price
-      FROM bookings b
-      JOIN packages p ON b.bookable_id = p.package_id
-      WHERE b.booking_id = ? AND b.bookable_type = 'package'
-    `;
-  } else {
-    query = `
-      SELECT b.*, t.name AS tour_name, t.price AS tour_price
-      FROM bookings b
-      JOIN tours t ON b.bookable_id = t.tour_id
-      WHERE b.booking_id = ? AND b.bookable_type = 'tour'
-    `;
-  }
+  // First, detect bookable_type
+  const detectTypeQuery = `
+    SELECT bookable_type FROM bookings 
+    WHERE booking_id = ? AND user_id = ?
+  `;
 
-  db.query(query, [booking_id], (err, result) => {
+  db.query(detectTypeQuery, [booking_id, user.user_id], (err, typeResult) => {
     if (err) {
-      return res.status(500).json({ success: false, message: 'DB error', error: err.message });
+      return res.status(500).json({ success: false, message: 'DB error (detect type)', error: err.message });
     }
 
-    if (result.length === 0) {
-      return res.status(404).json({ success: false, message: "Booking not found" });
+    if (typeResult.length === 0) {
+      return res.status(404).json({ success: false, message: "Booking not found or unauthorized" });
     }
 
-    const b = result[0];
-    const price = b.tour_price || b.package_price;
+    const bookable_type = typeResult[0].bookable_type;
+    let query = "";
+    let values = [];
 
-    res.json({
-      success: true,
-      booking: {
-        tour_name: b.tour_name,
-        tour_price: b.tour_price,
-        package_name: b.package_name,
-        package_price: b.package_price,
-        ticket_count: b.ticket_count,
-        check_in_date: b.check_in_date,
-        check_out_date: b.check_out_date,
-        total_cost: b.ticket_count * price,
-      },
+    if (bookable_type === "package") {
+      query = `
+        SELECT b.*, p.package_id, p.name AS package_name, p.price AS package_price, p.image_path
+        FROM bookings b
+        JOIN packages p ON b.bookable_id = p.package_id
+        WHERE b.booking_id = ? AND b.user_id = ?
+      `;
+      values = [booking_id, user.user_id];
+    } else {
+      query = `
+        SELECT b.*, t.tour_id, t.name AS tour_name, t.price AS tour_price, t.image_path
+        FROM bookings b
+        JOIN tours t ON b.bookable_id = t.tour_id
+        WHERE b.booking_id = ? AND b.user_id = ?
+      `;
+      values = [booking_id, user.user_id];
+    }
+
+    db.query(query, values, (err, result) => {
+      if (err) {
+        return res.status(500).json({ success: false, message: 'DB error (booking fetch)', error: err.message });
+      }
+
+      if (result.length === 0) {
+        return res.status(404).json({ success: false, message: "Booking details not found" });
+      }
+
+      const b = result[0];
+      const price = b.tour_price || b.package_price;
+
+      res.json({
+        success: true,
+        booking: {
+          booking_id: b.booking_id,
+          bookable_type,
+          package_id: b.package_id,
+          tour_id: b.tour_id,
+          package_name: b.package_name,
+          package_price: b.package_price,
+          tour_name: b.tour_name,
+          tour_price: b.tour_price,
+          ticket_count: b.ticket_count,
+          check_in_date: b.check_in_date,
+          check_out_date: b.check_out_date,
+          total_cost: b.ticket_count * price,
+          image_path: b.image_path || null, // ✅ Include image path for frontend
+        },
+      });
     });
   });
 });
 
+// POST /payment_confirmation
 app.post("/payment_confirmation", (req, res) => {
   const user = req.session.user;
 
@@ -1724,13 +1750,22 @@ app.post("/payment_confirmation", (req, res) => {
     return res.status(401).json({ success: false, message: "Unauthorized" });
   }
 
-  const { booking_id, amount, method, bankName, accountNumber, remarks } =
-    req.body;
+  const {
+    booking_id,
+    amount,
+    method,
+    bank_name,
+    bank_code,
+    account_number,
+    remarks,
+    cardNumber,
+    expiryDate,
+    cvv,
+    nameOnCard
+  } = req.body;
 
   if (!booking_id || !amount || !method) {
-    return res
-      .status(400)
-      .json({ success: false, message: "Missing required fields" });
+    return res.status(400).json({ success: false, message: "Missing required fields" });
   }
 
   const query = `
@@ -1964,13 +1999,13 @@ app.get("/view_booking", (req, res) => {
       });
     }
 
-    if (results.length > 0) {
-      console.log("Sample booking:", {
-        booking_id: results[0].booking_id,
-        admin_id: results[0].admin_id,
-        admin_name: results[0].admin_name,
-      });
-    }
+    // if (results.length > 0) {
+    //   console.log("Sample booking:", {
+    //     booking_id: results[0].booking_id,
+    //     admin_id: results[0].admin_id,
+    //     admin_name: results[0].admin_name,
+    //   });
+    // }
 
     res.json({
       success: true,
@@ -2298,6 +2333,31 @@ app.get("/delete_package", async (req, res) => {
           return res.send("Package and image deleted successfully");
         }
       );
+    }
+  );
+});
+
+// GET package discount by promo_code
+app.get("/package_discounts", (req, res) => {
+  const promo_code = req.query.promo_code;
+
+  if (!promo_code) {
+    return res.status(400).json({ success: false, message: "Missing promo_code" });
+  }
+
+  db.query(
+    "SELECT * FROM package_discounts WHERE promo_code = ? LIMIT 1",
+    [promo_code],
+    (err, results) => {
+      if (err) {
+        return res.status(500).json({ success: false, message: "Database error", error: err });
+      }
+
+      if (results.length === 0) {
+        return res.status(404).json({ success: false, message: "Promo code not found" });
+      }
+
+      res.json({ success: true, discount: results[0] });
     }
   );
 });
@@ -3218,6 +3278,15 @@ app.delete("/discounts/:id", async (req, res) => {
 //     }
 //   );
 // });
+
+// All tours
+app.get("/tours", (req, res) => {
+  const query = "SELECT * FROM tours";
+  db.query(query, (err, results) => {
+    if (err) return res.status(500).json({ message: "Error fetching tours" });
+    res.json(results);
+  });
+});
 
 // Tour details
 app.get("/tours/:id", (req, res) => {

@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams, Link } from "react-router-dom";
 import data from "../data";
-import { ArrowLeft } from "lucide-react";
+import { FaArrowLeft } from "react-icons/fa";
 
 // Reusable Badge component
 const Badge = ({ children, className = "" }) => (
@@ -36,7 +36,7 @@ const BlogDetail = () => {
           to="/Blogs"
           className="inline-flex items-center text-sm text-blue-600 hover:underline mb-6"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
+          <FaArrowLeft className="w-4 h-4 mr-2" />
           Back to Blog
         </Link>
 

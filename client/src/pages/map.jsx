@@ -1,7 +1,17 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Map from "../components/maps";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import data from "../data";
+
+const allTours = [
+  ...data.en.adventures,
+  ...data.en.culture,
+  ...data.en.nature,
+].map(tour => ({
+  name: tour.name,
+  location: tour.location,
+}));
 
 const categories = [
     {
@@ -48,34 +58,87 @@ export default function MapPage() {
 
     const handleSearchInit = () => {
         const input = document.getElementById("autocomplete-input");
-        const autocomplete = new window.google.maps.places.Autocomplete(input);
-        autocomplete.bindTo("bounds", mapInstance);
-        autocomplete.setFields(["place_id", "geometry", "name", "formatted_address"]);
 
-        autocomplete.addListener("place_changed", () => {
-            const place = autocomplete.getPlace();
-            if (!place.geometry || !place.geometry.location) return;
-            mapInstance.panTo(place.geometry.location);
-            mapInstance.setZoom(14);
-            infoWindow.setContent(`<div><strong>${place.name}</strong><br>${place.formatted_address}</div>`);
-            infoWindow.setPosition(place.geometry.location);
-            infoWindow.open(mapInstance);
+        const datalistId = "tour-autocomplete-list";
+        if (!document.getElementById(datalistId)) {
+            const dataList = document.createElement("datalist");
+            dataList.id = datalistId;
+            allTours.forEach(tour => {
+                const option = document.createElement("option");
+                option.value = `${tour.name} - ${tour.location}`;
+                dataList.appendChild(option);
+            });
+            document.body.appendChild(dataList);
+            input.setAttribute("list", datalistId);
+        }
+
+        input.addEventListener("change", async () => {
+            const selectedText = input.value;
+            const selectedTour = allTours.find(t =>
+                selectedText.includes(t.name)
+            );
+
+            if (!selectedTour) return;
+
+            const geocoder = new window.google.maps.Geocoder();
+            geocoder.geocode({ address: selectedTour.location }, (results, status) => {
+                if (status === "OK" && results[0]) {
+                    const loc = results[0].geometry.location;
+
+                    // Pan and zoom to the location
+                    mapInstance.panTo(loc);
+                    mapInstance.setZoom(14);
+
+                    // Clear any existing temporary marker
+                    if (window.searchMarker) {
+                        window.searchMarker.setMap(null);
+                    }
+
+                    // Create and store a new marker
+                    const marker = new window.google.maps.Marker({
+                        position: loc,
+                        map: mapInstance,
+                        title: selectedTour.name,
+                        animation: window.google.maps.Animation.DROP,
+                    });
+                    window.searchMarker = marker;
+
+                    // Open info window
+                    infoWindow.setContent(
+                        `<div><strong>${selectedTour.name}</strong><br>${selectedTour.location}</div>`
+                    );
+                    infoWindow.setPosition(loc);
+                    infoWindow.open(mapInstance, marker);
+                } else {
+                    alert("Location not found on map.");
+                }
+            });
         });
     };
 
+    useEffect(() => {
+        return () => {
+            if (window.searchMarker) {
+                window.searchMarker.setMap(null);
+                window.searchMarker = null;
+            }
+        };
+    }, []);
+
     return (
         <div className="w-full h-screen flex bg-[#FFFFF7] relative">
-            {/* ✕ Top-Left Exit Button */}
-            <button
-                onClick={() => navigate("/")}
-                className="absolute top-4 left-4 z-50 text-gray-600 hover:text-red-600 bg-white shadow px-3 py-1 rounded"
-                aria-label="Exit Map Page"
-            >
-                ✕
-            </button>
-
             {/* Sidebar */}
-            <div className="w-[300px] p-4 bg-white shadow-lg z-10 h-full">
+            <div className="w-[300px] p-4 bg-[var(--color-quaternary-medium)] shadow-lg z-10 h-full flex flex-col">
+                <div className="flex justify-items-start mb-4">
+                    <button
+                        onClick={() => navigate("/")}
+                        className="font-bold text-[var(--color-primary)] hover:text-[var(--color-accent)] bg-[var(--color-tertiary)] hover:bg-[var(--color-secondary)] px-2 py-1 rounded-full"
+                        aria-label="Exit Map Page"
+                    >
+                        ✕
+                    </button>
+                </div>
+
                 {/* Search Bar */}
                 <div className="mb-6">
                     <label htmlFor="autocomplete-input" className="block text-sm font-medium mb-1">
@@ -85,7 +148,7 @@ export default function MapPage() {
                         id="autocomplete-input"
                         type="text"
                         placeholder="Search Borneo places..."
-                        className="w-full p-2 rounded border shadow"
+                        className="w-full p-2 rounded border shadow bg-white"
                         onFocus={handleSearchInit}
                     />
                 </div>
@@ -93,7 +156,7 @@ export default function MapPage() {
                 {/* Filter Panel */}
                 <div>
                     <h4 className="font-semibold mb-2">
-                        {t("filter")} {t("categories")}
+                        {t("filter")}
                     </h4>
                     {categories.map((cat) => (
                         <div key={cat.name} className="mb-1">

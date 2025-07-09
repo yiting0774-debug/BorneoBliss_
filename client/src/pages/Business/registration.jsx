@@ -14,56 +14,27 @@ const SvgIcons = () => (
     <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
       <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
     </symbol>
-    <symbol
-      id="exclamation-triangle-fill"
-      fill="currentColor"
-      viewBox="0 0 16 16"
-    >
+    <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
       <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
     </symbol>
   </svg>
 );
 
-const Notification = ({ message }) =>
-  message.text && (
-    <div
-      className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)]
-      px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2
-      ${
-        message.type === "success"
-          ? "bg-green-100 text-green-900 border border-green-300"
-          : "bg-red-100 text-red-900 border border-red-300"
-      }`}
-    >
-      <svg className="w-5 h-5" fill="currentColor">
-        <use
-          xlinkHref={`#${
-            message.type === "success"
-              ? "check-circle-fill"
-              : "exclamation-triangle-fill"
-          }`}
-        />
-      </svg>
-      <span>{message.text}</span>
-    </div>
-  );
+const Notification = ({ message }) => message.text && (
+  <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)] px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2 ${
+    message.type === "success" ? "bg-green-100 text-green-900 border border-green-300" : "bg-red-100 text-red-900 border border-red-300"
+  }`}>
+    <svg className="w-5 h-5" fill="currentColor">
+      <use xlinkHref={`#${message.type === "success" ? "check-circle-fill" : "exclamation-triangle-fill"}`} />
+    </svg>
+    <span>{message.text}</span>
+  </div>
+);
 
-function InputField({
-  id,
-  label,
-  type = "text",
-  value,
-  onChange,
-  required = false,
-  error,
-  onBlur,
-}) {
+function InputField({ id, label, type = "text", value, onChange, required = false, error, onBlur }) {
   return (
     <div>
-      <label
-        htmlFor={id}
-        className="block text-sm font-medium text-gray-700 mb-1"
-      >
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -72,9 +43,7 @@ function InputField({
         value={value}
         onChange={onChange}
         onBlur={onBlur}
-        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${
-          error ? "border-red-500" : "border-gray-300"
-        }`}
+        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${error ? "border-red-500" : "border-gray-300"}`}
         required={required}
       />
       {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
@@ -84,14 +53,9 @@ function InputField({
 
 function Section({ title, subtitle, step, children }) {
   return (
-    <section
-      className="py-10 px-4 md:px-0 border-b bg-[var(--color-quaternary)]"
-      data-step={step}
-    >
+    <section className="py-10 px-4 md:px-0 border-b border-[var(--color-tertiary)] bg-[var(--color-quaternary)]" data-step={step}>
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">
-          {title}
-        </h2>
+        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">{title}</h2>
         <p className="text-sm text-gray-600 mb-4">{subtitle}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{children}</div>
       </div>
@@ -100,6 +64,7 @@ function Section({ title, subtitle, step, children }) {
 }
 
 function StepActions({ step, setStep, isFinal = false, onNext }) {
+  const { t } = useTranslation();
   return (
     <div className="mt-8 flex justify-between col-span-2">
       {step > 1 && (
@@ -108,7 +73,7 @@ function StepActions({ step, setStep, isFinal = false, onNext }) {
           onClick={() => setStep(step - 1)}
           className="px-5 py-2 border rounded bg-gray-200 hover:bg-gray-300"
         >
-          Back
+          {t("back")}
         </button>
       )}
       <div className="flex-1" />
@@ -118,14 +83,14 @@ function StepActions({ step, setStep, isFinal = false, onNext }) {
           onClick={onNext}
           className="px-6 py-2 bg-[var(--color-primary)] text-white rounded hover:bg-blue-900"
         >
-          Next
+          {t("next")}
         </button>
       ) : (
         <button
           type="submit"
           className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
         >
-          Submit
+          {t("submit")}
         </button>
       )}
     </div>
@@ -163,7 +128,6 @@ export default function BusinessRegister() {
   const [touched, setTouched] = useState({});
   const [countryid, setCountryid] = useState(0);
   const [stateid, setStateid] = useState(0);
-  // const [countryCode, setCountryCode] = useState('');
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -182,20 +146,12 @@ export default function BusinessRegister() {
     4: ["password", "confirm_password", "security_question", "security_answer"],
   };
 
-  const securityQuestions = [
-    t("What was your first pet's name?"),
-    t("What was the name of your first school?"),
-    t("What is your mother's maiden name?"),
-    t("What city were you born in?"),
-    t("What is your favorite book?"),
-  ];
-
   const allowedDomains = ["gmail.com", "hotmail.com", "yahoo.com"];
 
   const validateField = (field, value) => {
     if (!value || typeof value !== "string" || !value.trim()) {
       if (requiredFieldsByStep[step].includes(field)) {
-        return t("This field is required.");
+        return t("Business.validation.required");
       }
       return "";
     }
@@ -203,23 +159,24 @@ export default function BusinessRegister() {
     if (field === "email" || field === "contact_email") {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       const domain = value.split("@")[1]?.toLowerCase();
-      if (!emailRegex.test(value)) return t("Invalid email format.");
+      if (!emailRegex.test(value)) return t("Business.validation.invalid_email");
       if (!allowedDomains.includes(domain))
-        return t("Only Gmail, Hotmail, or Yahoo emails are allowed.");
+        return t("Business.validation.invalid_domain");
     }
 
     if (field === "business_reg_number" && !/^\d+$/.test(value)) {
-      return t("Registration number must contain only numbers.");
+      return t("Business.validation.invalid_reg_number");
     }
 
     if (field === "account_manager" && !/^\d+$/.test(value)) {
-      return t("Account manager ID must contain only numbers.");
+      return t("Business.validation.invalid_manager_id");
     }
 
     if (field === "password" && value.length < 8)
-      return t("Password must be at least 8 characters.");
+      return t("Business.validation.password_length");
+
     if (field === "confirm_password" && value !== formData.password)
-      return t("Passwords do not match.");
+      return t("Business.validation.password_mismatch");
 
     return "";
   };
@@ -253,7 +210,7 @@ export default function BusinessRegister() {
       if (digits.length < 9 || digits.length > 10) {
         setErrors((prev) => ({
           ...prev,
-          phone: "Phone number must be exactly 10 digits.",
+          phone: t("Business.validation.invalid_phone"),
         }));
       } else {
         setErrors((prev) => ({ ...prev, phone: "" }));
@@ -269,7 +226,7 @@ export default function BusinessRegister() {
       if (digits.length < 9 || digits.length > 10) {
         setErrors((prev) => ({
           ...prev,
-          contact_phone: "Phone number must be exactly 10 digits.",
+          contact_phone: t("Business.validation.invalid_phone"),
         }));
       } else {
         setErrors((prev) => ({ ...prev, contact_phone: "" }));
@@ -279,7 +236,7 @@ export default function BusinessRegister() {
 
   const fetchPostalCode = async (country, city) => {
     if (!country || !city) {
-      setPostalCodeError("Please select both country and city first");
+      setPostalCodeError(t("Business.postal_error"));
       return null;
     }
 
@@ -325,7 +282,7 @@ export default function BusinessRegister() {
       return postalCode;
     } catch (error) {
       console.error("Postal code detection failed:", error);
-      setPostalCodeError(`Could not detect postal code: ${error.message}`);
+      setPostalCodeError(`${t("Business.messages.submit_failed")}: ${error.message}`);
       return null;
     } finally {
       setIsDetectingPostalCode(false);
@@ -368,34 +325,36 @@ export default function BusinessRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-  const submissionErrors = {};
-  Object.keys(requiredFieldsByStep).flatMap(step => requiredFieldsByStep[step]).forEach(field => {
-    const error = validateField(field, formData[field]);
-    if (error) submissionErrors[field] = error;
-  });
+    const submissionErrors = {};
+    Object.keys(requiredFieldsByStep)
+      .flatMap(step => requiredFieldsByStep[step])
+      .forEach(field => {
+        const error = validateField(field, formData[field]);
+        if (error) submissionErrors[field] = error;
+      });
 
-  if (Object.keys(submissionErrors).length > 0) {
-    setErrors(submissionErrors);
-    setTouched(Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true])));
-    setMessage({ type: 'error', text: 'Please fix all errors before submitting' });
-    return;
-  }
+    if (Object.keys(submissionErrors).length > 0) {
+      setErrors(submissionErrors);
+      setTouched(Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true])));
+      setMessage({ type: 'error', text: t("Business.messages.submit_error") });
+      return;
+    }
 
-  try {
-    const res = await axios.post('http://localhost:5174/business/registration', {
-      ...formData,
-      name: formData.company_name,
-    });
+    try {
+      const res = await axios.post('http://localhost:5174/business/registration', {
+        ...formData,
+        name: formData.company_name,
+      });
 
-    setMessage({ type: 'success', text: res.data.message || 'Registration successful!' });
-  } catch (error) {
-    console.error("Submission error:", error.response?.data || error.message);
-    setMessage({ 
-      type: 'error', 
-      text: error.response?.data?.message || 'Registration failed. Please try again.' 
-    });
-  }
-}; 
+      setMessage({ type: 'success', text: res.data.message || t("Business.messages.submit_success") });
+    } catch (error) {
+      console.error("Submission error:", error.response?.data || error.message);
+      setMessage({
+        type: 'error',
+        text: error.response?.data?.message || t("Business.messages.submit_failed")
+      });
+    }
+  };
 
   useEffect(() => {
     if (message.text) {
@@ -409,17 +368,17 @@ export default function BusinessRegister() {
       <Header variant="register" />
       <SvgIcons />
       <Notification message={message} />
-      
+
       <form onSubmit={handleSubmit}>
         {step === 1 && (
           <Section
             step={1}
-            title="Company Information"
-            subtitle="Provide details about your company"
+            title={t("Business.step1_title")}
+            subtitle={t("Business.step1_subtitle")}
           >
             <InputField
               id="company_name"
-              label="Company Name"
+              label={t("Business.company_name")}
               value={formData.company_name}
               onChange={updateField("company_name")}
               onBlur={() => handleBlur("company_name")}
@@ -429,7 +388,7 @@ export default function BusinessRegister() {
 
             <InputField
               id="business_reg_number"
-              label="Registration Number"
+              label={t("Business.registration_number")}
               value={formData.business_reg_number}
               onChange={updateField("business_reg_number")}
               onBlur={() => handleBlur("business_reg_number")}
@@ -440,7 +399,7 @@ export default function BusinessRegister() {
             <InputField
               id="email"
               type="email"
-              label="Company Email"
+              label={t("Business.company_email")}
               value={formData.email}
               onChange={updateField("email")}
               onBlur={() => handleBlur("email")}
@@ -450,14 +409,14 @@ export default function BusinessRegister() {
 
             <div>
               <label className="block text-sm mb-1">
-                Phone Number <span className="text-red-500">*</span>
+                {t("Business.phone_number")} <span className="text-red-500">*</span>
               </label>
               <PhoneInput
                 defaultCountry="MY"
                 value={formData.phone}
                 onChange={handlePhoneChange}
                 onBlur={() => handleBlur("phone")}
-                className={`w-full border px-3 py-2 rounded ${
+                className={`w-full border px-3 py-2 bg-white rounded ${
                   errors.phone ? "border-red-500" : ""
                 }`}
                 limitMaxLength
@@ -469,7 +428,7 @@ export default function BusinessRegister() {
 
             <InputField
               id="description"
-              label="Description of Services"
+              label={t("Business.description")}
               value={formData.description}
               onChange={updateField("description")}
               onBlur={() => handleBlur("description")}
@@ -479,10 +438,10 @@ export default function BusinessRegister() {
 
             <div>
               <label className="block text-sm mb-1">
-                Business Type <span className="text-red-500">*</span>
+                {t("Business.type")} <span className="text-red-500">*</span>
               </label>
               <div className="flex gap-2">
-                {["Tour Operator", "Travel Agency", "Hotel"].map((type) => (
+                {t("Business.types", { returnObjects: true }).map((type) => (
                   <button
                     key={type}
                     type="button"
@@ -501,9 +460,7 @@ export default function BusinessRegister() {
                 ))}
               </div>
               {touched.business_type && errors.business_type && (
-                <p className="text-red-600 text-sm mt-1">
-                  {errors.business_type}
-                </p>
+                <p className="text-red-600 text-sm mt-1">{errors.business_type}</p>
               )}
             </div>
 
@@ -514,12 +471,12 @@ export default function BusinessRegister() {
         {step === 2 && (
           <Section
             step={2}
-            title="Address"
-            subtitle="Enter company's address details"
+            title={t("Business.step2_title")}
+            subtitle={t("Business.step2_subtitle")}
           >
             <InputField
               id="street"
-              label="Street"
+              label={t("Business.street")}
               value={formData.street}
               onChange={updateField("street")}
               onBlur={() => handleBlur("street")}
@@ -527,10 +484,9 @@ export default function BusinessRegister() {
               required
             />
 
-            {/* Country Select */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Country <span className="text-red-500">*</span>
+                {t("Business.country")} <span className="text-red-500">*</span>
               </label>
               <CountrySelect
                 onChange={(e) => {
@@ -542,11 +498,10 @@ export default function BusinessRegister() {
                     postal_code: "",
                   }));
                   setCountryid(e.id);
-                  // setCountryCode(e.iso2);
-                  setErrors(prev => ({ ...prev, country: '', state: '', city: '' }));
+                  setErrors((prev) => ({ ...prev, country: "", state: "", city: "" }));
                 }}
-                placeHolder="Select Country"
-                className={`w-full px-3 py-2 border ${
+                placeHolder={t("Business.country")}
+                className={`w-full px-3 py-2 border bg-white ${
                   errors.country ? "border-red-500" : "border-gray-300"
                 } rounded-md bg-white cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-30 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
@@ -557,10 +512,9 @@ export default function BusinessRegister() {
               )}
             </div>
 
-            {/* State Select */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                State <span className="text-red-500">*</span>
+                {t("Business.state")} <span className="text-red-500">*</span>
               </label>
               <StateSelect
                 countryid={countryid}
@@ -574,14 +528,12 @@ export default function BusinessRegister() {
                   setStateid(e.id);
                   setErrors((prev) => ({ ...prev, state: "", city: "" }));
                 }}
-                placeHolder="Select State"
+                placeHolder={t("Business.state")}
                 disabled={!countryid}
-                className={`w-full px-3 py-2 border ${
+                className={`w-full px-3 py-2 border  bg-white ${
                   errors.state ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !countryid
-                    ? "bg-gray-100 cursor-not-allowed"
-                    : "bg-white cursor-pointer"
+                  !countryid ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -591,27 +543,24 @@ export default function BusinessRegister() {
               )}
             </div>
 
-            {/* City Select */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                City <span className="text-red-500">*</span>
+                {t("Business.city")} <span className="text-red-500">*</span>
               </label>
               <CitySelect
                 countryid={countryid}
                 stateid={stateid}
                 onChange={async (e) => {
                   await handleCitySelect(e.name);
-                  handleBlur('city');
-                  setErrors(prev => ({ ...prev, city: '' }));
+                  handleBlur("city");
+                  setErrors((prev) => ({ ...prev, city: "" }));
                 }}
-                placeHolder="Select City"
+                placeHolder={t("Business.city")}
                 disabled={!stateid}
-                className={`w-full px-3 py-2 border ${
+                className={`w-full px-3 py-2 border  bg-white ${
                   errors.city ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !stateid
-                    ? "bg-gray-100 cursor-not-allowed"
-                    : "bg-white cursor-pointer"
+                  !stateid ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -624,13 +573,11 @@ export default function BusinessRegister() {
             <div className="relative">
               <InputField
                 id="postal_code"
-                label="Postal Code"
+                label={t("Business.postal_code")}
                 value={formData.postal_code}
                 onChange={updateField("postal_code")}
                 onBlur={() => handleBlur("postal_code")}
-                error={
-                  (touched.postal_code && errors.postal_code) || postalCodeError
-                }
+                error={(touched.postal_code && errors.postal_code) || postalCodeError}
                 required
               />
               <div className="flex items-center gap-2 mt-1">
@@ -638,15 +585,10 @@ export default function BusinessRegister() {
                   type="button"
                   onClick={async () => {
                     if (!formData.country || !formData.city) {
-                      setPostalCodeError(
-                        "Please select country and city first"
-                      );
+                      setPostalCodeError(t("Business.postal_error"));
                       return;
                     }
-                    const postalCode = await fetchPostalCode(
-                      formData.country,
-                      formData.city
-                    );
+                    const postalCode = await fetchPostalCode(formData.country, formData.city);
                     if (postalCode) {
                       setFormData((prev) => ({
                         ...prev,
@@ -660,14 +602,11 @@ export default function BusinessRegister() {
                   }`}
                 >
                   {isDetectingPostalCode
-                    ? "Detecting..."
-                    : "Detect Postal Code"}
+                    ? t("Business.detecting_postal")
+                    : t("Business.detect_postal")}
                 </button>
                 {isDetectingPostalCode && (
-                  <svg
-                    className="animate-spin h-4 w-4 text-blue-600"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg className="animate-spin h-4 w-4 text-blue-600" viewBox="0 0 24 24">
                     <circle
                       className="opacity-25"
                       cx="12"
@@ -684,9 +623,7 @@ export default function BusinessRegister() {
                   </svg>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-1">
-                We'll try to detect the postal code based on your selected city.
-              </p>
+              <p className="text-xs text-gray-500 mt-1">{t("Business.postal_note")}</p>
             </div>
 
             <StepActions step={step} setStep={setStep} onNext={handleNext} />
@@ -696,12 +633,12 @@ export default function BusinessRegister() {
         {step === 3 && (
           <Section
             step={3}
-            title="Personal Information"
-            subtitle="Account manager details"
+            title={t("Business.step3_title")}
+            subtitle={t("Business.step3_subtitle")}
           >
             <InputField
               id="full_name"
-              label="Full Name"
+              label={t("Business.full_name")}
               value={formData.full_name}
               onChange={updateField("full_name")}
               onBlur={() => handleBlur("full_name")}
@@ -711,7 +648,7 @@ export default function BusinessRegister() {
 
             <InputField
               id="role"
-              label="Role"
+              label={t("Business.role")}
               value={formData.role}
               onChange={updateField("role")}
               onBlur={() => handleBlur("role")}
@@ -721,7 +658,7 @@ export default function BusinessRegister() {
             <InputField
               id="contact_email"
               type="email"
-              label="Contact Email"
+              label={t("Business.contact_email")}
               value={formData.contact_email}
               onChange={updateField("contact_email")}
               onBlur={() => handleBlur("contact_email")}
@@ -731,28 +668,26 @@ export default function BusinessRegister() {
 
             <div>
               <label className="block text-sm mb-1">
-                Contact Phone <span className="text-red-500">*</span>
+                {t("Business.contact_phone")} <span className="text-red-500">*</span>
               </label>
               <PhoneInput
                 defaultCountry="MY"
                 value={formData.contact_phone}
                 onChange={handleContactPhoneChange}
                 onBlur={() => handleBlur("contact_phone")}
-                className={`w-full border px-3 py-2 rounded ${
+                className={`w-full  bg-white border px-3 py-2 rounded ${
                   errors.contact_phone ? "border-red-500" : ""
                 }`}
                 limitMaxLength
               />
               {touched.contact_phone && errors.contact_phone && (
-                <p className="text-red-600 text-sm mt-1">
-                  {errors.contact_phone}
-                </p>
+                <p className="text-red-600 text-sm mt-1">{errors.contact_phone}</p>
               )}
             </div>
 
             <InputField
               id="account_manager"
-              label="Account Manager ID"
+              label={t("Business.account_manager_id")}
               value={formData.account_manager}
               onChange={updateField("account_manager")}
               onBlur={() => handleBlur("account_manager")}
@@ -764,85 +699,76 @@ export default function BusinessRegister() {
           </Section>
         )}
 
-{step === 4 && (
-  <Section step={4} title="Security Information" subtitle="Ensure your account is secure">
+        {step === 4 && (
+          <Section
+            step={4}
+            title={t("Business.step4_title")}
+            subtitle={t("Business.step4_subtitle")}
+          >
+            <div className="mb-6">
+              <InputField
+                id="password"
+                type="password"
+                label={t("Business.create_password")}
+                value={formData.password}
+                onChange={updateField("password")}
+                onBlur={() => handleBlur("password")}
+                error={touched.password && errors.password}
+                required
+              />
+            </div>
 
-    {/* Create Password */}
-    <div className="mb-6">
-      <InputField
-        id="password"
-        type="password"
-        label="Create Password"
-        value={formData.password}
-        onChange={updateField('password')}
-        onBlur={() => handleBlur('password')}
-        error={touched.password && errors.password}
-        required
-      />
-    </div>
-
-    {/* Confirm Password with Toggle Icon */}
-    <div className="mb-6 relative">
-      <InputField
-        id="confirm_password"
-        type={showConfirmPassword ? "text" : "password"}
-        label="Confirm Password"
-        value={formData.confirm_password}
-        onChange={updateField('confirm_password')}
-        onBlur={() => handleBlur('confirm_password')}
-        error={touched.confirm_password && errors.confirm_password}
-        required
-        className="pr-12" // enough padding for the icon
-      />
-
-              {/* Toggle Button */}
+            <div className="mb-6 relative">
+              <InputField
+                id="confirm_password"
+                type={showConfirmPassword ? "text" : "password"}
+                label={t("Business.confirm_password")}
+                value={formData.confirm_password}
+                onChange={updateField("confirm_password")}
+                onBlur={() => handleBlur("confirm_password")}
+                error={touched.confirm_password && errors.confirm_password}
+                required
+                className="pr-12"
+              />
               <button
                 type="button"
                 className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label={
-                  showConfirmPassword ? "Hide password" : "Show password"
-                }
+                aria-label={showConfirmPassword ? t("Hide password") : t("Show password")}
               >
                 {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
             </div>
 
-            {/* Security Question */}
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Security Question <span className="text-red-500">*</span>
+                {t("Business.security_question")} <span className="text-red-500">*</span>
               </label>
               <select
                 value={formData.security_question}
                 onChange={updateField("security_question")}
                 onBlur={() => handleBlur("security_question")}
-                className={`w-full border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.security_question
-                    ? "border-red-500"
-                    : "border-gray-300"
+                className={`w-full bg-white border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
+                  errors.security_question ? "border-red-500" : "border-gray-300"
                 }`}
                 required
               >
-                <option value="">Select a security question</option>
-                {securityQuestions.map((question) => (
+                <option value="">{t("Business.security_question")}</option>
+                {t("Business.security_options", { returnObjects: true }).map((question) => (
                   <option key={question} value={question}>
                     {question}
                   </option>
                 ))}
               </select>
               {touched.security_question && errors.security_question && (
-                <p className="text-sm text-red-600 mt-1">
-                  {errors.security_question}
-                </p>
+                <p className="text-sm text-red-600 mt-1">{errors.security_question}</p>
               )}
             </div>
 
-            {/* Security Answer */}
             <div className="mb-6">
               <InputField
                 id="security_answer"
-                label="Security Answer"
+                label={t("Business.security_answer")}
                 value={formData.security_answer}
                 onChange={updateField("security_answer")}
                 onBlur={() => handleBlur("security_answer")}
@@ -851,13 +777,7 @@ export default function BusinessRegister() {
               />
             </div>
 
-            {/* Navigation Buttons */}
-            <StepActions
-              step={step}
-              setStep={setStep}
-              isFinal
-              onNext={handleNext}
-            />
+            <StepActions step={step} setStep={setStep} isFinal onNext={handleNext} />
           </Section>
         )}
       </form>

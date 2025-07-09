@@ -6,7 +6,7 @@ import Logo from "../assets/Logo.png";
 import Personal from "../assets/personal.png";
 import Business from "../assets/business.png";
 import { IoClose } from "react-icons/io5";
-import Background from "../assets/travel.jpg";
+import Background from "../assets/travel.png";
 import { useTranslation } from "react-i18next";
 
 export default function Register() {
@@ -123,10 +123,10 @@ export default function Register() {
                   <p className="font-semibold text-sm pt-20 relative">
                     {t("personal_register")}
                     <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                      <span className="relative bg-gray-800 text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[220px] text-center block">
+                      <span className="relative bg-[var(--color-primary)] text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[520px] text-center block">
                         Ideal for individual travelers looking for personal
                         getaway planning tools.
-                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-gray-800 rotate-45"></span>
+                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-[var(--color-primary)] rotate-45"></span>
                       </span>
                     </span>
                   </p>
@@ -150,10 +150,10 @@ export default function Register() {
                   <p className="font-semibold text-sm pt-20 relative">
                     {t("business_register")}
                     <span className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                      <span className="relative bg-gray-800 text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[220px] text-center block">
+                      <span className="relative bg-[var(--color-primary)] text-white text-xs px-4 py-2 rounded-md shadow-md max-w-[220px] text-center block">
                         Best for travel agencies or companies planning group
                         trips with extra tools.
-                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-gray-800 rotate-45"></span>
+                        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-3 h-3 bg-[var(--color-primary)] rotate-45"></span>
                       </span>
                     </span>
                   </p>

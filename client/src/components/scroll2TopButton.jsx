@@ -3,6 +3,7 @@ import { FaChevronUp } from "react-icons/fa";
 
 export default function ScrollToTopButton() {
   const [isVisible, setIsVisible] = useState(false);
+  const [bottomOffset, setBottomOffset] = useState("24px");
   const progressRef = useRef(null);
 
   const radius = 60;
@@ -34,31 +35,41 @@ export default function ScrollToTopButton() {
     return () => window.removeEventListener("scroll", updateProgress);
   }, [circumference]);
 
+  useEffect(() => {
+    const checkChatbot = () => {
+      const chatbot = document.querySelector("df-messenger");
+      setBottomOffset(chatbot ? "96px" : "24px");
+    };
+
+    checkChatbot();
+
+    // Detect dynamically added chatbot
+    const observer = new MutationObserver(checkChatbot);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   return (
     <div
-      style={{ bottom: "90px", right: "28px" }}
-  className={`fixed z-[1001] h-[50px] w-[50px] rounded-full shadow-inner border-2 border-black/20 transition-all duration-200 ${
-    isVisible ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
-  }`}
-  onClick={scrollToTop}
-  aria-label="Scroll to top"
+      style={{ bottom: bottomOffset, right: "24px" }}
+      className={`fixed z-[1001] h-[50px] w-[50px] rounded-full shadow-inner border-2 border-black/20 transition-all duration-200 ${
+        isVisible ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-4"
+      }`}
+      onClick={scrollToTop}
+      aria-label="Scroll to top"
     >
       <div className="relative w-full h-full cursor-pointer group">
-        {/* Layer 1 */}
-        <div className="absolute inset-0 z-10 flex items-center justify-center text-[18px] font-bold text-[#1f2029] group-hover:opacity-0 transition-opacity duration-200">
+        <div className="absolute inset-0 z-10 flex items-center justify-center text-[18px] font-bold text-[#1f2029] transition-opacity duration-200">
           <FaChevronUp />
         </div>
-        
-        {/* Layer 2 */}
         <div className="absolute inset-0 z-20 flex items-center justify-center text-[18px] font-bold opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-gradient-to-br from-[#da2c4d] to-[#f8ab37] bg-clip-text text-transparent">
           <FaChevronUp />
         </div>
-
-        {/* Progress Ring */}
         <svg className="absolute inset-0 rotate-[-90deg]" viewBox="-2 -2 104 104">
           <path
             ref={progressRef}

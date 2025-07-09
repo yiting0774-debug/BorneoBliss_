@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
+import Loading from "../components/loading";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -371,7 +372,7 @@ const ViewBookings = () => {
   };
 
   if (loading)
-    return <div className="text-center py-8">Loading bookings...</div>;
+    return <Loading />
   if (error)
     return <div className="text-red-500 text-center py-8">{error}</div>;
 

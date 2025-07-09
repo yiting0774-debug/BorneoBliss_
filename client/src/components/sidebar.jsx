@@ -8,7 +8,6 @@ export default function Sidebar() {
   const [isMobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const pathname = location.pathname;
-  // const pathArray = pathname.substring(1).split("/");
 
   const role = "/admin";
 

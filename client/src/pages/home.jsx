@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import { FaChevronRight } from "react-icons/fa";
@@ -10,9 +10,21 @@ import { Autoplay, Pagination, Navigation } from "swiper/modules";
 import { useTranslation } from "react-i18next";
 import ScrollToTopButton from "../components/scroll2TopButton";
 import Chatbot from "../components/chatbot";
+import main from "../assets/bird.webp";
+import slide1 from "../assets/welcome.png";
+import slide2 from "../assets/flag.jpg";
+import slide3 from "../assets/deals.jpeg";
 
 export default function Home() {
   const { t } = useTranslation();
+  const [variant, setVariant] = useState("default");
+
+  useEffect(() => {
+    const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
+    if (isLoggedIn) {
+      setVariant("register");
+    }
+  }, []);
 
   const Card = ({ title, subtitle }) => (
     <div className="rounded overflow-hidden shadow border text-center p-4 bg-white">
@@ -24,33 +36,42 @@ export default function Home() {
   );
 
   return (
-    <div className="bg-[#FFFFF7]">
-      <Header variant="default" />
+    <div className="bg-[var(--color-quaternary)]">
+      <Header variant={variant} />
 
-      {/* Main Section */}
-      <div className="relative w-full">
+      {/* Hero Section */}
+      <div className="relative w-full min-h-[90vh] overflow-hidden">
+        {/* Background Image */}
         <img
-          src="src/assets/td1.jpg"
-          className="w-full h-[90vh] object-cover"
+          src={main}
           alt="Borneo landscape"
+          className="w-full h-full object-cover absolute inset-0 z-0"
         />
-        <div className="absolute inset-0 flex flex-col items-center justify-center text-white px-4 text-center">
-          <h1 className="text-7xl font-bold mb-4 drop-shadow-lg">
+
+        {/* Gradient Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-transparent z-10" />
+
+        {/* Text Content */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 z-20">
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white drop-shadow-md leading-tight font-heading">
             Discover the Beauty of Borneo
           </h1>
-          <p className="text-xl mb-6 max-w-xl drop-shadow">
-            Explore the wonders of Borneo through our curated travel
-            experiences.
+          <p className="mt-4 text-base md:text-xl text-white max-w-2xl drop-shadow-sm font-body">
+            Explore the wonders of Borneo through our curated travel experiences.
           </p>
-          <button className="bg-[#F47700] hover:bg-transparent hover:border-2 border-amber-600 hover:text-[#f47700] text-white font-semibold py-2 px-6 rounded inline-flex items-center shadow-md">
+          <button className="mt-6 bg-[#F47700] hover:bg-white hover:text-[#F47700] border-2 border-[#F47700] text-white font-accent py-2 px-6 rounded-full transition-all duration-300 shadow-md">
             {t("discover_more")}
-            <FaChevronRight className="ml-2" />
+            <FaChevronRight className="inline-block ml-2" />
           </button>
         </div>
       </div>
 
+      {/* Divider */}
+      <div className="w-full h-[200px]">
+      </div>
+
       {/* Slider */}
-      <div className="relative w-6xl h-full justify-center items-center m-auto">
+      <div className="relative w-full max-w-screen-xl mx-auto h-[500px] flex justify-center items-center">
         <Swiper
           centeredSlides={true}
           navigation
@@ -62,24 +83,41 @@ export default function Home() {
           pagination={{
             clickable: true,
           }}
-          className="w-full h-full mt-8"
+          className="w-full h-full"
         >
-          <SwiperSlide>hELLO</SwiperSlide>
-          <SwiperSlide>hELLO2</SwiperSlide>
-          <SwiperSlide>hELLO3</SwiperSlide>
-          <SwiperSlide>hELLO4</SwiperSlide>
+          <SwiperSlide>
+            <img
+              src={slide1}
+              alt="Welcome"
+              className="w-full h-full object-cover"
+            />
+          </SwiperSlide>
+          <SwiperSlide>
+            <img
+              src={slide2}
+              alt="flag"
+              className="w-full h-full object-cover"
+            />
+          </SwiperSlide>
+          <SwiperSlide>
+            <img
+              src={slide3}
+              alt="Borneo"
+              className="w-full h-full object-cover"
+            />
+          </SwiperSlide>
         </Swiper>
       </div>
 
       {/* Divider */}
-      <div className="w-full h-[200px]">
-        <hr className="border-t border-black opacity-10 w-full" />
+      <div className="w-full h-[160px]">
+        <hr className="border-t border-black opacity-10 w-full mt-6" />
       </div>
 
       {/* Destination Section */}
       <div className="relative w-full h-full px-4 md:px-24 pb-16">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold mb-2">Featured Destinations</h2>
+          <h2 className="text-3xl font-heading font-bold mb-2">Featured Destinations</h2>
           <p className="text-sm text-gray-600">
             Explore the wonders of Borneo through our curated travel
             experiences.
@@ -132,13 +170,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-
-        {/* View All Button */}
-        <div className="flex justify-center mt-10">
-          <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">
-            {t("view_destinations")}
-          </button>
-        </div>
       </div>
 
       {/* Divider */}
@@ -149,7 +180,7 @@ export default function Home() {
       {/* Things To Do Section */}
       <div className="relative w-full h-full px-4 md:px-24 pb-16">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-bold mb-2">Mind-Blowing Things To Do</h2>
+          <h2 className="text-3xl font-heading font-bold mb-2">Mind-Blowing Things To Do</h2>
           <p className="text-sm text-gray-600">
             Explore the wonders of Borneo through our curated travel
             experiences.
@@ -244,13 +275,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-
-        {/* Show All Button */}
-        <div className="flex justify-center mt-10">
-          <button className="bg-black text-white px-6 py-2 rounded hover:bg-gray-800 transition">
-            {t("show_all")}
-          </button>
-        </div>
       </div>
 
       {/* Divider */}
@@ -258,38 +282,8 @@ export default function Home() {
         <hr className="border-t border-black opacity-10 w-full" />
       </div>
 
-      {/* Travel Deals Section */}
-      <div className="w-full flex justify-center px-4 md:px-24 py-16">
-        <div className="w-full max-w-6xl flex flex-col md:flex-row items-center justify-between border rounded-2xl p-6 md:p-10 shadow-sm bg-white gap-6">
-          {/* Image Placeholder */}
-          <div className="bg-gray-300 h-40 w-40 rounded-lg flex-shrink-0" />
-
-          {/* Text and Button */}
-          <div className="flex flex-col md:flex-row items-center justify-between w-full md:ml-8 gap-4">
-            <div className="text-center md:text-left md:flex-1">
-              <h3 className="text-xl md:text-2xl font-bold">
-                Looking for great travel deals?
-              </h3>
-              <p className="text-sm text-gray-500 mt-1">
-                Check out a vast selection of deals and packages from authorised
-                agents.
-              </p>
-            </div>
-
-            <a href="/deals-packages">
-              <button className="bg-black text-white px-6 py-3 rounded hover:bg-gray-800 transition flex items-center gap-2">
-                {t("show_all")} Deals & Packages
-                <span className="text-lg">
-                  <FaChevronRight />
-                </span>
-              </button>
-            </a>
-          </div>
-        </div>
-      </div>
-
       {/* Partner Spotlight Section */}
-      <div className="w-full px-4 md:px-24 py-16">
+      {/* <div className="w-full px-4 md:px-24 py-16">
         <Swiper
           slidesPerView={1}
           centeredSlides={true}
@@ -300,27 +294,28 @@ export default function Home() {
           className="w-full"
         >
           {/* Slide 1 */}
-          <SwiperSlide>
+          {/* <SwiperSlide>
             <div className="bg-gray-200 h-64 flex items-center justify-center text-sm font-medium text-center">
               Uncover Incredible Travel Deals
             </div>
-          </SwiperSlide>
+          </SwiperSlide> */}
 
           {/* Slide 2 */}
-          <SwiperSlide>
+          {/* <SwiperSlide>
             <div className="bg-gray-200 h-64 flex items-center justify-center text-sm font-medium text-center">
               Exclusive Partner Packages
             </div>
-          </SwiperSlide>
+          </SwiperSlide> */}
 
           {/* Slide 3 */}
-          <SwiperSlide>
+          {/* <SwiperSlide>
             <div className="bg-gray-200 h-64 flex items-center justify-center text-sm font-medium text-center">
               Limited-Time Offers
             </div>
           </SwiperSlide>
         </Swiper>
-      </div>
+      </div> */}
+      
       <div className="fixed bottom-6 right-6 z-[1001]">
         <ScrollToTopButton />
       </div>

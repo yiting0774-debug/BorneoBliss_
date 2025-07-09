@@ -162,6 +162,7 @@ export default function BusinessRegister() {
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const requiredFieldsByStep = {
@@ -181,36 +182,44 @@ export default function BusinessRegister() {
   const allowedDomains = ["gmail.com", "hotmail.com", "yahoo.com"];
 
   const validateField = (field, value) => {
-    if (!value || typeof value !== "string" || !value.trim()) {
-      if (requiredFieldsByStep[step].includes(field)) {
-        return t("Business.validation.required");
+      if (!value || typeof value !== "string" || !value.trim()) {
+        if (requiredFieldsByStep[step].includes(field)) {
+          return t("This field is required.");
+        }
+        return "";
       }
+
+      if (field === "email" || field === "contact_email") {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const domain = value.split("@")[1]?.toLowerCase();
+        if (!emailRegex.test(value)) return t("Invalid email format.");
+        if (!allowedDomains.includes(domain))
+          return t("Only Gmail, Hotmail, or Yahoo emails are allowed.");
+      }
+
+      if (field === "phone" || field === "contact_phone") {
+        const digits = value.replace(/^\+?60/, "").replace(/\D/g, "");
+        if (digits.length < 9 || digits.length > 10) {
+          return t("Phone number must be 9-10 digits");
+        }
+      }
+      if (field === "business_reg_number" && !/^\d+$/.test(value)) {
+        return t("Registration number must contain only numbers.");
+      }
+
+      if (field === "account_manager" && !/^\d+$/.test(value)) {
+        return t("Account manager ID must contain only numbers.");
+      }
+
+      if (field === "password" && value.length < 8) {
+        return t("Password must be at least 8 characters.");
+      }
+
+      if (field === "confirm_password" && value !== formData.password) {
+        return t("Passwords do not match.");
+      }
+
       return "";
-    }
-
-    if (field === "email" || field === "contact_email") {
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      const domain = value.split("@")[1]?.toLowerCase();
-      if (!emailRegex.test(value)) return t("Business.validation.invalid_email");
-      if (!allowedDomains.includes(domain))
-        return t("Business.validation.invalid_domain");
-    }
-
-    if (field === "business_reg_number" && !/^\d+$/.test(value)) {
-      return t("Business.validation.invalid_reg_number");
-    }
-
-    if (field === "account_manager" && !/^\d+$/.test(value)) {
-      return t("Business.validation.invalid_manager_id");
-    }
-
-    if (field === "password" && value.length < 8)
-      return t("Business.validation.password_length");
-
-    if (field === "confirm_password" && value !== formData.password)
-      return t("Business.validation.password_mismatch");
-
-    return "";
   };
 
   const handleBlur = (field) => {
@@ -801,10 +810,10 @@ export default function BusinessRegister() {
             title={t("Business.step4_title")}
             subtitle={t("Business.step4_subtitle")}
           >
-            <div className="mb-6">
+            <div className="mb-6 relative">
               <InputField
                 id="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 label={t("Business.create_password")}
                 value={formData.password}
                 onChange={updateField("password")}
@@ -812,6 +821,14 @@ export default function BusinessRegister() {
                 error={touched.password && errors.password}
                 required
               />
+              <button
+                type="button"
+                className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? t("Hide password") : t("Show password")}
+              >
+                {showPassword ? <FaEyeSlash /> : <FaEye />}
+              </button>
             </div>
 
             <div className="mb-6 relative">

@@ -10,8 +10,8 @@ export default function ManageDiscount() {
     pdf: false,
     print: false,
   });
-  const [editingId, setEditingId] = useState(null);
-  const [editedDiscount, setEditedDiscount] = useState({});
+  // const [editingId, setEditingId] = useState(null);
+  // const [editedDiscount, setEditedDiscount] = useState({});
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -457,24 +457,24 @@ export default function ManageDiscount() {
     }
   };
 
-  const handleSave = async (id) => {
-    try {
-      const res = await axios.put(
-        `http://localhost:5174/discounts/${id}`,
-        editedDiscount,
-        { withCredentials: true }
-      );
-      if (res.data.success) {
-        setEditingId(null);
-        fetchDiscounts();
-        setMessage({ text: "Discount updated successfully.", type: "success" });
-      } else {
-        setMessage({ text: "Update failed.", type: "error" });
-      }
-    } catch (err) {
-      setMessage({ text: "Error saving changes.", type: "error" });
-    }
-  };
+  // const handleSave = async (id) => {
+  //   try {
+  //     const res = await axios.put(
+  //       `http://localhost:5174/discounts/${id}`,
+  //       editedDiscount,
+  //       { withCredentials: true }
+  //     );
+  //     if (res.data.success) {
+  //       setEditingId(null);
+  //       fetchDiscounts();
+  //       setMessage({ text: "Discount updated successfully.", type: "success" });
+  //     } else {
+  //       setMessage({ text: "Update failed.", type: "error" });
+  //     }
+  //   } catch {
+  //     setMessage({ text: "Error saving changes.", type: "error" });
+  //   }
+  // };
 
   const toggleActiveStatus = async (id, currentStatus) => {
     try {
@@ -492,7 +492,7 @@ export default function ManageDiscount() {
           type: "success",
         });
       }
-    } catch (err) {
+    } catch {
       setMessage({ text: "Error updating status", type: "error" });
     }
   };
@@ -520,7 +520,7 @@ export default function ManageDiscount() {
     <div style={{ padding: 30 }}>
       {/* Back Button */}
       <button
-        onClick={() => navigate(-1)} // Goes back to previous page
+        onClick={() => navigate("/admin/dashboard")} // Goes back to previous page
         style={{
           background: "#f8f9fa",
           border: "1px solid #dee2e6",

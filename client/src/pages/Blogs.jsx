@@ -6,6 +6,7 @@ import Footer from "../components/footer";
 import data from "../data";
 
 const Blogs = () => {
+
   return (
     <div className="flex flex-col min-h-screen bg-[var(--color-quaternary)]">
       <Header />

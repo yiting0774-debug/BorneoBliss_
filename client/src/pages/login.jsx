@@ -4,9 +4,12 @@ import Logo from '../assets/Logo.png';
 import Bg from '../assets/loginBackground.jpg';
 import Loading from '../components/loading';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [login, setLogin] = useState(false);
@@ -15,7 +18,6 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // Prefill remembered username
   useEffect(() => {
     const remembered = localStorage.getItem('rememberedUser');
     if (remembered) {
@@ -80,13 +82,22 @@ export default function Login() {
         setPassword('');
         setRemember(false);
 
-        // Redirect after delay
+        // After successful login
         setTimeout(() => {
-          sessionStorage.removeItem('redirect_after_login');
-          sessionStorage.removeItem('open_cart_after_login');
+          const openCart = sessionStorage.getItem("open_cart_after_login");
+          const redirectPath = sessionStorage.getItem("redirect_after_login");
 
-          // Default redirect to home page
-          window.location.href = redirectPath || '/';
+          sessionStorage.removeItem("redirect_after_login");
+
+          if (openCart) {
+            navigate(redirectPath || "/");
+          } else if (role === "admin") {
+            sessionStorage.setItem("user_role", "admin");
+            navigate("/admin/dashboard");
+          } else {
+            sessionStorage.setItem("user_role", "user");
+            navigate("/");
+          }
         }, 2000);
       } else {
         setError(res.data.message || 'Invalid login credentials');

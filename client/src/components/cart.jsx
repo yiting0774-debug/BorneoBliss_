@@ -10,6 +10,19 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
   const navigate = useNavigate();
   const [selectedIndex, setSelectedIndex] = useState(null);
 
+  // Load cart items from localStorage on initial render
+  useEffect(() => {
+    const savedCart = localStorage.getItem('cartItems');
+    if (savedCart) {
+      setCartItems(JSON.parse(savedCart));
+    }
+  }, [setCartItems]);
+
+  // Save cart items to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+  }, [cartItems]);
+
   useEffect(() => {
     if (cartItems.length === 1) {
       setSelectedIndex(0);
@@ -39,6 +52,7 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       price: selectedItem.price,
       image: selectedItem.image,
       quantity: selectedItem.quantity,
+      cartIndex: selectedIndex
     };
 
     localStorage.setItem("restoreBookingData", JSON.stringify(formattedItem));

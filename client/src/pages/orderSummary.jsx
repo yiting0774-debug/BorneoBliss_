@@ -359,7 +359,7 @@ export default function OrderSummaryPage() {
           </div>
           <h1 className="text-2xl font-semibold text-gray-900 mb-1">Thank you for your purchase</h1>
           <p className="text-sm text-gray-600 text-center">
-            We’ve received your order. It will ship in 5–7 business days. <br />
+            We’ve received your order. <br />
             Your order number is <span className="font-semibold text-black">#{String(booking_id).padStart(4, "0")}</span>.
           </p>
         </div>

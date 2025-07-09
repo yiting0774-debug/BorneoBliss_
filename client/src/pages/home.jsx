@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+// import React, { useEffect, useState } from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
+import { Link } from "react-router-dom";
 import { FaChevronRight } from "react-icons/fa";
 import "swiper/css";
 import "swiper/css/navigation";
@@ -17,31 +18,6 @@ import slide3 from "../assets/td1.jpg";
 
 export default function Home() {
   const { t } = useTranslation();
-  const [variant, setVariant] = useState("default");
-
-  useEffect(() => {
-    // Check if user is logged in
-    const checkLoginStatus = () => {
-      const token = localStorage.getItem("token");
-      const isLoggedIn = !!token;
-      setVariant(isLoggedIn ? "cart" : "default");
-    };
-
-    // Check immediately on component mount
-    checkLoginStatus();
-
-    // Also check when localStorage changes (in case login happens in another tab)
-    const handleStorageChange = () => {
-      checkLoginStatus();
-    };
-
-    window.addEventListener("storage", handleStorageChange);
-
-    // Cleanup
-    return () => {
-      window.removeEventListener("storage", handleStorageChange);
-    };
-  }, []);
 
   const Card = ({ title, subtitle }) => (
     <div className="rounded overflow-hidden shadow border text-center p-4 bg-white">
@@ -54,7 +30,7 @@ export default function Home() {
 
   return (
     <div className="bg-[var(--color-quaternary)]">
-      <Header variant={variant} />
+      <Header />
 
       {/* Hero Section */}
       <div className="relative w-full min-h-[90vh] overflow-hidden">
@@ -76,10 +52,12 @@ export default function Home() {
           <p className="mt-4 text-base md:text-xl text-white max-w-2xl drop-shadow-sm font-body">
             Explore the wonders of Borneo through our curated travel experiences.
           </p>
-          <button className="mt-6 bg-[#F47700] hover:bg-white hover:text-[#F47700] border-2 border-[#F47700] text-white font-accent py-2 px-6 rounded-full transition-all duration-300 shadow-md">
-            {t("discover_more")}
-            <FaChevronRight className="inline-block ml-2" />
-          </button>
+          <Link to="/borneo">
+            <button className="mt-6 bg-[#F47700] hover:bg-white hover:text-[#F47700] border-2 border-[#F47700] text-white font-accent py-2 px-6 rounded-full transition-all duration-300 shadow-md">
+              {t("discover_more")}
+              <FaChevronRight className="inline-block ml-2" />
+            </button>
+          </Link>
         </div>
       </div>
 

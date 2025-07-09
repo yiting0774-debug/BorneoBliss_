@@ -15,6 +15,7 @@ export default function PackagesPage() {
   const [backendData, setBackendData] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategories, setSelectedCategories] = useState([]);
+  
 
   // Local packages with fallback category
   const localPackages = (data.en.package || []).map((pkg, i) => ({
@@ -85,7 +86,7 @@ export default function PackagesPage() {
   };
 
   return (
-    <div className="bg-[var(--color-quaternary)] text-gray-900">
+    <div className="bg-[var(--color-quaternary)]">
       <Header />
 
       <div className="px-6 md:px-12 py-12 max-w-screen-xl mx-auto">
@@ -190,12 +191,13 @@ export default function PackagesPage() {
 
       {/* Promo Section */}
       <div
-        className="mt-10 text-center py-60 px-4 rounded relative"
-        style={{
-          backgroundImage: `url(${ticket})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
+        className="mt-10 text-center py-42 px-4 rounded relative"
+       style={{
+    backgroundImage: `url(${ticket})`,
+    backgroundSize: "90%",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center",
+  }}
       >
         <h4 className="text-lg md:text-xl text-gray-800 font-medium mb-2">
           {t("registration.upgrade")}

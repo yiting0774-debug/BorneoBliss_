@@ -46,8 +46,36 @@ export default function PackageDetailsPage() {
 
   useEffect(() => {
     const openCart = sessionStorage.getItem("open_cart_after_login");
-    if (openCart === "true") {
+    const pending = sessionStorage.getItem("pending_cart_item");
+
+    if (openCart === "true" && pending) {
+      const item = JSON.parse(pending);
+
+      const newItem = {
+        package_id: item.id,
+        name: item.name,
+        price: item.price,
+        image: item.image,
+        quantity: item.quantity,
+        date: item.date,
+        type: item.type,
+      };
+
+      setCartItems((prevItems) => {
+        const existingIndex = prevItems.findIndex(
+          (p) => p.name === newItem.name && p.date === newItem.date
+        );
+        if (existingIndex !== -1) {
+          const updated = [...prevItems];
+          updated[existingIndex].quantity += newItem.quantity;
+          return updated;
+        } else {
+          return [...prevItems, newItem];
+        }
+      });
+
       setCartOpen(true);
+      sessionStorage.removeItem("pending_cart_item");
       sessionStorage.removeItem("open_cart_after_login");
     }
   }, []);
@@ -59,8 +87,20 @@ export default function PackageDetailsPage() {
   const handleAddToCart = () => {
     const userId = sessionStorage.getItem("user_id");
     if (!userId) {
+      const today = new Date().toISOString().split("T")[0];
+      const pendingItem = {
+        id: tour.package_id,
+        type: "package",
+        name: tour.name,
+        price: parseFloat(tour.price),
+        image: `http://localhost:5174${tour.image_path}`,
+        quantity,
+        date: today,
+      };
+
       sessionStorage.setItem("redirect_after_login", window.location.pathname);
       sessionStorage.setItem("open_cart_after_login", "true");
+      sessionStorage.setItem("pending_cart_item", JSON.stringify(pendingItem));
       alert("Please log in or register to add items to your cart.");
       navigate("/registration");
       return;
@@ -185,8 +225,8 @@ export default function PackageDetailsPage() {
   };
 
     return (
-      <div className="bg-white text-gray-900 relative">
-        <Header />
+      <div className="bg-[var(--color-quaternary)] text-gray-900 relative">
+        <Header variant="shopping" />
 
         <div
           className={`max-w-6xl mx-auto px-4 py-10 transition-all duration-300 ${
@@ -231,7 +271,7 @@ export default function PackageDetailsPage() {
 
               <div className="flex flex-row gap-5 items-center space-y-2 mb-4">
                 <span className="text-sm font-medium">Quantity</span>
-                <div className="flex border rounded overflow-hidden">
+                <div className="flex border rounded overflow-hidden bg-white">
                   <button
                     className={`px-3 py-1 text-lg font-semibold ${
                       quantity <= 1 ? "opacity-50 cursor-not-allowed" : ""

@@ -190,12 +190,13 @@ export default function PackagesPage() {
 
       {/* Promo Section */}
       <div
-        className="mt-10 text-center py-60 px-4 rounded relative"
-        style={{
-          backgroundImage: `url(${ticket})`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
+        className="mt-10 text-center py-42 px-4 rounded relative"
+       style={{
+    backgroundImage: `url(${ticket})`,
+    backgroundSize: "90%",
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center",
+  }}
       >
         <h4 className="text-lg md:text-xl text-gray-800 font-medium mb-2">
           {t("registration.upgrade")}

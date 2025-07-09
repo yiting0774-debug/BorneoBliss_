@@ -32,6 +32,8 @@ import UpdateTour from "./pages/update_tour";
 import BookTour from "./pages/book_tour";
 import ViewTour from "./pages/view_tours";
 import BookingHistory from "./pages/book_history";
+import Account_info from "./pages/Account_info";
+import PaymentHistory from "./pages/Payments";
 /* -------------------------------------------------------------------- */
 {  /* Admin */}
 import AdminDashboard from "./pages/Admin/dashboard";
@@ -91,6 +93,8 @@ export default function App() {
         <Route path="/view_tours" element={<ViewTour />} />
         <Route path="/summary" element={<OrderSummaryPage />} />
         <Route path="/history" element={<BookingHistory />} />
+        <Route path="/account_info" element={<Account_info />} />
+        <Route path="/payments" element={<PaymentHistory />} />
 
         {/* Admin */}
         {/* <Route path="/admin/dashboard/:admin_id" element={<AdminDashboard />} /> */}

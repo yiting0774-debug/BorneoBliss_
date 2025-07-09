@@ -186,37 +186,52 @@ const Header = ({ variant = "default" }) => {
       </button>
 
       {isUserMenuOpen && (
-        <div className="absolute right-0 top-10 w-60 bg-white text-black text-sm rounded-md shadow-xl z-50">
-          <a
-            href="/history"
-            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
-          >
-            <PiUserCircle size={18} /> {t("my_bookings")}
-          </a>
+  <div className="absolute right-0 top-10 w-60 bg-white text-black text-sm rounded-md shadow-xl z-50">
+    <a
+      href="/Account_info"
+      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+    >
+      <PiUserCircle size={18} /> {t("My Account")}
+    </a>
+    <a
+      href="/history"
+      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+    >
+      <PiUserCircle size={18} /> {t("My Bookings")}
+    </a>
+    <a
+      href="/Payments"
+      className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+    >
+      <PiUserCircle size={18} /> {t("My Payments")}
+    </a>
 
-          <div className="border-t border-gray-200" />
-          <div className="px-4 py-2">
-            <div className="flex items-center gap-2 font-semibold text-gray-700 mb-1">
-              <PiGlobeHemisphereWest size={18} /> {t("language")}
-            </div>
-            <div className="flex flex-col gap-1 pl-6">
-              <button onClick={() => { i18n.changeLanguage("en"); localStorage.setItem("lng", "en"); }} className="text-left hover:underline">English</button>
-              <button onClick={() => { i18n.changeLanguage("zh"); localStorage.setItem("lng", "zh"); }} className="text-left hover:underline">中文</button>
-              <button onClick={() => { i18n.changeLanguage("bm"); localStorage.setItem("lng", "bm"); }} className="text-left hover:underline">Bahasa</button>
-            </div>
-          </div>
-          <div className="border-t border-gray-200" />
-          <button
-            onClick={() => {
-              localStorage.clear();
-              window.location.href = "/logout";
-            }}
-            className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
-          >
-            <PiSignOutBold size={18} />{t("logout").toUpperCase()}
-          </button>
-        </div>
-      )}
+    <div className="border-t border-gray-200 my-1" />
+
+    <div className="px-4 py-2">
+      <div className="flex items-center gap-2 font-semibold text-gray-700 mb-1">
+        <PiGlobeHemisphereWest size={18} /> {t("language")}
+      </div>
+      <div className="flex flex-col gap-1 pl-6">
+        <button onClick={() => { i18n.changeLanguage("en"); localStorage.setItem("lng", "en"); }} className="text-left hover:underline">English</button>
+        <button onClick={() => { i18n.changeLanguage("zh"); localStorage.setItem("lng", "zh"); }} className="text-left hover:underline">中文</button>
+        <button onClick={() => { i18n.changeLanguage("bm"); localStorage.setItem("lng", "bm"); }} className="text-left hover:underline">Bahasa</button>
+      </div>
+    </div>
+
+    <div className="border-t border-gray-200 my-1" />
+
+    <button
+      onClick={() => {
+        localStorage.clear();
+        window.location.href = "/logout";
+      }}
+      className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
+    >
+      <PiSignOutBold size={18} /> {t("logout").toUpperCase()}
+    </button>
+  </div>
+)}
     </div>
   );
 

@@ -7,11 +7,10 @@ module.exports = {
   ],
   theme: {
     extend: {
-      colors: {
-        primary: '#243D67',
-        secondary: '#FF9746',
-        tertiary: '#E2E1E7',
-        accent: '#4F4716',
+      fontFamily: {
+        heading: ['Merriweather', 'serif'],
+        body: ['Inter', 'sans-serif'],
+        accent: ['"Amatic SC"', 'cursive'],
       },
     },
   },

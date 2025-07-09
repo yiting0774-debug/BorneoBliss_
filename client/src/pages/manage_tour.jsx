@@ -400,6 +400,43 @@ const ManageTours = () => {
 
   return (
     <div style={{ padding: 30 }}>
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        style={{
+          background: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          cursor: "pointer",
+          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "5px",
+          color: "#333",
+          padding: "8px 15px",
+          borderRadius: "5px",
+          marginBottom: "15px",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#e9ecef",
+            borderColor: "#ced4da",
+          },
+        }}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M19 12H5M12 19l-7-7 7-7" />
+        </svg>
+        Back
+      </button>
+
       <div
         style={{ display: "flex", flexDirection: "column", marginBottom: 20 }}
       >

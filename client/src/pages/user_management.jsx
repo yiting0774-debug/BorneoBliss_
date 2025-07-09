@@ -326,10 +326,6 @@ const ManageUser = () => {
     }
   };
 
-  // const handlePhoneChange = (value) => {
-  //   setFormData(prev => ({ ...prev, phone: value }));
-  // };
-
   const handleDelete = (userId) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
       setDeleteLoadingId(userId);
@@ -370,7 +366,7 @@ const ManageUser = () => {
     // Phone validation
     const digits =
       formData.phone?.replace(/^\+?60/, "").replace(/\D/g, "") || "";
-    if (digits.length < 9 || digits.length > 10) {
+    if (!digits || digits.length < 9 || digits.length > 10) {
       newErrors.phone = "Phone number must be between 10 and 11 digits.";
     }
 
@@ -778,7 +774,7 @@ const ManageUser = () => {
                       .replace(/\D/g, "");
                     setFormData((prev) => ({ ...prev, phone: value }));
 
-                    if (digits.length < 9 || digits.length > 10) {
+                    if (!digits || digits.length < 9 || digits.length > 10) {
                       setErrors((prev) => ({
                         ...prev,
                         phone: "Phone number must be between 10 and 11 digits.",

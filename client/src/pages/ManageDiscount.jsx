@@ -606,7 +606,7 @@ export default function ManageDiscount() {
 
         <button
           onClick={() => navigate("/AddDiscount")}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition cursor-pointer"
           style={{
             whiteSpace: "nowrap",
           }}
@@ -704,16 +704,7 @@ export default function ManageDiscount() {
                       "—"
                     )}
                   </td>
-                  {/* <td className="px-4 py-3">
-                    {discount.valid_from
-                      ? new Date(discount.valid_from).toLocaleString()
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    {discount.valid_to
-                      ? new Date(discount.valid_to).toLocaleString()
-                      : "—"}
-                  </td> */}
+
                   <td className="px-4 py-3">
                     {formatDate(discount.valid_from)}
                   </td>
@@ -740,13 +731,13 @@ export default function ManageDiscount() {
                             state: { id: discount.id },
                           })
                         }
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(discount.id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Delete
                       </button>

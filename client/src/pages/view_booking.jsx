@@ -61,7 +61,6 @@ const ViewBookings = () => {
     setExportLoading((prev) => ({ ...prev, excel: true }));
 
     try {
-      // Load SheetJS from CDN
       await loadScript(
         "https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js"
       );
@@ -95,7 +94,9 @@ const ViewBookings = () => {
 
       const workbook = window.XLSX.utils.book_new();
       window.XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
-      window.XLSX.writeFile(workbook, "Bookings.xlsx", { compression: true });
+      window.XLSX.writeFile(workbook, "Bookings.xlsx", {
+        compression: true,
+      });
     } catch (err) {
       console.error("Excel export error:", err);
       showMessage("Failed to export to Excel", "error");
@@ -183,7 +184,6 @@ const ViewBookings = () => {
     }
   };
 
-  // Print function
   const printTable = () => {
     if (!bookings.length) {
       showMessage("No data to print", "error");
@@ -304,7 +304,6 @@ const ViewBookings = () => {
               </button>
             </div>
             <script>
-              // Auto-print when window loads
               window.onload = function() {
                 setTimeout(() => {
                   window.print();
@@ -320,11 +319,12 @@ const ViewBookings = () => {
       printWindow.document.close();
     } catch (err) {
       console.error("Print error:", err);
-      showMessage("Failed to open print window", "error");
+      showMessage("Failed to print", "error");
     } finally {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
+
   const handleUpdateStatus = async (id, status) => {
     try {
       await api.post("/view_booking", {
@@ -372,8 +372,7 @@ const ViewBookings = () => {
     }, 3000);
   };
 
-  if (loading)
-    return <Loading />
+  if (loading) return <div className="text-center py-8">Loading...</div>;
   if (error)
     return <div className="text-red-500 text-center py-8">{error}</div>;
 
@@ -413,7 +412,7 @@ const ViewBookings = () => {
             marginBottom: "10px",
           }}
         >
-          🗓️ Bookings Management
+          🗓️ Booking Management
         </h2>
         <div
           style={{
@@ -508,8 +507,8 @@ const ViewBookings = () => {
                 "#",
                 "Booking ID",
                 "User",
-                "Bookable ID",
-                "Bookable Type",
+                "Resource Name",
+                "Type",
                 "Check-In Date",
                 "Check-Out Date",
                 "Tickets",

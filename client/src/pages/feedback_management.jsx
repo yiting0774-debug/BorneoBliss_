@@ -9,13 +9,14 @@ const api = axios.create({
 
 const ManageFeedback = () => {
   const [feedbacks, setFeedbacks] = useState([]);
+  const navigate = useNavigate();
   const [message, setMessage] = useState({ text: "", type: "" });
   const [exportLoading, setExportLoading] = useState({
     excel: false,
     pdf: false,
     print: false,
   });
-  const navigate = useNavigate();
+
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) {
@@ -108,7 +109,7 @@ const ManageFeedback = () => {
           "#": index + 1,
           ID: feedback.feedback_id,
           User: feedback.user_name,
-          "Tour/Package": feedback.tour_name,
+          "Tour/Package": feedback.bookable_name,
           Type: feedback.bookable_type,
           Rating: feedback.rating,
           Comment:
@@ -198,7 +199,7 @@ const ManageFeedback = () => {
         index + 1,
         feedback.feedback_id,
         feedback.user_name,
-        feedback.tour_name,
+        feedback.bookable_name,
         feedback.bookable_type,
         feedback.rating,
         feedback.comment.length > 100
@@ -339,7 +340,7 @@ const ManageFeedback = () => {
                     <td>${index + 1}</td>
                     <td>${feedback.feedback_id}</td>
                     <td>${feedback.user_name}</td>
-                    <td>${feedback.tour_name}</td>
+                    <td>${feedback.bookable_name}</td>
                     <td>${feedback.bookable_type}</td>
                     <td>${feedback.rating}</td>
                     <td>${feedback.comment}</td>
@@ -660,7 +661,7 @@ const ManageFeedback = () => {
                   <td className="px-4 py-3">{index + 1}</td>
                   <td className="px-4 py-3">{fb.feedback_id}</td>
                   <td className="px-4 py-3">{fb.user_name}</td>
-                  <td className="px-4 py-3">{fb.tour_name}</td>
+                  <td className="px-4 py-3">{fb.bookable_name}</td>
                   <td className="px-4 py-3">{fb.bookable_type}</td>
                   <td className="px-4 py-3">{fb.rating}</td>
                   <td className="px-4 py-3">{fb.comment}</td>

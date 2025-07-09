@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import axios from "axios";
 import "react-phone-number-input/style.css";
 import PhoneInput from "react-phone-number-input";
+import { useNavigate } from "react-router-dom";
 import {
   FaEye,
   FaEyeSlash,
@@ -25,6 +26,7 @@ const AdminManage = () => {
     phone: "",
     email: "",
   });
+  const navigate = useNavigate();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
   const [loading, setLoading] = useState(false);
@@ -563,7 +565,7 @@ const AdminManage = () => {
         }}
       >
         <button
-          onClick={() => window.history.back()}
+          onClick={() => navigate(-1)}
           style={{
             background: "#f0f0f0",
             border: "1px solid #ddd",
@@ -582,12 +584,9 @@ const AdminManage = () => {
           }}
         >
           <span style={{ marginRight: "5px" }}>←</span>
-          {/* {t("general.back")} */}
           {t("back")}
         </button>
       </div>
-
-      {/* Your existing title - unchanged */}
       <h2
         style={{
           fontSize: "24px",

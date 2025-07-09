@@ -1,5 +1,5 @@
-import React, { useState, useEffect, } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ManagePackages = () => {
   const [packages, setPackages] = useState([]);
@@ -61,7 +61,7 @@ const ManagePackages = () => {
           "#": index + 1,
           ID: pkg.package_id,
           Name: pkg.name,
-          Price: `$${parseFloat(pkg.price).toFixed(2)}`,
+          Price: `RM${parseFloat(pkg.price).toFixed(2)}`,
           "Duration (days)": pkg.duration_days,
           "Edited By": pkg.admin_name || "-",
           // 'Image Path': pkg.image_path || '-'
@@ -322,7 +322,7 @@ const ManagePackages = () => {
                     <td>${index + 1}</td>
                     <td>${pkg.package_id}</td>
                     <td>${pkg.name}</td>
-                    <td>$${parseFloat(pkg.price).toFixed(2)}</td>
+                    <td>RM${parseFloat(pkg.price).toFixed(2)}</td>
                     <td>${pkg.duration_days}</td>
                     <td>${pkg.admin_name || "-"}</td>
                   </tr>
@@ -508,7 +508,7 @@ const ManagePackages = () => {
         {/* Right: Add Package button */}
         <button
           onClick={() => navigate("/add_packages")}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition cursor-pointer"
           style={{
             whiteSpace: "nowrap", // ensures button stays single-line
           }}
@@ -586,7 +586,7 @@ const ManagePackages = () => {
                   <td className="px-4 py-3">{pkg.package_id}</td>
                   <td className="px-4 py-3">{pkg.name}</td>
                   <td className="px-4 py-3">
-                    ${parseFloat(pkg.price).toFixed(2)}
+                    RM{parseFloat(pkg.price).toFixed(2)}
                   </td>
                   <td className="px-4 py-3">{pkg.duration_days} days</td>
                   <td className="px-4 py-3">{pkg.admin_name || "-"}</td>
@@ -600,13 +600,13 @@ const ManagePackages = () => {
                           );
                           navigate("/edit_packages");
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(pkg.package_id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Delete
                       </button>

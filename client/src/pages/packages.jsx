@@ -190,7 +190,7 @@ export default function PackagesPage() {
 
       {/* Promo Section */}
       <div
-        className="mt-20 text-center py-80 px-4 rounded relative"
+        className="mt-10 text-center py-60 px-4 rounded relative"
         style={{
           backgroundImage: `url(${ticket})`,
           backgroundSize: "cover",

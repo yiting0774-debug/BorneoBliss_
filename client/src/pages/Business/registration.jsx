@@ -63,15 +63,21 @@ function Section({ title, subtitle, step, children }) {
   );
 }
 
-function StepActions({ step, setStep, isFinal = false, onNext }) {
+function StepActions({ step, setStep, isFinal = false, onNext, isSubmitting = false }) {
   const { t } = useTranslation();
+  
   return (
     <div className="mt-8 flex justify-between col-span-2">
       {step > 1 && (
         <button
           type="button"
-          onClick={() => setStep(step - 1)}
-          className="px-5 py-2 border rounded bg-gray-200 hover:bg-gray-300"
+          onClick={() => !isSubmitting && setStep(step - 1)}
+          className={`px-5 py-2 border rounded ${
+            isSubmitting 
+              ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+              : 'bg-gray-200 hover:bg-gray-300'
+          }`}
+          disabled={isSubmitting}
         >
           {t("back")}
         </button>
@@ -81,16 +87,41 @@ function StepActions({ step, setStep, isFinal = false, onNext }) {
         <button
           type="button"
           onClick={onNext}
-          className="px-6 py-2 bg-[var(--color-primary)] text-white rounded hover:bg-blue-900"
+          className={`px-6 py-2 text-white rounded ${
+            isSubmitting
+              ? 'bg-blue-400 cursor-not-allowed'
+              : 'bg-[var(--color-primary)] hover:bg-blue-900'
+          }`}
+          disabled={isSubmitting}
         >
           {t("next")}
         </button>
       ) : (
         <button
           type="submit"
-          className="px-6 py-2 bg-green-600 text-white rounded hover:bg-green-700"
+          className={`px-6 py-2 text-white rounded flex items-center justify-center ${
+            isSubmitting
+              ? 'bg-green-400 cursor-not-allowed'
+              : 'bg-green-600 hover:bg-green-700'
+          }`}
+          disabled={isSubmitting}
         >
-          {t("submit")}
+          {isSubmitting ? (
+            <>
+              <svg 
+                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" 
+                xmlns="http://www.w3.org/2000/svg" 
+                fill="none" 
+                viewBox="0 0 24 24"
+              >
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              {t("submitting")}
+            </>
+          ) : (
+            t("submit")
+          )}
         </button>
       )}
     </div>
@@ -131,6 +162,7 @@ export default function BusinessRegister() {
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [postalCodeError, setPostalCodeError] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const requiredFieldsByStep = {
     1: [
@@ -325,6 +357,7 @@ export default function BusinessRegister() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // Validate all required fields
     const submissionErrors = {};
     Object.keys(requiredFieldsByStep)
       .flatMap(step => requiredFieldsByStep[step])
@@ -341,18 +374,71 @@ export default function BusinessRegister() {
     }
 
     try {
-      const res = await axios.post('http://localhost:5174/business/registration', {
+      setIsSubmitting(true);
+      
+      // Prepare form data
+      const payload = {
         ...formData,
         name: formData.company_name,
-      });
+        account_type: 2 // Business account type
+      };
 
-      setMessage({ type: 'success', text: res.data.message || t("Business.messages.submit_success") });
+      // Make API call
+      const res = await axios.post('http://localhost:5174/business/registration', payload);
+
+      if (res.data.success) {
+        // Store authentication data
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('userRole', 'business');
+        localStorage.setItem('userId', res.data.user_id);
+        
+        // Store user data in session storage
+        sessionStorage.setItem('user', JSON.stringify({
+          name: formData.company_name,
+          email: formData.email,
+          role: 'business'
+        }));
+
+        // Show success message
+        setMessage({ 
+          type: 'success', 
+          text: res.data.message || t("Business.messages.submit_success") 
+        });
+
+        // Redirect to home page after delay
+        setTimeout(() => {
+          // Check if there's a redirect URL in session storage
+          const redirectUrl = sessionStorage.getItem('redirect_after_login') || '/';
+          sessionStorage.removeItem('redirect_after_login');
+          
+          // Force full page reload to update all components
+          window.location.href = redirectUrl;
+        }, 2000);
+      } else {
+        throw new Error(res.data.message || 'Registration failed');
+      }
     } catch (error) {
-      console.error("Submission error:", error.response?.data || error.message);
+      console.error("Registration error:", error);
+      
+      // Handle different error cases
+      let errorMessage = t("Business.messages.submit_failed");
+      if (error.response) {
+        if (error.response.status === 409) {
+          errorMessage = t("Business.messages.account_exists");
+        } else if (error.response.data?.message) {
+          errorMessage = error.response.data.message;
+        }
+      } else if (error.message) {
+        errorMessage = error.message;
+      }
+
       setMessage({
         type: 'error',
-        text: error.response?.data?.message || t("Business.messages.submit_failed")
+        text: errorMessage
       });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -368,6 +454,16 @@ export default function BusinessRegister() {
       <Header variant="register" />
       <SvgIcons />
       <Notification message={message} />
+
+      {/* Loading overlay that uses isSubmitting */}
+      {isSubmitting && (
+        <div className="fixed inset-0 bg-black bg-opacity-30 z-50 flex items-center justify-center">
+          <div className="bg-white p-6 rounded-lg shadow-xl">
+            <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500 mx-auto"></div>
+            <p className="mt-4 text-center">Submitting your registration...</p>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit}>
         {step === 1 && (
@@ -464,7 +560,7 @@ export default function BusinessRegister() {
               )}
             </div>
 
-            <StepActions step={step} setStep={setStep} onNext={handleNext} />
+            <StepActions step={step} setStep={setStep} onNext={handleNext} isSubmitting={isSubmitting}  />
           </Section>
         )}
 

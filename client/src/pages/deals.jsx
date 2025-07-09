@@ -40,13 +40,15 @@ export default function DealsPage() {
     };
   });
 
-  // Filter by search and selected categories
-  const filteredTours = mergedTours.filter((tour) => {
-    const matchesSearch = tour.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory =
-      selectedCategories.length === 0 || selectedCategories.includes(tour.category);
-    return matchesSearch && matchesCategory;
-  });
+  // Filter out unwanted tour by ID (e.g., culture-2)
+  const filteredTours = mergedTours
+    .filter((tour) => tour.tour_id !== "culture-2")
+    .filter((tour) => {
+      const matchesSearch = tour.name.toLowerCase().includes(searchTerm.toLowerCase());
+      const matchesCategory =
+        selectedCategories.length === 0 || selectedCategories.includes(tour.category);
+      return matchesSearch && matchesCategory;
+    });
 
   const displayedTours = showAll ? filteredTours : filteredTours.slice(0, 6);
 
@@ -82,8 +84,9 @@ export default function DealsPage() {
       <div className="max-w-screen-xl mx-auto px-4 md:px-8 py-12">
         {/* Page Header */}
         <div className="mb-10">
-          <h1 className="text-5xl font-bold mb-4">{t("travel")} {t("deals")}</h1>
-          <h2 className="text-4xl font-light mb-2"></h2>
+          <h1 className="text-5xl font-bold mb-4">
+            {t("travel")} {t("deals")}
+          </h1>
           <p className="text-gray-600 max-w-2xl">
             Explore our latest curated travel experiences, from relaxing getaways to adventurous
             excursions across Borneo and beyond.
@@ -145,20 +148,36 @@ export default function DealsPage() {
                   <Link
                     to={`/deals/${tour.tour_id}`}
                     key={tour.tour_id}
-                    className="border rounded overflow-hidden shadow-sm hover:shadow-lg transition"
+                    className="group rounded-2xl overflow-hidden border shadow hover:shadow-xl bg-white transition-all duration-300 relative flex flex-col"
                   >
-                    <img
-                      src={getImageUrl(tour.image_path)}
-                      alt={tour.name}
-                      className="h-48 w-full object-cover"
-                    />
-                    <div className="p-4">
-                      <p className="text-sm text-gray-700 mb-1">
-                        {tour.price !== null
-                          ? `${parseFloat(tour.price).toFixed(2)} MYR`
-                          : "No price"}
-                      </p>
-                      <p className="font-semibold text-base">{tour.name}</p>
+                    <div className="relative overflow-hidden">
+                      <img
+                        src={getImageUrl(tour.image_path)}
+                        alt={tour.name}
+                        className="w-full h-56 object-cover rounded-t-2xl transform group-hover:scale-105 transition-transform duration-300"
+                      />
+                      <div className="absolute top-3 left-3 bg-[var(--color-secondary)] text-[var(--color-tertiary)] text-xs px-3 py-1 rounded-full capitalize shadow">
+                        {tour.category}
+                      </div>
+                      {tour.price && (
+                        <div className="absolute bottom-3 right-3 bg-[var(--color-primary)] text-white text-sm px-3 py-1 rounded-full shadow">
+                          From RM {parseFloat(tour.price).toFixed(2)}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 p-4 flex flex-col justify-between">
+                      <div>
+                        <h4 className="font-semibold text-lg mb-1 text-gray-800">{tour.name}</h4>
+                        <p className="text-sm text-gray-500 line-clamp-2">
+                          {tour.description || "Explore this exciting deal now."}
+                        </p>
+                      </div>
+                      <div className="mt-4">
+                        <button className="w-full bg-[var(--color-accent)] text-white py-2 rounded hover:bg-[var(--color-secondary)] transition">
+                          View Deal
+                        </button>
+                      </div>
                     </div>
                   </Link>
                 ))}

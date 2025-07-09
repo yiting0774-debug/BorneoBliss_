@@ -13,17 +13,34 @@ import Chatbot from "../components/chatbot";
 import main from "../assets/bird.webp";
 import slide1 from "../assets/welcome.png";
 import slide2 from "../assets/flag.jpg";
-import slide3 from "../assets/deals.jpeg";
+import slide3 from "../assets/td1.jpg";
 
 export default function Home() {
   const { t } = useTranslation();
   const [variant, setVariant] = useState("default");
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-    if (isLoggedIn) {
-      setVariant("register");
-    }
+    // Check if user is logged in
+    const checkLoginStatus = () => {
+      const token = localStorage.getItem("token");
+      const isLoggedIn = !!token;
+      setVariant(isLoggedIn ? "cart" : "default");
+    };
+
+    // Check immediately on component mount
+    checkLoginStatus();
+
+    // Also check when localStorage changes (in case login happens in another tab)
+    const handleStorageChange = () => {
+      checkLoginStatus();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("storage", handleStorageChange);
+    };
   }, []);
 
   const Card = ({ title, subtitle }) => (
@@ -100,9 +117,20 @@ export default function Home() {
             />
           </SwiperSlide>
           <SwiperSlide>
+            {/* <iframe
+              width="560"
+              height="315"
+              src="https://www.youtube.com/embed/zmKArz1An1A?si=fLLmaH2CZkhjrIS7"
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+              className="w-full h-full"
+            ></iframe> */}
             <img
               src={slide3}
-              alt="Borneo"
+              alt="flag"
               className="w-full h-full object-cover"
             />
           </SwiperSlide>

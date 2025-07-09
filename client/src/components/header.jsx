@@ -24,6 +24,7 @@ const IconLink = ({ icon, href = "/map" }) => (
 const Header = ({ variant = "default" }) => {
   const [active, setActive] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState([]);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const { t, i18n } = useTranslation();
@@ -166,10 +167,24 @@ const Header = ({ variant = "default" }) => {
     <div className="relative" ref={userMenuRef}>
       <button
         onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-        className="w-[36px] h-[36px] flex items-center justify-center text-white"
+        className="w-[36px] h-[36px] rounded-full flex items-center justify-center text-white bg-gray-400 overflow-hidden"
       >
-        <PiDotsThreeVerticalBold size={24} />
+        {/* Replace icon with conditional logic */}
+        {/* {user?.account_type === "business" ? (
+          <span className="text-lg font-bold text-white">
+            {user?.name?.[0]?.toUpperCase() || "?"}
+          </span>
+        ) : user?.account_type === "personal" && user?.profile_picture ? (
+          <img
+            src={user.profile_picture}
+            alt="User"
+            className="w-full h-full object-cover rounded-full"
+          />
+        ) : ( */}
+          <FaUserCircle size={36} />
+        {/* )} */}
       </button>
+
       {isUserMenuOpen && (
         <div className="absolute right-0 top-10 w-60 bg-white text-black text-sm rounded-md shadow-xl z-50">
           <a
@@ -191,12 +206,6 @@ const Header = ({ variant = "default" }) => {
             </div>
           </div>
           <div className="border-t border-gray-200" />
-          {/* <a
-            href="/invite"
-            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
-          >
-            <PiShareFat size={18} /> {t("inv")}
-          </a> */}
           <button
             onClick={() => {
               localStorage.clear();
@@ -255,7 +264,12 @@ const Header = ({ variant = "default" }) => {
               &times;
             </button>
             <div className="p-4">
-              <Cart onClose={() => setIsCartOpen(false)} />
+              <Cart
+                isOpen={isCartOpen}
+                onClose={() => setIsCartOpen(false)}
+                cartItems={cartItems}
+                setCartItems={setCartItems}
+              />
             </div>
           </div>
         </div>

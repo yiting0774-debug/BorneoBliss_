@@ -4,7 +4,6 @@ import Logo from '../assets/Logo.png';
 import Bg from '../assets/loginBackground.jpg';
 import Loading from '../components/loading';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router-dom';
 
 export default function Login() {
   const { t } = useTranslation();
@@ -15,7 +14,6 @@ export default function Login() {
   const [term, setTerm] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const navigate = useNavigate();
 
   // Prefill remembered username
   useEffect(() => {
@@ -55,9 +53,13 @@ export default function Login() {
         const user = res.data.user;
         const role = res.data.role;
 
+        // Store user data
         sessionStorage.setItem('user', JSON.stringify({ user, role }));
         sessionStorage.setItem('user_id', user.user_id);
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('isLoggedIn', 'true');
 
+        // Get redirect path if exists
         let redirectPath = sessionStorage.getItem('redirect_after_login');
         const params = new URLSearchParams(window.location.search);
         if (!redirectPath && params.get('redirect')) {
@@ -66,34 +68,29 @@ export default function Login() {
 
         setLogin(true);
 
+        // Remember username if checkbox is checked
         if (remember) {
           localStorage.setItem('rememberedUser', JSON.stringify({ username, role }));
         } else {
           localStorage.removeItem('rememberedUser');
         }
 
+        // Clear form
         setUsername('');
         setPassword('');
         setRemember(false);
 
+        // Redirect after delay
         setTimeout(() => {
           sessionStorage.removeItem('redirect_after_login');
           sessionStorage.removeItem('open_cart_after_login');
 
-          if (redirectPath) {
-            navigate(redirectPath);
-          } else if (role === 'admin') {
-            sessionStorage.setItem('user_role', 'admin');
-            navigate('/admin/dashboard');
-          } else {
-            sessionStorage.setItem('user_role', 'user');
-            navigate('/');
-          }
-        }, 3000);
+          // Default redirect to home page
+          window.location.href = redirectPath || '/';
+        }, 2000);
       } else {
         setError(res.data.message || 'Invalid login credentials');
       }
-
     } catch (err) {
       setError('Invalid login credentials.');
       console.error(err);

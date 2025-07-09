@@ -72,6 +72,19 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
     };
   }, [cartItems, setCartItems]);
 
+  // Load cart items from localStorage on initial render
+  useEffect(() => {
+    const savedCart = localStorage.getItem('cartItems');
+    if (savedCart) {
+      setCartItems(JSON.parse(savedCart));
+    }
+  }, [setCartItems]);
+
+  // Save cart items to localStorage whenever they change
+  useEffect(() => {
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+  }, [cartItems]);
+
   useEffect(() => {
     if (cartItems.length === 1) {
       setSelectedIndex(0);

@@ -85,14 +85,15 @@ export default function Login() {
         // After successful login
         setTimeout(() => {
           const openCart = sessionStorage.getItem("open_cart_after_login");
+          const redirectPath = sessionStorage.getItem("redirect_after_login");
 
           sessionStorage.removeItem("redirect_after_login");
 
-          if (role === "admin") {
+          if (openCart) {
+            navigate(redirectPath || "/");
+          } else if (role === "admin") {
             sessionStorage.setItem("user_role", "admin");
             navigate("/admin/dashboard");
-          } else if (openCart) {
-            navigate(redirectPath || "/");
           } else {
             sessionStorage.setItem("user_role", "user");
             navigate("/");

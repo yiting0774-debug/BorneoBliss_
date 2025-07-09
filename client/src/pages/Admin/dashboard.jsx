@@ -32,8 +32,11 @@ export default function AdminDashboard() {
     discountCount: 0,
   });
   const [error, setError] = useState("");
-  const [paymentsOverview, setPaymentsOverview] = useState([]);
-
+const [paymentTotals, setPaymentTotals] = useState({
+    paid: 0,
+    pending: 0,
+    failed: 0,
+  });
   // const chartRef = useRef(null);
   useEffect(() => {
     async function fetchData() {
@@ -69,24 +72,11 @@ export default function AdminDashboard() {
             discountCount,
           });
 
-          const paid = paymentTotals?.paid || 0;
-          const pending = paymentTotals?.pending || 0;
-          const failed = paymentTotals?.failed || 0;
+const paid = parseFloat(paymentTotals?.paid || 0);
+const pending = parseFloat(paymentTotals?.pending || 0);
+const failed = parseFloat(paymentTotals?.failed || 0);
 
-          const isAllZero = paid === 0 && pending === 0 && failed === 0;
-
-          const fakeData = [
-            { name: "Paid", value: 4 },
-            { name: "Pending", value: 5 },
-            { name: "Failed", value: 2 },
-          ];
-
-          const realData = [
-            { name: "Paid", value: paid },
-            { name: "Pending", value: pending },
-            { name: "Failed", value: failed },
-          ];
-          setPaymentsOverview(isAllZero ? fakeData : realData);
+          setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
         } else {
           setError("Invalid admin data received.");
         }
@@ -98,6 +88,11 @@ export default function AdminDashboard() {
     fetchData();
   }, []);
 
+  const paymentsOverview = [
+    { name: 'Paid', value: paymentTotals.paid },
+    { name: 'Pending', value: paymentTotals.pending },
+    { name: 'Failed', value: paymentTotals.failed },
+  ];
   const userData = [
     { name: "Normal Users", value: stats.userCount },
     { name: "Business Accounts", value: stats.businessCount },
@@ -220,61 +215,56 @@ export default function AdminDashboard() {
           </a>
         </div>
       </header>
-
-      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-        <div className="bg-white rounded-2xl shadow-md p-6">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
-            Payments Overview
-          </h2>
-          <ResponsiveContainer width="100%" height={280}>
-            <BarChart
-              data={paymentsOverview}
-              barCategoryGap={30}
-              margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
-            >
-              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#6b7280" }} />
-              <YAxis hide /> {/* Hides number scale */}
-              <Tooltip
-                formatter={(value, name) => {
-                  const total = paymentsOverview.reduce(
-                    (sum, entry) => sum + entry.value,
-                    0
-                  );
-                  const percent =
-                    total > 0 ? ((value / total) * 100).toFixed(1) + "%" : "0%";
-                  return [percent, name];
-                }}
-                contentStyle={{
-                  backgroundColor: "#f9fafb",
-                  border: "1px solid #e5e7eb",
-                }}
-              />
-              <Bar dataKey="value" radius={[10, 10, 0, 0]} barSize={40}>
-                {paymentsOverview.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
-                ))}
-                <LabelList
-                  dataKey="value"
-                  position="top"
-                  content={({ value }) => {
-                    const total = paymentsOverview.reduce(
-                      (sum, entry) => sum + entry.value,
-                      0
-                    );
-                    const percent =
-                      total > 0 ? ((value / total) * 100).toFixed(1) + "%" : "";
-                    return (
-                      <text x="0" y="0" fill="#000" dy={-10}>
-                        {percent}
-                      </text>
-                    );
-                  }}
-                />
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
+<section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+  <div className="bg-white rounded-2xl shadow-md p-6">
+    <h2 className="text-lg font-semibold text-gray-800 mb-4">
+      Payments Overview
+    </h2>
+    <ResponsiveContainer width="100%" height={280}>
+      <BarChart
+        data={paymentsOverview}
+        barCategoryGap={30}
+        margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
+      >
+        <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+        <XAxis
+          dataKey="name"
+          tick={{ fontSize: 12, fill: "#6b7280" }}
+        />
+        <YAxis
+          tick={{ fontSize: 12, fill: "#6b7280" }}
+          tickFormatter={(value) => `RM ${value.toLocaleString()}`}
+        />
+        <Tooltip
+          formatter={(value, name) => [`RM ${value.toLocaleString()}`, name]}
+          contentStyle={{
+            backgroundColor: "#f9fafb",
+            border: "1px solid #e5e7eb",
+          }}
+        />
+        <Bar dataKey="value" radius={[10, 10, 0, 0]} barSize={40}>
+          {paymentsOverview.map((entry, index) => (
+            <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+          ))}
+          <LabelList
+            dataKey="value"
+            position="top"
+            content={({ value, x, y }) => (
+              <text
+                x={x}
+                y={y - 10}
+                fill="#111827"
+                textAnchor="middle"
+                fontSize="12"
+              >
+                RM {value.toLocaleString()}
+              </text>
+            )}
+          />
+        </Bar>
+      </BarChart>
+    </ResponsiveContainer>
+  </div>
 
         <div className="bg-white rounded-2xl shadow-md p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">

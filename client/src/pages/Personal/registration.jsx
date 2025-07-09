@@ -257,6 +257,8 @@ export default function PersonalRegister() {
   const [isDetectingPostalCode, setIsDetectingPostalCode] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [profilePreview, setProfilePreview] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const securityQuestions = [
     "What was your first pet's name?",
@@ -288,69 +290,89 @@ export default function PersonalRegister() {
   };
 
   const handlePhoneChange = (value) => {
-    setFormData(prev => ({ ...prev, phone: value }));
-    if (errors.phone) setErrors(prev => ({ ...prev, phone: '' }));
-  };
+      const digits = value?.replace(/^\+?60/, "").replace(/\D/g, "") || "";
+      const formattedValue = digits ? `+60${digits}` : "";
+      setFormData((prev) => ({ ...prev, phone: formattedValue }));
+      if (touched.phone) {
+        if (digits.length < 9 || digits.length > 10) {
+          setErrors((prev) => ({
+            ...prev,
+            phone: "Phone number must be exactly 9-10 digits.",
+          }));
+        } else {
+          setErrors((prev) => ({ ...prev, phone: "" }));
+        }
+      }
+    };
 
   const validateField = (name, value) => {
-    let error = '';
-    switch (name) {
-      case 'name':
-        if (!value.trim()) error = 'Name is required';
-        break;
-      case 'email':
-        if (!value.trim()) error = 'Email is required';
-        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) error = 'Invalid email format';
-        break;
-      case 'phone':
-        if (!value) error = 'Phone is required';
-        break;
-      case 'country':
-        if (!value) error = 'Country is required';
-        break;
-      case 'state':
-        if (!value) error = 'State is required';
-        break;
-      case 'city':
-        // if (!value) error = 'City is required';
-        break;
-      case 'postal_code':
-        if (!value) error = 'Postal code is required';
-        break;
-      case 'dob':
-        if (!value) error = 'Date of birth is required';
-        else {
-          const dobDate = new Date(value);
-          const today = new Date();
-          if (dobDate >= today) error = 'Date must be in the past';
-        }
-        break;
-      case 'travel_interest':
-        if (!value) error = 'Please select an interest';
-        break;
-      case 'username':
-        if (!value.trim()) error = 'Username is required';
-        break;
-      case 'password':
-        if (!value) error = 'Password is required';
-        else if (value.length < 8) error = 'Password must be at least 8 characters';
-        break;
-      case 'confirmPassword':
-        if (!value) error = 'Please confirm your password';
-        else if (value !== formData.password) error = 'Passwords do not match';
-        break;
-      case 'security_question':
-        if (!value) error = 'Security question is required';
-        break;
-      case 'security_answer':
-        if (!value.trim()) error = 'Security answer is required';
-        break;
-      default:
-        break;
-    }
-    setErrors(prev => ({ ...prev, [name]: error }));
-    return !error;
-  };
+      let error = "";
+      switch (name) {
+        case "name":
+          if (!value.trim()) error = "Name is required";
+          break;
+        case "email":
+          if (!value.trim()) error = "Email is required";
+          else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+            error = "Invalid email format";
+          break;
+        case "phone":
+          if (!value) {
+            error = "Phone is required";
+          } else {
+            const digits = value.replace(/^\+?60/, "").replace(/\D/g, "");
+            if (digits.length < 9 || digits.length > 10) {
+              error = "Phone number must be 9-10 digits";
+            }
+          }
+          break;
+        case "country":
+          if (!value) error = "Country is required";
+          break;
+        case "state":
+          if (!value) error = "State is required";
+          break;
+        case "city":
+          // if (!value) error = 'City is required';
+          break;
+        case "postal_code":
+          if (!value) error = "Postal code is required";
+          break;
+        case "dob":
+          if (!value) error = "Date of birth is required";
+          else {
+            const dobDate = new Date(value);
+            const today = new Date();
+            if (dobDate >= today) error = "Date must be in the past";
+          }
+          break;
+        case "travel_interest":
+          if (!value) error = "Please select an interest";
+          break;
+        case "username":
+          if (!value.trim()) error = "Username is required";
+          break;
+        case "password":
+          if (!value) error = "Password is required";
+          else if (value.length < 8)
+            error = "Password must be at least 8 characters";
+          break;
+        case "confirmPassword":
+          if (!value) error = "Please confirm your password";
+          else if (value !== formData.password) error = "Passwords do not match";
+          break;
+        case "security_question":
+          if (!value) error = "Security question is required";
+          break;
+        case "security_answer":
+          if (!value.trim()) error = "Security answer is required";
+          break;
+        default:
+          break;
+      }
+      setErrors((prev) => ({ ...prev, [name]: error }));
+      return !error;
+    };
 
   const validateStep = (step) => {
     const fieldsToValidate = 
@@ -658,24 +680,42 @@ export default function PersonalRegister() {
 
                       {/* Phone */}
                       <div>
-                        <label htmlFor="phone" className="block mb-1 font-medium text-gray-700">Phone *</label>
+                        <label
+                          htmlFor="phone"
+                          className="block mb-1 font-medium text-gray-700"
+                        >
+                          Phone *
+                        </label>
                         <PhoneInput
                           id="phone"
                           name="phone"
                           international
                           defaultCountry="MY"
+                          countries={["MY"]}
                           value={formData.phone}
                           onChange={handlePhoneChange}
-                          onBlur={() => handleBlur('phone')}
+                          limitMaxLength
+                          onBlur={() => {
+                            setTouched((prev) => ({ ...prev, phone: true }));
+                            validateField("phone", formData.phone);
+                          }}
                           className={`w-full p-2 border rounded-md ${
-                            touched.phone && errors.phone ? 'border-red-500' : 'border-gray-300'
+                            touched.phone && errors.phone
+                              ? "border-red-500"
+                              : "border-gray-300"
                           } focus:ring-blue-500 focus:border-blue-500`}
                           aria-invalid={!!errors.phone}
                           aria-describedby="phone-error"
                         />
                         {touched.phone && errors.phone && (
-                          <p id="phone-error" className="mt-1 text-sm text-red-600">{errors.phone}</p>
+                          <p
+                            id="phone-error"
+                            className="mt-1 text-sm text-red-600"
+                          >
+                            {errors.phone}
+                          </p>
                         )}
+                        <p className="mt-1 text-xs text-gray-500"></p>
                       </div>
 
                       {/* Date of Birth */}
@@ -729,41 +769,79 @@ export default function PersonalRegister() {
                           <p className="mt-1 text-sm text-red-600">{errors.travel_interest}</p>
                         )}
                       </div>
-
-                      {/* Profile Picture */}
-                      <div>
-                        <label htmlFor="profile_picture" className="block mb-1 font-medium text-gray-700">
-                          Profile Picture <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          id="profile_picture"
-                          name="profile_picture"
-                          type="file"
-                          accept="image/*"
-                          onChange={(e) => {
-                            handleChange(e);
-                            setTouched(prev => ({ ...prev, profile_picture: true }));
-                            validateField('profile_picture', e.target.files[0]);
-                          }}
-                          className={`w-full p-2 border rounded-md ${
-                            touched.profile_picture && errors.profile_picture ? 'border-red-500' : 'border-gray-300'
-                          }`}
-                          aria-invalid={!!errors.profile_picture}
-                          aria-describedby="profile-picture-error"
-                        />
-                        {touched.profile_picture && errors.profile_picture && (
-                          <p id="profile-picture-error" className="mt-1 text-sm text-red-600">{errors.profile_picture}</p>
-                        )}
-                      </div>
-
-                      {/* Next Button */}
-                      <button 
-                        type="submit" 
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition duration-200"
+                    
+                    {/* Profile Picture */}
+                    <div>
+                      <label
+                        htmlFor="profile_picture"
+                        className="block mb-1 font-medium text-gray-700"
                       >
-                        Next
-                      </button>
-                    </>
+                        Profile Picture <span className="text-red-500">*</span>
+                      </label>
+
+                      {/* Show preview if image exists in formData */}
+                      {formData.profile_picture && (
+                        <div className="mb-2">
+                          <img
+                            src={
+                              profilePreview ||
+                              (typeof formData.profile_picture === "string"
+                                ? formData.profile_picture
+                                : URL.createObjectURL(formData.profile_picture))
+                            }
+                            alt="Profile preview"
+                            className="h-20 w-20 rounded-full object-cover border"
+                          />
+                        </div>
+                      )}
+
+                      <input
+                        id="profile_picture"
+                        name="profile_picture"
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const file = e.target.files[0];
+                          if (file) {
+                            // Create preview URL
+                            const previewUrl = URL.createObjectURL(file);
+                            setProfilePreview(previewUrl);
+
+                            // Update form data
+                            setFormData((prev) => ({
+                              ...prev,
+                              profile_picture: file,
+                            }));
+                          }
+                          setTouched((prev) => ({
+                            ...prev,
+                            profile_picture: true,
+                          }));
+                          validateField("profile_picture", file);
+                        }}
+                        className={`w-full p-2 border rounded-md ${
+                          touched.profile_picture && errors.profile_picture
+                            ? "border-red-500"
+                            : "border-gray-300"
+                        }`}
+                        aria-invalid={!!errors.profile_picture}
+                        aria-describedby="profile-picture-error"
+                      />
+                      {touched.profile_picture && errors.profile_picture && (
+                        <p className="mt-1 text-sm text-red-600">
+                          {errors.profile_picture}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Next Button */}
+                    <button
+                      type="submit"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-md transition duration-200"
+                    >
+                      Next
+                    </button>
+                  </>
                   ) : step === 2 ? (
                     <>
                       {/* Location Fields */}
@@ -963,27 +1041,51 @@ export default function PersonalRegister() {
                         )}
                       </div>
 
-                      {/* Password */}
-                      <div>
-                        <label htmlFor="password" className="block mb-1 font-medium text-gray-700">Password *</label>
+                    {/* Password */}
+                    <div className="relative">
+                      <label
+                        htmlFor="password"
+                        className="block mb-1 font-medium text-gray-700"
+                      >
+                        Password *
+                      </label>
+                      <div className="relative">
                         <input
                           id="password"
-                          type="password"
+                          type={showPassword ? "text" : "password"}
                           name="password"
                           value={formData.password}
                           onChange={handleChange}
-                          onBlur={() => handleBlur('password')}
-                          className={`w-full p-2 border rounded-md ${
-                            touched.password && errors.password ? 'border-red-500' : 'border-gray-300'
+                          onBlur={() => handleBlur("password")}
+                          className={`w-full p-2 pr-10 border rounded-md ${
+                            touched.password && errors.password
+                              ? "border-red-500"
+                              : "border-gray-300"
                           } focus:ring-blue-500 focus:border-blue-500`}
                           placeholder="Enter password"
                           aria-invalid={!!errors.password}
                           aria-describedby="password-error"
                         />
-                        {touched.password && errors.password && (
-                          <p id="password-error" className="mt-1 text-sm text-red-600">{errors.password}</p>
-                        )}
+                        <button
+                          type="button"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 hover:text-gray-800"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label={
+                            showPassword ? "Hide password" : "Show password"
+                          }
+                        >
+                          {showPassword ? <FaEyeSlash /> : <FaEye />}
+                        </button>
                       </div>
+                      {touched.password && errors.password && (
+                        <p
+                          id="password-error"
+                          className="mt-1 text-sm text-red-600"
+                        >
+                          {errors.password}
+                        </p>
+                      )}
+                    </div>
 
 {/* Confirm Password */}
 <div className="relative">

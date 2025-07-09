@@ -1,49 +1,45 @@
 import React, { useEffect, useRef, useState } from "react";
-import { FaRegMap } from "react-icons/fa";
-import { FaMagnifyingGlass } from "react-icons/fa6";
+import { FaRegMap, FaUserCircle } from "react-icons/fa";
+import { CiLogin } from "react-icons/ci";
+import { SiReacthookform } from "react-icons/si";
+import { MdKeyboardArrowDown } from "react-icons/md";
 import {
   PiShoppingCartSimple,
   PiDotsThreeVerticalBold,
-  PiUserCircle,
   PiGlobeHemisphereWest,
-  PiCurrencyDollarSimple,
-  PiShareFat,
+  // PiShareFat,
   PiSignOutBold,
+  PiUserCircle,
 } from "react-icons/pi";
 import Logo from "../assets/Logo.png";
 import { useTranslation } from "react-i18next";
 import Cart from "../components/cart";
 
 const IconLink = ({ icon, href = "/map" }) => (
-  <a
-    href={href}
-    className="w-[36px] h-[36px] flex items-center justify-center text-white"
-  >
+  <a href={href} className="w-[36px] h-[36px] flex items-center justify-center text-white">
     {icon}
   </a>
 );
 
 const Header = ({ variant = "default" }) => {
   const [active, setActive] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const userMenuRef = useRef(null);
   const { t, i18n } = useTranslation();
+
+  const isLoggedIn = !!localStorage.getItem("token");
 
   useEffect(() => {
     const handlePathChange = () => {
       setActive(window.location.pathname);
       if (variant !== "cart") setIsCartOpen(false);
     };
-
     window.addEventListener("popstate", handlePathChange);
     handlePathChange();
-
     if (variant === "cart") {
       setIsCartOpen(true);
     }
-
     return () => window.removeEventListener("popstate", handlePathChange);
   }, [variant]);
 
@@ -61,81 +57,63 @@ const Header = ({ variant = "default" }) => {
     { text: t("about"), href: "/borneo" },
     { text: t("deals"), href: "/deals" },
     { text: t("packages"), href: "/packages" },
-    { text: t("Blogs"), href: "/blogs" },
+    { text: t("blogs"), href: "/blogs" },
     { text: t("events"), href: "/events" },
   ];
 
-  const Links = [{ text: t("acc"), href: "/account_management" }];
+  const registerLinks = [{ text: t("acc"), href: "/account_management" }];
 
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      window.location.href = `/search?query=${encodeURIComponent(searchQuery.trim())}`;
-    }
-  };
-
-  const renderUserMenu = () => (
-    <div className="relative" ref={userMenuRef}>
-      <button
-        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
-        className="w-[36px] h-[36px] flex items-center justify-center text-white"
-      >
-        <PiDotsThreeVerticalBold size={24} />
-      </button>
-      {isUserMenuOpen && (
-        <div className="absolute right-0 top-10 w-60 bg-white text-black text-sm rounded-md shadow-xl z-50">
+  const renderUserDropdown = () => (
+    <div
+      className={`absolute right-0 mt-2 w-52 rounded-xl shadow-lg overflow-hidden z-50 transition-all duration-300 transform ${
+        isUserMenuOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
+      }`}
+      style={{ backgroundColor: "var(--color-quaternary)" }}
+    >
+      {!isLoggedIn ? (
+        <>
           <a
-            href="/orders"
-            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+            href="/login"
+            className="flex items-center gap-2 px-5 py-3 text-sm text-black transition-colors duration-200"
+            style={{ borderBottom: "1px solid var(--color-tertiary)" }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-tertiary)")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
-            <PiUserCircle size={18} /> {t("my_bookings")}
+            <CiLogin size={18} />
+            {t("login")}
           </a>
-
-          <div className="border-t border-gray-200" />
-
-          <div className="px-4 py-2">
-            <div className="flex items-center gap-2 font-semibold text-gray-700 mb-1">
-              <PiGlobeHemisphereWest size={18} /> {t("language")}
-            </div>
-            <div className="flex flex-col gap-1 pl-6">
-              <button onClick={() => i18n.changeLanguage("en")} className="text-left hover:underline">English</button>
-              <button onClick={() => i18n.changeLanguage("zh")} className="text-left hover:underline">中文</button>
-              <button onClick={() => i18n.changeLanguage("ms")} className="text-left hover:underline">Bahasa</button>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-200" />
-
-          <div className="px-4 py-2">
-            <div className="flex items-center gap-2 font-semibold text-gray-700 mb-1">
-              <PiCurrencyDollarSimple size={18} /> Currency
-            </div>
-            <div className="flex flex-col gap-1 pl-6">
-              <button className="text-left hover:underline">MYR</button>
-              <button className="text-left hover:underline">USD</button>
-              <button className="text-left hover:underline">SGD</button>
-            </div>
-          </div>
-
-          <div className="border-t border-gray-200" />
-
           <a
-            href="/invite"
-            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+            href="/registration"
+            className="flex items-center gap-2 px-5 py-3 text-sm text-black transition-colors duration-200"
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-tertiary)")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
-            <PiShareFat size={18} /> {t("inv")}
+            <SiReacthookform size={18} />
+            {t("register")}
           </a>
-
+        </>
+      ) : (
+        <>
+          <a
+            href="/registration"
+            className="flex items-center gap-2 px-5 py-3 text-sm text-black transition-colors duration-200"
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--color-tertiary)")}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
+            <SiReacthookform size={18} />
+            {t("register")}
+          </a>
           <button
             onClick={() => {
               localStorage.clear();
               window.location.href = "/logout";
             }}
-            className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
+            className="flex items-center gap-2 w-full text-left px-5 py-3 text-red-600 hover:bg-gray-100"
           >
-            <PiSignOutBold size={18} />{t("logout").toUpperCase()}
+            <PiSignOutBold size={18} />
+            {t("logout").toUpperCase()}
           </button>
-        </div>
+        </>
       )}
     </div>
   );
@@ -145,18 +123,20 @@ const Header = ({ variant = "default" }) => {
       case "default":
         return (
           <>
-            <form onSubmit={handleSearchSubmit} className="relative w-[200px]">
-              <input
-                type="text"
-                name="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t("search")}
-                className="w-full text-[14px] text-black/50 placeholder:text-black/50 bg-[#FFFDF1] pl-2 pr-9 py-2 rounded-md border border-black/20 outline-none"
-              />
-              <FaMagnifyingGlass className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-600 w-4 h-4 pointer-events-none" />
-            </form>
             <IconLink icon={<FaRegMap size={36} />} />
+            <div className="relative">
+              <button
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="flex items-center gap-2 px-3 py-2 rounded-full text-white transition duration-200"
+                style={{ backgroundColor: "var(--color-primary)" }}
+              >
+                <FaUserCircle size={24} />
+                <MdKeyboardArrowDown
+                  className={`transition-transform duration-200 ${isUserMenuOpen ? "rotate-180" : ""}`}
+                />
+              </button>
+              {renderUserDropdown()}
+            </div>
           </>
         );
 
@@ -182,11 +162,60 @@ const Header = ({ variant = "default" }) => {
     }
   };
 
-  const currentLinks = variant === "register" ? Links : defaultLinks;
+  const renderUserMenu = () => (
+    <div className="relative" ref={userMenuRef}>
+      <button
+        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+        className="w-[36px] h-[36px] flex items-center justify-center text-white"
+      >
+        <PiDotsThreeVerticalBold size={24} />
+      </button>
+      {isUserMenuOpen && (
+        <div className="absolute right-0 top-10 w-60 bg-white text-black text-sm rounded-md shadow-xl z-50">
+          <a
+            href="/history"
+            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+          >
+            <PiUserCircle size={18} /> {t("my_bookings")}
+          </a>
+
+          <div className="border-t border-gray-200" />
+          <div className="px-4 py-2">
+            <div className="flex items-center gap-2 font-semibold text-gray-700 mb-1">
+              <PiGlobeHemisphereWest size={18} /> {t("language")}
+            </div>
+            <div className="flex flex-col gap-1 pl-6">
+              <button onClick={() => { i18n.changeLanguage("en"); localStorage.setItem("lng", "en"); }} className="text-left hover:underline">English</button>
+              <button onClick={() => { i18n.changeLanguage("zh"); localStorage.setItem("lng", "zh"); }} className="text-left hover:underline">中文</button>
+              <button onClick={() => { i18n.changeLanguage("bm"); localStorage.setItem("lng", "bm"); }} className="text-left hover:underline">Bahasa</button>
+            </div>
+          </div>
+          <div className="border-t border-gray-200" />
+          {/* <a
+            href="/invite"
+            className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100"
+          >
+            <PiShareFat size={18} /> {t("inv")}
+          </a> */}
+          <button
+            onClick={() => {
+              localStorage.clear();
+              window.location.href = "/logout";
+            }}
+            className="flex items-center gap-2 w-full text-left px-4 py-2 text-red-600 hover:bg-gray-100"
+          >
+            <PiSignOutBold size={18} />{t("logout").toUpperCase()}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+
+  const currentLinks = variant === "register" ? registerLinks : defaultLinks;
 
   return (
     <>
-      <div className="flex justify-between items-center bg-[var(--color-royal)] h-[100px] px-5">
+      <div className="flex justify-between items-center bg-[var(--color-primary)] h-[100px] px-5">
         <a href="/" className="flex items-center gap-x-2 shrink-0 text-[25px] font-bold">
           <img src={Logo} alt="Logo" className="h-[60px]" />
           <span className="text-white">BorneoBliss</span>

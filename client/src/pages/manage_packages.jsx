@@ -419,6 +419,31 @@ const ManagePackages = () => {
   };
   return (
     <div style={{ padding: 30 }}>
+      {/* Back Button - Same style as Business Management */}
+      <button
+        onClick={() => navigate(-1)}
+        style={{
+          background: "#f8f9fa",
+          border: "1px solid #dee2e6",
+          cursor: "pointer",
+          fontSize: "14px",
+          display: "flex",
+          alignItems: "center",
+          gap: "5px",
+          color: "#333",
+          padding: "8px 15px",
+          borderRadius: "5px",
+          marginBottom: "15px",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#e9ecef",
+            borderColor: "#ced4da",
+          },
+        }}
+      >
+        ← Back
+      </button>
+
       <h2
         style={{
           fontSize: "24px",

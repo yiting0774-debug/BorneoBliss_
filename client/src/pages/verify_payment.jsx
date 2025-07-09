@@ -1081,6 +1081,7 @@
 
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -1096,6 +1097,7 @@ const VerifyPayment = () => {
     pdf: false,
     print: false,
   });
+  const navigate = useNavigate();
   const [selectedPayment, setSelectedPayment] = useState(null);
   const [showSummary, setShowSummary] = useState(false);
   const [formData, setFormData] = useState(null);
@@ -1870,6 +1872,28 @@ const VerifyPayment = () => {
 
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
+      {/* Back Button */}
+      <button
+        onClick={() => navigate(-1)}
+        className="flex items-center gap-2 bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 py-2 px-4 rounded-lg mb-4 transition-colors duration-200 cursor-pointer"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          className="h-4 w-4"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth={2}
+            d="M10 19l-7-7m0 0l7-7m-7 7h18"
+          />
+        </svg>
+        Back
+      </button>
+
       {/* Header and export buttons */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">

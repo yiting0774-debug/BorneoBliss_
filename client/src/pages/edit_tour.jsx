@@ -1,40 +1,44 @@
-import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
-  withCredentials: true
+  withCredentials: true,
 });
 
 const EditTour = () => {
-  const tour_id = localStorage.getItem('edit_tour_id');
+  const tour_id = localStorage.getItem("edit_tour_id");
   const [tour, setTour] = useState(null);
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [price, setPrice] = useState('');
-  const [placeType, setPlaceType] = useState('culture');
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [price, setPrice] = useState("");
+  const [placeType, setPlaceType] = useState("culture");
   const [image, setImage] = useState(null);
-  const [message, setMessage] = useState({ type: '', text: '' });
+  const [message, setMessage] = useState({ type: "", text: "" });
+  const navigate = useNavigate();
 
   useEffect(() => {
     if (!tour_id) {
-      setMessage({ type: 'error', text: 'Invalid tour ID.' });
+      setMessage({ type: "error", text: "Invalid tour ID." });
       return;
     }
 
     const fetchTour = async () => {
       try {
-        const response = await axios.get(`http://localhost:5174/edit_tour?tour_id=${tour_id}`);
+        const response = await axios.get(
+          `http://localhost:5174/edit_tour?tour_id=${tour_id}`
+        );
         if (response.data) {
           setTour(response.data);
-          setName(response.data.name || '');
-          setDescription(response.data.description || '');
-          setPrice(response.data.price || '');
-          setPlaceType(response.data.place_type || 'culture');
+          setName(response.data.name || "");
+          setDescription(response.data.description || "");
+          setPrice(response.data.price || "");
+          setPlaceType(response.data.place_type || "culture");
         }
       } catch (error) {
-        console.error('Error fetching tour:', error);
-        setMessage({ type: 'error', text: 'Error fetching tour.' });
+        console.error("Error fetching tour:", error);
+        setMessage({ type: "error", text: "Error fetching tour." });
       }
     };
 
@@ -45,7 +49,7 @@ const EditTour = () => {
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
-        setMessage({ type: '', text: '' });
+        setMessage({ type: "", text: "" });
       }, 3000);
       return () => clearTimeout(timer);
     }
@@ -55,33 +59,39 @@ const EditTour = () => {
     e.preventDefault();
 
     if (!name || !description || !price || !placeType) {
-      setMessage({ type: 'error', text: 'Please fill in all required fields.' });
+      setMessage({
+        type: "error",
+        text: "Please fill in all required fields.",
+      });
       return;
     }
 
     const formData = new FormData();
-    formData.append('tour_id', tour_id);
-    formData.append('name', name);
-    formData.append('description', description);
-    formData.append('price', parseInt(price, 10));
-    formData.append('place_type', placeType);
+    formData.append("tour_id", tour_id);
+    formData.append("name", name);
+    formData.append("description", description);
+    formData.append("price", parseInt(price, 10));
+    formData.append("place_type", placeType);
     if (image) {
-      formData.append('tour_image', image);
+      formData.append("tour_image", image);
     }
 
     try {
       const response = await api.post(`/edit_tour`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
+        headers: { "Content-Type": "multipart/form-data" },
       });
 
       if (response.data.success) {
-        setMessage({ type: 'success', text: 'Tour updated successfully.' });
+        setMessage({ type: "success", text: "Tour updated successfully." });
       } else {
-        setMessage({ type: 'error', text: 'Tour update failed. Please recheck.' });
+        setMessage({
+          type: "error",
+          text: "Tour update failed. Please recheck.",
+        });
       }
     } catch (error) {
-      console.error('Error:', error.response?.data || error.message);
-      setMessage({ type: 'error', text: 'Error updating tour.' });
+      console.error("Error:", error.response?.data || error.message);
+      setMessage({ type: "error", text: "Error updating tour." });
     }
   };
   return (
@@ -143,6 +153,7 @@ const EditTour = () => {
         </div>
       )}
 
+      {/* Single form container with close button */}
       <div
         style={{
           maxWidth: 480,
@@ -153,8 +164,38 @@ const EditTour = () => {
           padding: 32,
           boxSizing: "border-box",
           border: "1px solid #d0e6f9",
+          position: "relative", // For absolute positioning of close button
         }}
       >
+        {/* Close button at top right */}
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            position: "absolute",
+            top: "16px",
+            right: "16px",
+            background: "none",
+            border: "none",
+            fontSize: "24px",
+            color: "#666",
+            cursor: "pointer",
+            width: "32px",
+            height: "32px",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: "50%",
+            transition: "all 0.2s ease",
+            ":hover": {
+              backgroundColor: "#f0f0f0",
+              color: "#333",
+            },
+          }}
+          aria-label="Close"
+        >
+          &times;
+        </button>
+
         <h2
           style={{
             marginBottom: 16,
@@ -164,6 +205,7 @@ const EditTour = () => {
             textAlign: "center",
             letterSpacing: "0.03em",
             userSelect: "none",
+            paddingRight: "24px", // Prevent text overlap with close button
           }}
         >
           Edit Tour
@@ -211,12 +253,14 @@ const EditTour = () => {
                 border: "1.5px solid #b9d4fc",
                 fontSize: 16,
                 resize: "vertical",
-                fontFamily:
-                  "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+                fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
               }}
             />
 
-            <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
+            <label
+              htmlFor="price"
+              style={{ fontWeight: 600, color: "#164d9e" }}
+            >
               Price:
             </label>
             <input
@@ -285,7 +329,10 @@ const EditTour = () => {
               </div>
             )}
 
-            <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
+            <label
+              htmlFor="image"
+              style={{ fontWeight: 600, color: "#164d9e" }}
+            >
               Tour Image:
             </label>
             <input
@@ -346,22 +393,30 @@ const EditTour = () => {
       {/* SVG icons */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+          <path
+            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
             0 0 0-1.08.022L7.477 9.417 5.384 
             7.323a.75.75 0 0 0-1.06 
             1.06L6.97 11.03a.75.75 0 0 0 
             1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z" />
+            0-.01-1.05z"
+          />
         </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+        <symbol
+          id="exclamation-triangle-fill"
+          fill="currentColor"
+          viewBox="0 0 16 16"
+        >
+          <path
+            d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
             0L.165 13.233c-.457.778.091 
             1.767.98 1.767h13.713c.889 0 
             1.438-.99.98-1.767L8.982 
             1.566zM8 5c.535 0 .954.462.9.995l-.35 
             3.507a.552.552 0 0 1-1.1 
             0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
+          />
         </symbol>
       </svg>
 

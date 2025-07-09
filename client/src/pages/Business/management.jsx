@@ -1176,6 +1176,7 @@ import axios from "axios";
 import PhoneInput from "react-phone-number-input";
 import "react-phone-number-input/style.css";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -1185,6 +1186,7 @@ const api = axios.create({
 const BusinessManagement = () => {
   const [accounts, setAccounts] = useState([]);
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [editAccount, setEditAccount] = useState(null);
   const [formData, setFormData] = useState({
     user_id: "",
@@ -1217,7 +1219,7 @@ const BusinessManagement = () => {
     } finally {
       setLoading(false);
     }
-  }, [t]); 
+  }, [t]);
 
   useEffect(() => {
     fetchBusiness();
@@ -1598,10 +1600,6 @@ const BusinessManagement = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  // const handlePhoneChange = (value) => {
-  //   setFormData((prev) => ({ ...prev, phone: value }));
-  // };
-
   const handleDelete = (userId) => {
     if (
       window.confirm(
@@ -1735,7 +1733,41 @@ const BusinessManagement = () => {
 
   return (
     <div style={{ padding: "30px", fontFamily: "Segoe UI, sans-serif" }}>
+      {/* Back Button - Now positioned above the heading */}
       <div style={{ marginBottom: "10px" }}>
+        <button
+          onClick={() => navigate(-1)}
+          style={{
+            background: "#f8f9fa",
+            border: "1px solid #dee2e6",
+            cursor: "pointer",
+            fontSize: "14px",
+            display: "flex",
+            alignItems: "center",
+            gap: "5px",
+            color: "#333",
+            padding: "8px 15px",
+            borderRadius: "5px",
+            transition: "all 0.2s",
+            ":hover": {
+              backgroundColor: "#e9ecef",
+              borderColor: "#ced4da",
+            },
+          }}
+        >
+          <span>←</span>
+          <span>{t("Back")}</span>
+        </button>
+      </div>
+
+      {/* Heading Section - Now separate from back button */}
+      <div
+        style={{
+          marginBottom: "20px",
+          paddingBottom: "10px",
+          borderBottom: "1px solid #eee",
+        }}
+      >
         <h2 style={{ fontSize: "24px", margin: 0, color: "#333" }}>
           🏢 {t("Business Account Management")}
         </h2>

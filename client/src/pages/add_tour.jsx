@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -8,20 +9,20 @@ const api = axios.create({
 
 const AddTour = () => {
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    place_type: 'culture',
-    image: '',
+    name: "",
+    description: "",
+    price: "",
+    place_type: "culture",
+    image: "",
   });
 
-  const [message, setMessage] = useState({ text: '', type: '' });
-
+  const [message, setMessage] = useState({ text: "", type: "" });
+  const navigate = useNavigate();
   // Auto-hide message after 3 seconds
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
-        setMessage({ text: '', type: '' });
+        setMessage({ text: "", type: "" });
       }, 3000); // 3000ms = 3 seconds
 
       return () => clearTimeout(timer); // Cleanup on unmount
@@ -31,25 +32,28 @@ const AddTour = () => {
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (message.text) setMessage({ text: '', type: '' });
+    if (message.text) setMessage({ text: "", type: "" });
   };
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (file) {
       setFormData((prev) => ({ ...prev, image: file }));
-      if (message.text) setMessage({ text: '', type: '' });
+      if (message.text) setMessage({ text: "", type: "" });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage({ text: '', type: '' });
+    setMessage({ text: "", type: "" });
 
     const { name, description, price, place_type, image } = formData;
 
     if (!name || !description || !price || !place_type || !image) {
-      setMessage({ text: "❌ Please fill all fields including the image.", type: "error" });
+      setMessage({
+        text: "❌ Please fill all fields including the image.",
+        type: "error",
+      });
       return;
     }
 
@@ -72,11 +76,11 @@ const AddTour = () => {
 
       // Reset form
       setFormData({
-        name: '',
-        description: '',
-        price: '',
-        place_type: 'culture',
-        image: '',
+        name: "",
+        description: "",
+        price: "",
+        place_type: "culture",
+        image: "",
       });
     } catch (error) {
       console.error(error);
@@ -85,16 +89,57 @@ const AddTour = () => {
   };
 
   return (
-    <div style={{
-      maxWidth: 480,
-      margin: "40px auto",
-      padding: 20,
-      fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-      background: "#fff",
-      borderRadius: 8,
-      boxShadow: "0 2px 8px rgba(0,0,0,0.1)"
-    }}>
-      <h2 style={{ marginBottom: 16, fontSize: 28, fontWeight: "700", color: "#0b3d91", textAlign: "center" }}>
+    <div
+      style={{
+        maxWidth: 480,
+        margin: "40px auto",
+        padding: 20,
+        fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+        background: "#fff",
+        borderRadius: 8,
+        boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
+        position: "relative", // Add this for absolute positioning of close button
+      }}
+    >
+      {/* Close button at top right */}
+      <button
+        onClick={() => navigate(-1)} // Or handleClose() if you have a specific function
+        style={{
+          position: "absolute",
+          top: "10px",
+          right: "10px",
+          background: "none",
+          border: "none",
+          fontSize: "20px",
+          color: "#666",
+          cursor: "pointer",
+          padding: "5px",
+          borderRadius: "50%",
+          width: "30px",
+          height: "30px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          transition: "all 0.2s",
+          ":hover": {
+            backgroundColor: "#f0f0f0",
+            color: "#333",
+          },
+        }}
+        aria-label="Close"
+      >
+        &times;
+      </button>
+
+      <h2
+        style={{
+          marginBottom: 16,
+          fontSize: 28,
+          fontWeight: "700",
+          color: "#0b3d91",
+          textAlign: "center",
+        }}
+      >
         Add New Tour
       </h2>
 
@@ -111,7 +156,9 @@ const AddTour = () => {
           }}
         >
           <div
-            className={`alert ${message.type === "success" ? "alert-success" : "alert-danger"}`}
+            className={`alert ${
+              message.type === "success" ? "alert-success" : "alert-danger"
+            }`}
             role="alert"
             style={{
               borderRadius: "8px",
@@ -121,7 +168,8 @@ const AddTour = () => {
               display: "flex",
               alignItems: "center",
               gap: "12px",
-              backgroundColor: message.type === "success" ? "#d1e7dd" : "#f8d7da",
+              backgroundColor:
+                message.type === "success" ? "#d1e7dd" : "#f8d7da",
               color: message.type === "success" ? "#0f5132" : "#842029",
               boxShadow: "0 6px 15px rgba(0, 0, 0, 0.1)",
             }}
@@ -147,8 +195,13 @@ const AddTour = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Name:</label>
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: 16 }}
+      >
+        <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Tour Name:
+        </label>
         <input
           id="name"
           type="text"
@@ -161,11 +214,16 @@ const AddTour = () => {
             borderRadius: 4,
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
-            outlineColor: "#007bff"
+            outlineColor: "#007bff",
           }}
         />
 
-        <label htmlFor="description" style={{ fontWeight: 600, color: "#164d9e" }}>Description:</label>
+        <label
+          htmlFor="description"
+          style={{ fontWeight: 600, color: "#164d9e" }}
+        >
+          Description:
+        </label>
         <textarea
           id="description"
           name="description"
@@ -179,11 +237,13 @@ const AddTour = () => {
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
             resize: "vertical",
-            outlineColor: "#007bff"
+            outlineColor: "#007bff",
           }}
         />
 
-        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>Price (RM):</label>
+        <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Price (RM):
+        </label>
         <input
           id="price"
           type="number"
@@ -198,11 +258,16 @@ const AddTour = () => {
             borderRadius: 4,
             border: "1.5px solid #b9d4fc",
             fontSize: 16,
-            outlineColor: "#007bff"
+            outlineColor: "#007bff",
           }}
         />
 
-        <label htmlFor="place_type" style={{ fontWeight: 600, color: "#164d9e" }}>Place Type:</label>
+        <label
+          htmlFor="place_type"
+          style={{ fontWeight: 600, color: "#164d9e" }}
+        >
+          Place Type:
+        </label>
         <select
           id="place_type"
           name="place_type"
@@ -215,7 +280,7 @@ const AddTour = () => {
             fontSize: 16,
             outlineColor: "#007bff",
             backgroundColor: "#fff",
-            cursor: "pointer"
+            cursor: "pointer",
           }}
         >
           <option value="culture">Culture</option>
@@ -223,7 +288,9 @@ const AddTour = () => {
           <option value="adventure">Adventure</option>
         </select>
 
-        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>Tour Image:</label>
+        <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
+          Tour Image:
+        </label>
         <input
           id="image"
           type="file"
@@ -260,11 +327,13 @@ const AddTour = () => {
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundColor = "#08407e";
-            e.currentTarget.style.boxShadow = "0 8px 20px rgba(8, 64, 126, 0.5)";
+            e.currentTarget.style.boxShadow =
+              "0 8px 20px rgba(8, 64, 126, 0.5)";
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = "#0b3d91";
-            e.currentTarget.style.boxShadow = "0 6px 15px rgba(11, 61, 145, 0.3)";
+            e.currentTarget.style.boxShadow =
+              "0 6px 15px rgba(11, 61, 145, 0.3)";
           }}
         >
           Upload Tour
@@ -274,22 +343,30 @@ const AddTour = () => {
       {/* SVG icons for success/error alerts */}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
+          <path
+            d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
             0 0 0-1.08.022L7.477 9.417 5.384 
             7.323a.75.75 0 0 0-1.06 
             1.06L6.97 11.03a.75.75 0 0 0 
             1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z" />
+            0-.01-1.05z"
+          />
         </symbol>
-        <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
-          <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
+        <symbol
+          id="exclamation-triangle-fill"
+          fill="currentColor"
+          viewBox="0 0 16 16"
+        >
+          <path
+            d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
             0L.165 13.233c-.457.778.091 
             1.767.98 1.767h13.713c.889 0 
             1.438-.99.98-1.767L8.982 
             1.566zM8 5c.535 0 .954.462.9.995l-.35 
             3.507a.552.552 0 0 1-1.1 
             0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
+            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
+          />
         </symbol>
       </svg>
     </div>

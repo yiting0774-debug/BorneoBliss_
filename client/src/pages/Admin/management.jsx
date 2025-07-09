@@ -553,6 +553,41 @@ const AdminManage = () => {
 
   return (
     <div style={{ padding: "30px" }}>
+      {/* New Back Button Row - Added above your title */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: "15px",
+        }}
+      >
+        <button
+          onClick={() => window.history.back()}
+          style={{
+            background: "#f0f0f0",
+            border: "1px solid #ddd",
+            cursor: "pointer",
+            fontSize: "14px",
+            display: "flex",
+            alignItems: "center",
+            color: "#333",
+            padding: "8px 12px",
+            borderRadius: "5px",
+            minWidth: "80px",
+            transition: "all 0.2s ease",
+            ":hover": {
+              backgroundColor: "#e0e0e0",
+            },
+          }}
+        >
+          <span style={{ marginRight: "5px" }}>←</span>
+          {/* {t("general.back")} */}
+          {t("back")}
+        </button>
+      </div>
+
+      {/* Your existing title - unchanged */}
       <h2
         style={{
           fontSize: "24px",
@@ -564,7 +599,7 @@ const AdminManage = () => {
         👥 {t("admin.manage_admins")}
       </h2>
 
-      {/* Message Alert - Global message at top of page */}
+      {/* Your existing message alert - unchanged */}
       {message.text && (
         <div
           style={{
@@ -598,6 +633,8 @@ const AdminManage = () => {
           <span>{message.text}</span>
         </div>
       )}
+
+      {/* Your existing button group - completely unchanged */}
       <div
         style={{
           display: "flex",

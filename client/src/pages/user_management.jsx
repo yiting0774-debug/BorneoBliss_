@@ -659,7 +659,7 @@ const ManageUser = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => handleEditClick(user)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
@@ -669,7 +669,7 @@ const ManageUser = () => {
                         className={`px-3 py-1.5 rounded-md text-white transition ${
                           deleteLoadingId === user.user_id
                             ? "bg-gray-400 cursor-not-allowed"
-                            : "bg-red-600 hover:bg-red-700"
+                            : "bg-red-600 hover:bg-red-700 cursor-pointer"
                         }`}
                       >
                         {deleteLoadingId === user.user_id

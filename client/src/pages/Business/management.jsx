@@ -787,7 +787,7 @@ const BusinessManagement = () => {
                   <td className="px-4 py-3">
                     <button
                       onClick={() => handleEditClick(acc)}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2"
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2 cursor-pointer"
                     >
                       Edit
                     </button>
@@ -797,7 +797,7 @@ const BusinessManagement = () => {
                       className={`px-3 py-1.5 rounded-md text-white transition ${
                         deleteLoadingId === acc.user_id
                           ? "bg-gray-400 cursor-not-allowed"
-                          : "bg-red-600 hover:bg-red-700"
+                          : "bg-red-600 hover:bg-red-700 cursor-pointer"
                       }`}
                     >
                       {deleteLoadingId === acc.user_id

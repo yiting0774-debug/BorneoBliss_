@@ -70,7 +70,7 @@ const ViewBookings = () => {
           "#": index + 1,
           "Booking ID": booking.booking_id,
           User: booking.user_name || "-",
-          "Bookable ID": booking.bookable_id || "-",
+          "Bookable Name": booking.resource_name || "-",
           Type: booking.bookable_type === "tour" ? "Tour" : "Package",
           "Check-In Date": booking.check_in_date
             ? formatDate(booking.check_in_date)
@@ -130,8 +130,8 @@ const ViewBookings = () => {
         "#",
         "Booking ID",
         "User",
-        "Bookable ID",
-        "Type",
+        "Bookable Name",
+        "Bookable Type",
         "Check-In Date",
         "Check-Out Date",
         "Tickets",
@@ -144,7 +144,7 @@ const ViewBookings = () => {
         index + 1,
         booking.booking_id,
         booking.user_name || "-",
-        booking.bookable_id || "-",
+        booking.resource_name || "-",
         booking.bookable_type === "tour" ? "Tour" : "Package",
         booking.check_in_date ? formatDate(booking.check_in_date) : "-",
         booking.check_out_date ? formatDate(booking.check_out_date) : "-",
@@ -224,8 +224,8 @@ const ViewBookings = () => {
                   <th>#</th>
                   <th>Booking ID</th>
                   <th>User</th>
-                  <th>Bookable ID</th>
-                  <th>Type</th>
+                  <th>Bookable Name</th>
+                  <th>Bookable Type</th>
                   <th>Check-In Date</th>
                   <th>Check-Out Date</th>
                   <th>Tickets</th>
@@ -242,7 +242,7 @@ const ViewBookings = () => {
                     <td>${index + 1}</td>
                     <td>${booking.booking_id}</td>
                     <td>${booking.user_name || "-"}</td>
-                    <td>${booking.bookable_id || "-"}</td>
+                    <td>${booking.resource_name || "-"}</td>
                     <td>${
                       booking.bookable_type === "tour" ? "Tour" : "Package"
                     }</td>
@@ -507,8 +507,8 @@ const ViewBookings = () => {
                 "#",
                 "Booking ID",
                 "User",
-                "Resource Name",
-                "Type",
+                "Tour/Package Name",
+                "Bookable Type",
                 "Check-In Date",
                 "Check-Out Date",
                 "Tickets",
@@ -532,7 +532,7 @@ const ViewBookings = () => {
                 <td className="px-4 py-3">{index + 1}</td>
                 <td className="px-4 py-3">{booking.booking_id}</td>
                 <td className="px-4 py-3">{booking.user_name}</td>
-                <td className="px-4 py-3">{booking.bookable_id}</td>
+                <td className="px-4 py-3">{booking.resource_name}</td>
                 <td className="px-4 py-3">{booking.bookable_type}</td>
                 <td className="px-4 py-3">
                   {booking.check_in_date
@@ -593,7 +593,7 @@ const ViewBookings = () => {
                     )}
                     <button
                       onClick={() => handleDelete(booking.booking_id)}
-                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"
+                      className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16 cursor-pointer"
                     >
                       Delete
                     </button>

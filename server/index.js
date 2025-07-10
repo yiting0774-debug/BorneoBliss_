@@ -2117,7 +2117,217 @@ app.post("/verify_payment/delete", (req, res) => {
     res.json({ success: true, message: "Payment deleted successfully." });
   });
 });
+// app.get("/verify_payment", (req, res) => {
+//   const query = `
+//     SELECT
+//       p.*,
+//       u.name AS user_name,
+//       a.name AS admin_name,
+//       b.bookable_type,
+//       b.bookable_id,
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.name
+//         WHEN b.bookable_type = 'package' THEN pk.name
+//         ELSE 'Unknown'
+//       END AS bookable_name,
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.price
+//         WHEN b.bookable_type = 'package' THEN pk.price
+//         ELSE NULL
+//       END AS bookable_price,
+//       -- Explicit bookable_id selection matching your feedback pattern
+//       b.bookable_id,
+//       -- Explicit bookable_type selection
+//       b.bookable_type
+//     FROM payments p
+//     LEFT JOIN bookings b ON p.booking_id = b.booking_id
+//     LEFT JOIN users u ON p.user_id = u.user_id
+//     LEFT JOIN admins a ON p.admin_id = a.admin_id
+//     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
+//     LEFT JOIN packages pk ON b.bookable_type = 'package' AND b.bookable_id = pk.package_id
+//     ORDER BY p.payment_id ASC
+//   `;
 
+//   db.query(query, (err, results) => {
+//     if (err) {
+//       console.error("DB query error:", err);
+//       return res.status(500).json({ message: "Failed to fetch payments" });
+//     }
+//     res.json(results);
+//   });
+// });
+
+// app.post("/verify_payment", (req, res) => {
+//   const { payment_id, status } = req.body;
+//   const admin_id = req.session?.admin?.admin_id;
+
+//   if (!admin_id) {
+//     return res.status(401).json({ message: "Admin not logged in." });
+//   }
+
+//   const sql =
+//     "UPDATE payments SET status = ?, admin_id = ? WHERE payment_id = ?";
+//   db.query(sql, [status, admin_id, payment_id], (err, result) => {
+//     if (err) {
+//       console.error("DB update error:", err);
+//       return res
+//         .status(500)
+//         .json({ message: "Failed to update payment status" });
+//     }
+
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({ message: "Payment not found." });
+//     }
+
+//     res.json({ message: "Payment status updated successfully" });
+//   });
+// });
+
+// Delete payment
+app.post("/verify_payment/delete", (req, res) => {
+  const { payment_id } = req.body;
+  const admin_id = req.session?.admin?.admin_id;
+
+  if (!admin_id) {
+    return res.status(401).json({ message: "Admin not logged in." });
+  }
+
+  if (!payment_id) {
+    return res.status(400).json({ message: "Payment ID is required." });
+  }
+
+  const sql = "DELETE FROM payments WHERE payment_id = ?";
+  db.query(sql, [payment_id], (err, result) => {
+    if (err) {
+      console.error("DB delete error:", err);
+      return res
+        .status(500)
+        .json({ message: "Failed to delete payment. DB error." });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ message: "Payment not found." });
+    }
+
+    res.json({ success: true, message: "Payment deleted successfully." });
+  });
+});
+
+// View Bookings with improved admin handling
+// app.get("/view_booking", (req, res) => {
+//   const query = `
+//     SELECT
+//       b.booking_id,
+//       b.status,
+//       b.booking_date,
+//       b.check_in_date,
+//       b.check_out_date,
+//       b.ticket_count,
+//       b.bulk_order,
+//       b.bookable_id,
+//       b.bookable_type,
+//       b.admin_id,
+//       u.name AS user_name,
+
+//       -- Detect admin name conditionally
+//       CASE
+//         WHEN b.admin_id IS NOT NULL AND a.name IS NOT NULL THEN a.name
+//         WHEN b.admin_id IS NOT NULL THEN CONCAT('Admin', b.admin_id)
+//         WHEN b.status = 'pending' THEN '-'
+//         ELSE NULL
+//       END AS admin_name,
+
+//       a.email AS admin_email,
+
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.name
+//         WHEN b.bookable_type = 'package' THEN pk.name
+//         ELSE 'Unknown'
+//       END AS resource_name,
+
+//       CASE
+//         WHEN b.bookable_type = 'tour' THEN t.price
+//         WHEN b.bookable_type = 'package' THEN pk.price
+//         ELSE NULL
+//       END AS price
+
+//     FROM bookings b
+//     LEFT JOIN users u ON b.user_id = u.user_id
+//     LEFT JOIN admins a ON b.admin_id = a.admin_id
+//     LEFT JOIN tours t ON b.bookable_type = 'tour' AND b.bookable_id = t.tour_id
+//     LEFT JOIN packages pk ON b.bookable_type = 'package' AND b.bookable_id = pk.package_id
+//     ORDER BY b.booking_date ASC
+//   `;
+
+//   db.query(query, (err, results) => {
+//     if (err) {
+//       console.error("Database error:", err);
+//       return res.status(500).json({
+//         success: false,
+//         message: "Failed to fetch bookings",
+//         error: err.message,
+//       });
+//     }
+
+//     // if (results.length > 0) {
+//     //   console.log("Sample booking:", {
+//     //     booking_id: results[0].booking_id,
+//     //     admin_id: results[0].admin_id,
+//     //     admin_name: results[0].admin_name,
+//     //   });
+//     // }
+
+//     res.json({
+//       success: true,
+//       data: results,
+//     });
+//   });
+// });
+
+// // Update Booking Status with Admin Tracking
+// app.post("/view_booking", (req, res) => {
+//   const bookingId = req.body.booking_id;
+//   const adminId = req.session?.admin?.admin_id;
+
+//   if (!adminId) {
+//     return res.status(401).json({
+//       success: false,
+//       message: "Admin not authenticated",
+//     });
+//   }
+
+//   const { status } = req.body;
+
+//   const sql = `
+//     UPDATE bookings
+//     SET status = ?, admin_id = ?
+//     WHERE booking_id = ?
+//   `;
+
+//   db.query(sql, [status, adminId, bookingId], (err, result) => {
+//     if (err) {
+//       console.error("Update error:", err);
+//       return res.status(500).json({
+//         success: false,
+//         message: "Database update failed",
+//         error: err.message,
+//       });
+//     }
+
+//     if (result.affectedRows === 0) {
+//       return res.status(404).json({
+//         success: false,
+//         message: "Booking not found",
+//       });
+//     }
+
+//     res.json({
+//       success: true,
+//       message: "Booking updated successfully",
+//       admin_id: adminId,
+//     });
+//   });
+// });
 // View Bookings with improved admin handling
 app.get("/view_booking", (req, res) => {
   const query = `
@@ -2174,13 +2384,13 @@ app.get("/view_booking", (req, res) => {
       });
     }
 
-    // if (results.length > 0) {
-    //   console.log("Sample booking:", {
-    //     booking_id: results[0].booking_id,
-    //     admin_id: results[0].admin_id,
-    //     admin_name: results[0].admin_name,
-    //   });
-    // }
+    if (results.length > 0) {
+      console.log("Sample booking:", {
+        booking_id: results[0].booking_id,
+        admin_id: results[0].admin_id,
+        admin_name: results[0].admin_name,
+      });
+    }
 
     res.json({
       success: true,
@@ -2233,7 +2443,6 @@ app.post("/view_booking", (req, res) => {
     });
   });
 });
-
 // Create Booking
 app.post("/api/bookings/create", (req, res) => {
   const {

@@ -82,10 +82,10 @@ export default function ManageDiscount() {
           "Code Required": discount.code_required ? "Yes" : "No",
           "Promo Code": discount.code_required ? discount.promo_code : "—",
           "Valid From": discount.valid_from
-            ? new Date(discount.valid_from).toLocaleString()
+            ? new Date(discount.valid_from).toLocaleDateString()
             : "—",
           "Valid To": discount.valid_to
-            ? new Date(discount.valid_to).toLocaleString()
+            ? new Date(discount.valid_to).toLocaleDateString()
             : "—",
           Status: discount.is_active ? "Active" : "Inactive",
         }))
@@ -186,10 +186,10 @@ export default function ManageDiscount() {
               discount.code_required ? "Yes" : "No",
               discount.code_required ? discount.promo_code : "—",
               discount.valid_from
-                ? new Date(discount.valid_from).toLocaleString()
+                ? new Date(discount.valid_from).toLocaleDateString()
                 : "—",
               discount.valid_to
-                ? new Date(discount.valid_to).toLocaleString()
+                ? new Date(discount.valid_to).toLocaleDateString()
                 : "—",
               discount.is_active ? "Active" : "Inactive",
             ];
@@ -363,12 +363,12 @@ export default function ManageDiscount() {
                     }</td>
                     <td>${
                       discount.valid_from
-                        ? new Date(discount.valid_from).toLocaleString()
+                        ? new Date(discount.valid_from).toLocaleDateString()
                         : "—"
                     }</td>
                     <td>${
                       discount.valid_to
-                        ? new Date(discount.valid_to).toLocaleString()
+                        ? new Date(discount.valid_to).toLocaleDateString()
                         : "—"
                     }</td>
                     <td>${
@@ -510,7 +510,7 @@ export default function ManageDiscount() {
 
     return `${day}/${month}/${year}`;
   };
-  // Shows like: "Jul 9, 2023"
+
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {

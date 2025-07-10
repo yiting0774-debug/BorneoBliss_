@@ -245,7 +245,7 @@ const AddTour = () => {
         />
 
         <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
-          {t("add.price")}:
+          Price (RM):
         </label>
         <input
           id="price"

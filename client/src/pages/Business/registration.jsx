@@ -496,7 +496,6 @@ export default function BusinessRegister() {
     } catch (error) {
       console.error("Registration error:", error);
 
-      // Handle different error cases
       let errorMessage = t("Business.messages.submit_failed");
       if (error.response) {
         if (error.response.status === 409) {
@@ -619,7 +618,7 @@ export default function BusinessRegister() {
                     type="button"
                     onClick={() => {
                       setFormData((prev) => ({ ...prev, business_type: type }));
-                      handleBlur("business_type");
+                      // handleBlur("business_type");
                     }}
                     className={`px-3 py-1 border rounded ${
                       formData.business_type === type

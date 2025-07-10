@@ -258,7 +258,7 @@ const EditTour = () => {
               htmlFor="price"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              Price:
+              Price (RM):
             </label>
             <input
               id="price"

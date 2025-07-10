@@ -308,10 +308,34 @@ export default function AdminDashboard() {
             link: "/admin/management",
           },
           {
+            label: "Users",
+            value: stats.userCount,
+            icon: "👤",
+            link: "/user_management",
+          },
+          {
+            label: "Business Accounts",
+            value: stats.businessCount,
+            icon: "🏢",
+            link: "/business/management",
+          },
+          {
             label: "Tours",
             value: stats.tourCount,
             icon: "🗘️",
             link: "/manage_tour",
+          },
+          {
+            label: "Packages",
+            value: stats.packageCount,
+            icon: "🏱",
+            link: "/manage_packages",
+          },
+          {
+            label: "Discounts",
+            value: stats.discountCount,
+            icon: "🪙",
+            link: "/ManageDiscount",
           },
           {
             label: "Bookings",
@@ -330,30 +354,6 @@ export default function AdminDashboard() {
             value: stats.feedbackCount,
             icon: "💬",
             link: "/feedback_management",
-          },
-          {
-            label: "Users",
-            value: stats.userCount,
-            icon: "👤",
-            link: "/user_management",
-          },
-          {
-            label: "Business Accounts",
-            value: stats.businessCount,
-            icon: "🏢",
-            link: "/business/management",
-          },
-          {
-            label: "Packages",
-            value: stats.packageCount,
-            icon: "🏱",
-            link: "/manage_packages",
-          },
-          {
-            label: "Discounts",
-            value: stats.discountCount,
-            icon: "🪙",
-            link: "/ManageDiscount",
           },
         ].map((item) => (
           <StatCard

@@ -54,7 +54,7 @@ const VerifyPayment = () => {
           "#": index + 1,
           "Payment ID": payment.payment_id,
           User: payment.user_name || "-",
-          "Resource Name": payment.bookable_name || "-",
+          "Tour/ Package Name": payment.bookable_name || "-",
           Type: payment.bookable_type === "tour" ? "Tour" : "Package",
           Amount: `RM ${
             payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"
@@ -988,7 +988,7 @@ const VerifyPayment = () => {
                   ].map((col) => (
                     <th
                       key={col}
-                      className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
+                      className="px-6 py-3 text-left text-xs font-medium text-white tracking-wider"
                     >
                       {col}
                     </th>
@@ -1086,14 +1086,14 @@ const VerifyPayment = () => {
 
                         <button
                           onClick={() => handleShowSummary(p)}
-                          className="w-20 px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium text-sm text-center"
+                          className="w-20 px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium text-sm text-center cursor-pointer"
                         >
                           Summary
                         </button>
 
                         <button
                           onClick={() => handleDelete(p.payment_id)}
-                          className="w-20 px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-md font-medium text-sm text-center"
+                          className="w-20 px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-md font-medium text-sm text-center cursor-pointer"
                         >
                           Delete
                         </button>

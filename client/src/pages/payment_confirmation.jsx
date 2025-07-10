@@ -208,9 +208,9 @@ export default function PaymentConfirmation() {
             ? appliedDiscount.discount_type === "percentage"
               ? (
                   totalCost -
-                  (totalCost * appliedDiscount.discount_value) / 100
+                  (totalCost * Number(appliedDiscount.discount_value)) / 100
                 ).toFixed(2)
-              : (totalCost - appliedDiscount.discount_value).toFixed(2)
+              : (totalCost - Number(appliedDiscount.discount_value)).toFixed(2)
             : totalCost,
           method: paymentMethod,
           ...(paymentMethod === "card" ? cardDetails : {}),
@@ -612,9 +612,35 @@ export default function PaymentConfirmation() {
                   </div>
                 )}
                 <div className="flex justify-between items-center border p-3 rounded mb-4">
-                  <span className="text-sm font-semibold">Payment Amount</span>
-                  <span className="font-bold">RM {totalCost}</span>
+                  <span className="text-xl font-bold">Payment Amount</span>
+                  <div className="text-right">
+                    {appliedDiscount && (
+                      <div className="text-sm text-gray-500 line-through">
+                        RM {parseFloat(totalCost).toFixed(2)}
+                      </div>
+                    )}
+                    <div
+                      className={`font-bold ${
+                        appliedDiscount ? "text-green-700" : ""
+                      }`}
+                    >
+                      RM{" "}
+                      {appliedDiscount
+                        ? appliedDiscount.discount_type === "percentage"
+                          ? (
+                              totalCost -
+                              (totalCost *
+                                Number(appliedDiscount.discount_value)) /
+                                100
+                            ).toFixed(2)
+                          : (
+                              totalCost - Number(appliedDiscount.discount_value)
+                            ).toFixed(2)
+                        : parseFloat(totalCost).toFixed(2)}
+                    </div>
+                  </div>
                 </div>
+
                 <div className="flex gap-4 mb-6">
                   {["bank", "card"].map((method) => (
                     <label
@@ -969,10 +995,10 @@ export default function PaymentConfirmation() {
                         </span>{" "}
                         (
                         {appliedDiscount.discount_type === "percentage"
-                          ? `${appliedDiscount.discount_value}% off`
-                          : `RM ${appliedDiscount.discount_value.toFixed(
-                              2
-                            )} off`}
+                          ? `${Number(appliedDiscount.discount_value)}% off`
+                          : `RM ${Number(
+                              appliedDiscount.discount_value
+                            ).toFixed(2)} off`}
                         )
                       </p>
                       <p className="text-xs text-green-600 mt-1">
@@ -980,28 +1006,17 @@ export default function PaymentConfirmation() {
                         <strong>
                           {appliedDiscount.discount_type === "percentage"
                             ? `RM ${(
-                                (totalCost * appliedDiscount.discount_value) /
+                                (totalCost *
+                                  Number(appliedDiscount.discount_value)) /
                                 100
                               ).toFixed(2)}`
-                            : `RM ${appliedDiscount.discount_value.toFixed(2)}`}
+                            : `RM ${Number(
+                                appliedDiscount.discount_value
+                              ).toFixed(2)}`}
                         </strong>
                         !
                       </p>
                     </div>
-                  </div>
-
-                  {/* Right: Remove Button Centered */}
-                  <div className="h-full flex items-center pl-4 ml-4 border-l border-green-300">
-                    <button
-                      onClick={() => {
-                        setAppliedDiscount(null);
-                        setPromoCode("");
-                      }}
-                      className="text-sm text-green-700 hover:text-red-500 transition-colors"
-                      title="Remove Promo Code"
-                    >
-                      Remove
-                    </button>
                   </div>
                 </div>
               </div>

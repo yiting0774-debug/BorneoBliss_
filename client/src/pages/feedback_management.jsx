@@ -702,7 +702,7 @@ const ManageFeedback = () => {
 
                       <button
                         onClick={() => handleDelete(fb.feedback_id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition w-16"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition w-16 cursor-pointer"
                       >
                         Delete
                       </button>

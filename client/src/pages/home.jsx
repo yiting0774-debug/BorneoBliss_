@@ -47,10 +47,10 @@ export default function Home() {
         {/* Text Content */}
         <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 z-20">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-extrabold text-white drop-shadow-md leading-tight font-heading">
-            Discover the Beauty of Borneo
+            {t("hero.discover_beauty")}
           </h1>
           <p className="mt-4 text-base md:text-xl text-white max-w-2xl drop-shadow-sm font-body">
-            Explore the wonders of Borneo through our curated travel experiences.
+            {t("hero.discover_beauty")}
           </p>
           <Link to="/borneo">
             <button className="mt-6 bg-[#F47700] hover:bg-white hover:text-[#F47700] border-2 border-[#F47700] text-white font-accent py-2 px-6 rounded-full transition-all duration-300 shadow-md">
@@ -123,10 +123,9 @@ export default function Home() {
       {/* Destination Section */}
       <div className="relative w-full h-full px-4 md:px-24 pb-16">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-heading font-bold mb-2">Featured Destinations</h2>
+          <h2 className="text-3xl font-heading font-bold mb-2">{t("home_page.featured_destinations")}</h2>
           <p className="text-sm text-gray-600">
-            Explore the wonders of Borneo through our curated travel
-            experiences.
+            {t("hero.explore_wonders")}
           </p>
         </div>
 
@@ -186,10 +185,9 @@ export default function Home() {
       {/* Things To Do Section */}
       <div className="relative w-full h-full px-4 md:px-24 pb-16">
         <div className="text-center mb-10">
-          <h2 className="text-3xl font-heading font-bold mb-2">Mind-Blowing Things To Do</h2>
+          <h2 className="text-3xl font-heading font-bold mb-2">{t("home_page.mind_blowing_activities")}</h2>
           <p className="text-sm text-gray-600">
-            Explore the wonders of Borneo through our curated travel
-            experiences.
+            {t("hero.explore_wonders")}
           </p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-6">
@@ -201,8 +199,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Islands & Beaches</h3>
-              <p className="text-gray-600">Relax on pristine shores</p>
+              <h3 className="font-bold text-lg">{t("home_page.islands_beaches.title")}</h3>
+              <p className="text-gray-600">{t("home_page.islands_beaches.desc")}</p>
             </div>
           </div>
 
@@ -213,8 +211,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Nature & Adventure</h3>
-              <p className="text-gray-600">Embark on thrilling expeditions</p>
+              <h3 className="font-bold text-lg">{t("home_page.nature_adventure.title")}</h3>
+              <p className="text-gray-600">{t("home_page.nature_adventure.desc")}</p>
             </div>
           </div>
 
@@ -225,8 +223,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Food & Drink</h3>
-              <p className="text-gray-600">Savor Borneo's culinary delights</p>
+              <h3 className="font-bold text-lg">{t("home_page.food_drink.title")}</h3>
+              <p className="text-gray-600">{t("home_page.food_drink.desc")}</p>
             </div>
           </div>
 
@@ -237,8 +235,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Culture & Heritage</h3>
-              <p className="text-gray-600">Experience traditions and history</p>
+              <h3 className="font-bold text-lg">{t("home_page.culture_heritage.title")}</h3>
+              <p className="text-gray-600">{t("home_page.culture_heritage.desc")}</p>
             </div>
           </div>
         </div>
@@ -252,8 +250,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">City Excitement</h3>
-              <p className="text-gray-600">Experience urban delights</p>
+              <h3 className="font-bold text-lg">{t("home_page.city_excitement")}</h3>
+              <p className="text-gray-600">{t("home_page.city_excitement_desc")}</p>
             </div>
           </div>
 
@@ -264,8 +262,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Stay</h3>
-              <p className="text-gray-600">Relax in comfort at top stays</p>
+              <h3 className="font-bold text-lg">{t("home_page.stay")}</h3>
+              <p className="text-gray-600">{t("home_page.stay_desc")}</p>
             </div>
           </div>
 
@@ -276,8 +274,8 @@ export default function Home() {
               className="w-full h-48 object-cover"
             />
             <div className="p-4">
-              <h3 className="font-bold text-lg">Family Fun</h3>
-              <p className="text-gray-600">Create joyful memories together</p>
+              <h3 className="font-bold text-lg">{t("home_page.family_fun")}</h3>
+              <p className="text-gray-600">{t("home_page.family_fun_desc")}</p>
             </div>
           </div>
         </div>

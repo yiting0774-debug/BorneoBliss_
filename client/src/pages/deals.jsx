@@ -88,8 +88,7 @@ export default function DealsPage() {
             {t("travel")} {t("deals")}
           </h1>
           <p className="text-gray-600 max-w-2xl">
-            Explore our latest curated travel experiences, from relaxing getaways to adventurous
-            excursions across Borneo and beyond.
+            {t("deal.deals_intro")}
           </p>
         </div>
 
@@ -99,7 +98,7 @@ export default function DealsPage() {
             <input
               id="searchInput"
               type="text"
-              placeholder="Search..."
+              placeholder={t("deal.search_placeholder")}
               className="w-full border p-2 rounded bg-white"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -170,12 +169,12 @@ export default function DealsPage() {
                       <div>
                         <h4 className="font-semibold text-lg mb-1 text-gray-800">{tour.name}</h4>
                         <p className="text-sm text-gray-500 line-clamp-2">
-                          {tour.description || "Explore this exciting deal now."}
+                          {tour.description || t("deal.view")}
                         </p>
                       </div>
                       <div className="mt-4">
                         <button className="w-full bg-[var(--color-accent)] text-white py-2 rounded hover:bg-[var(--color-secondary)] transition">
-                          View Deal
+                          {t("deal.view")}
                         </button>
                       </div>
                     </div>
@@ -215,8 +214,7 @@ export default function DealsPage() {
           </h2>
 
           <p className="text-base md:text-lg text-gray-800 max-w-2xl mx-auto mb-8">
-            Join our Business Account and unlock powerful tools to buy bundles easily,
-            access exclusive discounts, and maximize your reach on the Borneo Bliss platform.
+            {t("deal.promo_paragraph")}
           </p>
 
           <Link to="/business/registration">

@@ -45,6 +45,7 @@
   "forgot_password": "Forgot Password ?",
   "confirm_password": "Confirm Password",
   "login": "Login",
+  "loggedInAs": "Logged in as",
   "logout": "Logout",
   "login_agreement": "By logging in, you agree to the",
   "register": "Register",
@@ -82,6 +83,36 @@
   "legal": "Legal",
   "support": "Support",
   "all_rights_reserved": "All rights reserved.",
+  "hero": {
+    "discover_beauty": "Discover the Beauty of Borneo",
+    "explore_wonders": "Explore the wonders of Borneo through our curated travel experiences."
+  },
+  "home_page": {
+    "featured_destinations": "Featured Destinations",
+    "mind_blowing_activities": "Mind-Blowing Things To Do",
+    "city_excitement": "City Excitement",
+    "stay": "Stay",
+    "family_fun": "Family Fun",
+    "islands_beaches": {
+      "title": "Islands & Beaches",
+      "desc": "Relax on pristine shores"
+    },
+    "nature_adventure": {
+      "title": "Nature & Adventure",
+      "desc": "Embark on thrilling expeditions"
+    },
+    "food_drink": {
+      "title": "Food & Drink",
+      "desc": "Savor Borneo's culinary delights"
+    },
+    "culture_heritage": {
+      "title": "Culture & Heritage",
+      "desc": "Experience traditions and history"
+    },
+    "city_excitement_desc": "Experience urban delights",
+    "stay_desc": "Relax in comfort at top stays",
+    "family_fun_desc": "Create joyful memories together"
+  },
   "registration": {
     "name": "Name",
     "full_name": "Full Name",
@@ -238,6 +269,12 @@
     "subtotal": "Subtotal",
     "checkout": "Checkout",
     "shopping": "Continue Shopping"
+  },
+  "deal": {
+    "deals_intro": "Explore our latest curated travel experiences, from relaxing getaways to adventurous excursions across Borneo and beyond.",
+    "view": "View Deal",
+    "search_placeholder": "Search...",
+    "promo_paragraph": "Join our Business Account and unlock powerful tools to buy bundles easily, access exclusive discounts, and maximize your reach on the Borneo Bliss platform."
   },
   "order": {
     "bookingHistory": "Booking History",

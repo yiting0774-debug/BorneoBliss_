@@ -47,16 +47,22 @@ export default function TourDetailsPage() {
         name: item.name,
         price: item.price,
         image: item.image,
-        quantity: Number(item.quantity),
+        quantity: item.quantity,
         date: item.date,
         type: item.type,
       };
 
       setCartItems((prevItems) => {
-        const exists = prevItems.some(
+        const existingIndex = prevItems.findIndex(
           (p) => p.name === newItem.name && p.date === newItem.date
         );
-        return exists ? prevItems : [...prevItems, newItem];
+        if (existingIndex !== -1) {
+          const updated = [...prevItems];
+          updated[existingIndex].quantity += newItem.quantity;
+          return updated;
+        } else {
+          return [...prevItems, newItem];
+        }
       });
 
       setCartOpen(true);
@@ -105,24 +111,17 @@ export default function TourDetailsPage() {
   };
 
   setCartItems((prevItems) => {
-      const existingIndex = prevItems.findIndex(
-        (item) => item.name === newItem.name && item.date === newItem.date
-      );
+    const existingIndex = prevItems.findIndex(
+      (item) => item.name === newItem.name && item.date === newItem.date
+    );
 
-      if (existingIndex !== -1) {
-        const updatedItems = [...prevItems];
-        const currentQty = Number(updatedItems[existingIndex].quantity) || 1;
-        const addedQty = Number(newItem.quantity) || 1;
-
-        updatedItems[existingIndex] = {
-          ...updatedItems[existingIndex],
-          quantity: currentQty + addedQty,
-        };
-
-        return updatedItems;
-      } else {
-        return [...prevItems, { ...newItem, quantity: Number(newItem.quantity) || 1 }];
-      }
+    if (existingIndex !== -1) {
+      const updatedItems = [...prevItems];
+      updatedItems[existingIndex].quantity += newItem.quantity;
+      return updatedItems;
+    } else {
+      return [...prevItems, newItem];
+    }
   });
 
   setCartOpen(true);

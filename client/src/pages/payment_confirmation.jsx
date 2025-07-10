@@ -106,29 +106,6 @@ export default function PaymentConfirmation() {
     contact.phone.length >= 10 &&
     contact.phone.length <= 11;
 
-  const removePurchasedItemFromCart = () => {
-    const storedCart = JSON.parse(localStorage.getItem("cartItems")) || [];
-    const restoreData = JSON.parse(localStorage.getItem("restoreBookingData"));
-
-    if (!restoreData || typeof restoreData.cartIndex !== "number") return;
-
-    const updatedCart = storedCart.filter((_, i) => i !== restoreData.cartIndex);
-    localStorage.setItem("cartItems", JSON.stringify(updatedCart));
-    window.dispatchEvent(new Event("cart_updated"));
-
-    // Optional: add to confirmed bookings to avoid reloading later
-    const confirmed = JSON.parse(localStorage.getItem("confirmedBookings")) || [];
-    const idToConfirm = restoreData.bookable_id;
-    if (!confirmed.includes(idToConfirm)) {
-      confirmed.push(idToConfirm);
-      localStorage.setItem("confirmedBookings", JSON.stringify(confirmed));
-    }
-
-    // Clear the booking cache
-    localStorage.removeItem("restoreBookingData");
-    localStorage.removeItem("selectedTour");
-  };
-
   const handleNext = (checkFn, nextStep) => {
     if (checkFn()) {
       setError("");
@@ -217,9 +194,8 @@ export default function PaymentConfirmation() {
         };
 
         if (paymentMethod === "bank") {
-          setShowUploadModal(true);
+          setShowUploadModal(true); // ✅ THIS WILL NOW RUN
         } else {
-          removePurchasedItemFromCart();
           navigate("/summary", { state: contactPayload });
         }
       } else {
@@ -268,7 +244,6 @@ export default function PaymentConfirmation() {
         setPaymentProof(null);
         setUploadError("");
 
-        removePurchasedItemFromCart();
         navigate("/summary", {
           state: {
             booking_id,

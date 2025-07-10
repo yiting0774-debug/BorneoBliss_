@@ -202,7 +202,7 @@
                   {user ? (
                     <span className="text-sm font-medium">{user.name || user.email}</span>
                   ) : (
-                    <FaUserCircle size={24} />
+                    <FaUserCircle size={36} />
                   )}
                 </button>
 

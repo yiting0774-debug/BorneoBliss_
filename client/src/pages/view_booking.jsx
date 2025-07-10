@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -11,6 +12,7 @@ const ViewBookings = () => {
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [message, setMessage] = useState({ text: "", type: "" });
   const [exportLoading, setExportLoading] = useState({
@@ -22,7 +24,7 @@ const ViewBookings = () => {
 
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(`script[src="${src}"]`)) {
+      if (document.querySelector(script[src="${src}"])) {
         resolve();
         return;
       }
@@ -42,26 +44,25 @@ const ViewBookings = () => {
         setBookings(response.data.data || []);
         setError(null);
       } catch (err) {
-        setError(err.response?.data?.message || "Failed to fetch bookings");
-        showMessage("Failed to load bookings", "error");
+        setError(err.response?.data?.message || t("viewBookings.fetchError"));
+        showMessage(t("viewBookings.loadError"), "error");
       } finally {
         setLoading(false);
       }
     };
 
     fetchBookings();
-  }, []);
+  }, [t]);
 
   const exportToExcel = async () => {
     if (!bookings.length) {
-      showMessage("No data to export", "error");
+      showMessage(t("viewBookings.noData"), "error");
       return;
     }
 
     setExportLoading((prev) => ({ ...prev, excel: true }));
 
     try {
-      // Load SheetJS from CDN
       await loadScript(
         "https://cdn.sheetjs.com/xlsx-0.18.5/package/dist/xlsx.full.min.js"
       );
@@ -69,36 +70,45 @@ const ViewBookings = () => {
       const worksheet = window.XLSX.utils.json_to_sheet(
         bookings.map((booking, index) => ({
           "#": index + 1,
-          "Booking ID": booking.booking_id,
-          User: booking.user_name || "-",
-          "Bookable ID": booking.bookable_id || "-",
-          Type: booking.bookable_type === "tour" ? "Tour" : "Package",
-          "Check-In Date": booking.check_in_date
+          [t("viewBookings.bookingId")]: booking.booking_id,
+          [t("viewBookings.user")]: booking.user_name || "-",
+          [t("viewBookings.resourceName")]: booking.resource_name || "-",
+          [t("viewBookings.type")]:
+            booking.bookable_type === "tour"
+              ? t("viewBookings.tour")
+              : t("viewBookings.package"),
+          [t("viewBookings.checkInDate")]: booking.check_in_date
             ? formatDate(booking.check_in_date)
             : "-",
-          "Check-Out Date": booking.check_out_date
+          [t("viewBookings.checkOutDate")]: booking.check_out_date
             ? formatDate(booking.check_out_date)
             : "-",
-          Tickets: booking.ticket_count || "0",
-          Price: `RM ${
+          [t("viewBookings.tickets")]: booking.ticket_count || "0",
+          [t("viewBookings.price")]: `RM ${
             booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"
           }`,
-          Status:
+          [t("viewBookings.status")]:
             booking.status === "confirmed"
-              ? "Confirmed"
+              ? t("viewBookings.confirmed")
               : booking.status === "cancelled"
-              ? "Cancelled"
-              : "Pending",
-          "Managed By": booking.admin_name || "-",
+              ? t("viewBookings.cancelled")
+              : t("viewBookings.pending"),
+          [t("viewBookings.managedBy")]: booking.admin_name || "-",
         }))
       );
 
       const workbook = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Bookings");
-      window.XLSX.writeFile(workbook, "Bookings.xlsx", { compression: true });
+      window.XLSX.utils.book_append_sheet(
+        workbook,
+        worksheet,
+        t("viewBookings.bookings")
+      );
+      window.XLSX.writeFile(workbook, `${t("viewBookings.bookings")}.xlsx`, {
+        compression: true,
+      });
     } catch (err) {
       console.error("Excel export error:", err);
-      showMessage("Failed to export to Excel", "error");
+      showMessage(t("viewBookings.exportExcelError"), "error");
     } finally {
       setExportLoading((prev) => ({ ...prev, excel: false }));
     }
@@ -106,7 +116,7 @@ const ViewBookings = () => {
 
   const exportToPDF = async () => {
     if (!bookings.length) {
-      showMessage("No data to export", "error");
+      showMessage(t("viewBookings.noData"), "error");
       return;
     }
 
@@ -124,36 +134,38 @@ const ViewBookings = () => {
 
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
-      const title = "Booking Records";
+      const title = t("viewBookings.bookingRecords");
       const headers = [
         "#",
-        "Booking ID",
-        "User",
-        "Bookable ID",
-        "Type",
-        "Check-In Date",
-        "Check-Out Date",
-        "Tickets",
-        "Price",
-        "Status",
-        "Managed By",
+        t("viewBookings.bookingId"),
+        t("viewBookings.user"),
+        t("viewBookings.resourceName"),
+        t("viewBookings.type"),
+        t("viewBookings.checkInDate"),
+        t("viewBookings.checkOutDate"),
+        t("viewBookings.tickets"),
+        t("viewBookings.price"),
+        t("viewBookings.status"),
+        t("viewBookings.managedBy"),
       ];
 
       const data = bookings.map((booking, index) => [
         index + 1,
         booking.booking_id,
         booking.user_name || "-",
-        booking.bookable_id || "-",
-        booking.bookable_type === "tour" ? "Tour" : "Package",
+        booking.resource_name || "-",
+        booking.bookable_type === "tour"
+          ? t("viewBookings.tour")
+          : t("viewBookings.package"),
         booking.check_in_date ? formatDate(booking.check_in_date) : "-",
         booking.check_out_date ? formatDate(booking.check_out_date) : "-",
         booking.ticket_count || "0",
         `RM ${booking.price ? parseFloat(booking.price).toFixed(2) : "0.00"}`,
         booking.status === "confirmed"
-          ? "Confirmed"
+          ? t("viewBookings.confirmed")
           : booking.status === "cancelled"
-          ? "Cancelled"
-          : "Pending",
+          ? t("viewBookings.cancelled")
+          : t("viewBookings.pending"),
         booking.admin_name || "-",
       ]);
 
@@ -174,19 +186,17 @@ const ViewBookings = () => {
         margin: { top: 20 },
       });
 
-      doc.save("Bookings.pdf");
+      doc.save(`${t("viewBookings.bookings")}.pdf`);
     } catch (err) {
       console.error("PDF export error:", err);
-      showMessage("Failed to export to PDF", "error");
+      showMessage(t("viewBookings.exportPDFError"), "error");
     } finally {
       setExportLoading((prev) => ({ ...prev, pdf: false }));
     }
   };
-
-  // Print function
   const printTable = () => {
     if (!bookings.length) {
-      showMessage("No data to print", "error");
+      showMessage(t("viewBookings.noData"), "error");
       return;
     }
 
@@ -194,7 +204,7 @@ const ViewBookings = () => {
 
     try {
       const printWindow = window.open("", "_blank");
-      const title = "Booking Records";
+      const title = t("viewBookings.bookingRecords");
 
       const htmlContent = `
         <html>
@@ -222,16 +232,16 @@ const ViewBookings = () => {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>Booking ID</th>
-                  <th>User</th>
-                  <th>Bookable ID</th>
-                  <th>Type</th>
-                  <th>Check-In Date</th>
-                  <th>Check-Out Date</th>
-                  <th>Tickets</th>
-                  <th>Price</th>
-                  <th>Status</th>
-                  <th>Managed By</th>
+                  <th>${t("viewBookings.bookingId")}</th>
+                  <th>${t("viewBookings.user")}</th>
+                  <th>${t("viewBookings.resourceName")}</th>
+                  <th>${t("viewBookings.type")}</th>
+                  <th>${t("viewBookings.checkInDate")}</th>
+                  <th>${t("viewBookings.checkOutDate")}</th>
+                  <th>${t("viewBookings.tickets")}</th>
+                  <th>${t("viewBookings.price")}</th>
+                  <th>${t("viewBookings.status")}</th>
+                  <th>${t("viewBookings.managedBy")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -242,9 +252,11 @@ const ViewBookings = () => {
                     <td>${index + 1}</td>
                     <td>${booking.booking_id}</td>
                     <td>${booking.user_name || "-"}</td>
-                    <td>${booking.bookable_id || "-"}</td>
+                    <td>${booking.resource_name || "-"}</td>
                     <td>${
-                      booking.bookable_type === "tour" ? "Tour" : "Package"
+                      booking.bookable_type === "tour"
+                        ? t("viewBookings.tour")
+                        : t("viewBookings.package")
                     }</td>
                     <td>${
                       booking.check_in_date
@@ -264,10 +276,10 @@ const ViewBookings = () => {
                     }</td>
                     <td>${
                       booking.status === "confirmed"
-                        ? "Confirmed"
+                        ? t("viewBookings.confirmed")
                         : booking.status === "cancelled"
-                        ? "Cancelled"
-                        : "Pending"
+                        ? t("viewBookings.cancelled")
+                        : t("viewBookings.pending")
                     }</td>
                     <td>${booking.admin_name || "-"}</td>
                   </tr>
@@ -287,7 +299,7 @@ const ViewBookings = () => {
                 font-size: 14px;
                 transition: background 0.2s;
               ">
-                Print
+                ${t("viewBookings.print")}
               </button>
               <button onclick="window.close()" style="
                 padding: 8px 20px;
@@ -300,11 +312,10 @@ const ViewBookings = () => {
                 margin-left: 15px;
                 transition: background 0.2s;
               ">
-                Close
+                ${t("viewBookings.close")}
               </button>
             </div>
             <script>
-              // Auto-print when window loads
               window.onload = function() {
                 setTimeout(() => {
                   window.print();
@@ -320,11 +331,12 @@ const ViewBookings = () => {
       printWindow.document.close();
     } catch (err) {
       console.error("Print error:", err);
-      showMessage("Failed to open print window", "error");
+      showMessage(t("viewBookings.printError"), "error");
     } finally {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
+
   const handleUpdateStatus = async (id, status) => {
     try {
       await api.post("/view_booking", {
@@ -336,22 +348,21 @@ const ViewBookings = () => {
           booking.booking_id === id ? { ...booking, status } : booking
         )
       );
-      showMessage("Status updated successfully", "success");
+      showMessage(t("viewBookings.statusUpdateSuccess"), "success");
     } catch {
-      showMessage("Failed to update status", "error");
+      showMessage(t("viewBookings.statusUpdateError"), "error");
     }
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Are you sure you want to delete this booking?"))
-      return;
+    if (!window.confirm(t("viewBookings.deleteConfirm"))) return;
 
     try {
       await api.delete(`/api/bookings/${id}`);
       setBookings(bookings.filter((booking) => booking.booking_id !== id));
-      showMessage("Booking deleted successfully", "success");
+      showMessage(t("viewBookings.deleteSuccess"), "success");
     } catch {
-      showMessage("Failed to delete booking", "error");
+      showMessage(t("viewBookings.deleteError"), "error");
     }
   };
 
@@ -373,7 +384,7 @@ const ViewBookings = () => {
   };
 
   if (loading)
-    return <Loading />
+    return <div className="text-center py-8">{t("viewBookings.loading")}</div>;
   if (error)
     return <div className="text-red-500 text-center py-8">{error}</div>;
 
@@ -401,7 +412,7 @@ const ViewBookings = () => {
           },
         }}
       >
-        ← Back
+        ← {t("viewBookings.back")}
       </button>
 
       <div style={{ marginBottom: "20px" }}>
@@ -413,7 +424,7 @@ const ViewBookings = () => {
             marginBottom: "10px",
           }}
         >
-          🗓️ Bookings Management
+          🗓 {t("viewBookings.title")}
         </h2>
         <div
           style={{
@@ -425,17 +436,23 @@ const ViewBookings = () => {
         >
           {[
             {
-              label: exportLoading.excel ? "Exporting..." : "Export to Excel",
+              label: exportLoading.excel
+                ? t("viewBookings.exporting")
+                : t("viewBookings.exportExcel"),
               onClick: exportToExcel,
               disabled: loading || bookings.length === 0 || exportLoading.excel,
             },
             {
-              label: exportLoading.pdf ? "Exporting..." : "Export to PDF",
+              label: exportLoading.pdf
+                ? t("viewBookings.exporting")
+                : t("viewBookings.exportPDF"),
               onClick: exportToPDF,
               disabled: loading || bookings.length === 0 || exportLoading.pdf,
             },
             {
-              label: exportLoading.print ? "Preparing..." : "Print",
+              label: exportLoading.print
+                ? t("viewBookings.preparing")
+                : t("viewBookings.print"),
               onClick: printTable,
               disabled: loading || bookings.length === 0 || exportLoading.print,
             },
@@ -506,17 +523,17 @@ const ViewBookings = () => {
             <tr>
               {[
                 "#",
-                "Booking ID",
-                "User",
-                "Bookable ID",
-                "Bookable Type",
-                "Check-In Date",
-                "Check-Out Date",
-                "Tickets",
-                "Price",
-                "Status",
-                "Managed By",
-                "Action",
+                t("viewBookings.bookingId"),
+                t("viewBookings.user"),
+                t("viewBookings.resourceName"),
+                t("viewBookings.type"),
+                t("viewBookings.checkInDate"),
+                t("viewBookings.checkOutDate"),
+                t("viewBookings.tickets"),
+                t("viewBookings.price"),
+                t("viewBookings.status"),
+                t("viewBookings.managedBy"),
+                t("viewBookings.action"),
               ].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">
                   {col}
@@ -533,7 +550,7 @@ const ViewBookings = () => {
                 <td className="px-4 py-3">{index + 1}</td>
                 <td className="px-4 py-3">{booking.booking_id}</td>
                 <td className="px-4 py-3">{booking.user_name}</td>
-                <td className="px-4 py-3">{booking.bookable_id}</td>
+                <td>{booking.resource_name || "-"}</td>
                 <td className="px-4 py-3">{booking.bookable_type}</td>
                 <td className="px-4 py-3">
                   {booking.check_in_date
@@ -574,10 +591,14 @@ const ViewBookings = () => {
                         className="px-2 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer text-sm w-24"
                       >
                         <option value="pending" disabled>
-                          Pending
+                          {t("viewBookings.pending")}
                         </option>
-                        <option value="confirmed">Confirmed</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value="confirmed">
+                          {t("viewBookings.confirmed")}
+                        </option>
+                        <option value="cancelled">
+                          {t("viewBookings.cancelled")}
+                        </option>
                       </select>
                     ) : (
                       <span
@@ -588,15 +609,15 @@ const ViewBookings = () => {
                         }`}
                       >
                         {booking.status === "confirmed"
-                          ? "Successful"
-                          : "Successful"}
+                          ? t("viewBookings.successful")
+                          : t("viewBookings.successful")}
                       </span>
                     )}
                     <button
                       onClick={() => handleDelete(booking.booking_id)}
                       className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"
                     >
-                      Delete
+                      {t("viewBookings.delete")}
                     </button>
                   </div>
                 </td>

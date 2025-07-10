@@ -386,7 +386,29 @@ export default function TourDetailsPage() {
                       clipRule="evenodd"
                     />
                   </svg>
-                  <span className="text-gray-700">{value}</span>
+
+                  <div className="text-gray-700">
+                    <strong className="capitalize">{key.replace(/([A-Z])/g, ' $1')}:</strong>{" "}
+                    {typeof value === "string" || typeof value === "number" ? (
+                      <span>{value}</span>
+                    ) : Array.isArray(value) ? (
+                      <ul className="list-disc list-inside mt-1 ml-4">
+                        {value.map((item, i) => (
+                          <li key={i}>{item}</li>
+                        ))}
+                      </ul>
+                    ) : typeof value === "object" ? (
+                      <ul className="list-disc list-inside mt-1 ml-4">
+                        {Object.entries(value).map(([subKey, subVal]) => (
+                          <li key={subKey}>
+                            <strong>{subKey}:</strong> {subVal}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <span>-</span>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

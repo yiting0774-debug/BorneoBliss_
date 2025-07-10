@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -18,15 +17,10 @@ const VerifyPayment = () => {
     print: false,
   });
   const navigate = useNavigate();
-  const { t } = useTranslation();
-  const [selectedPayment, setSelectedPayment] = useState(null);
-  const [showSummary, setShowSummary] = useState(false);
-  const [formData, setFormData] = useState(null);
-  const [summaryLoading, setSummaryLoading] = useState(false);
 
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
-      if (document.querySelector(script[src="${src}"])) {
+      if (document.querySelector(`script[src="${src}"]`)) {
         resolve();
         return;
       }
@@ -38,9 +32,24 @@ const VerifyPayment = () => {
     });
   };
 
+  useEffect(() => {
+    const fetchPayments = async () => {
+      setLoading(true);
+      try {
+        const res = await api.get("/verify_payment");
+        setPayments(res.data);
+      } catch {
+        setMessage({ text: "Failed to load payments.", type: "error" });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchPayments();
+  }, []);
+
   const exportToExcel = async () => {
     if (!payments.length) {
-      setMessage({ text: t("verifyPayment.noData"), type: "error" });
+      setMessage({ text: "No data to export", type: "error" });
       return;
     }
 
@@ -54,42 +63,31 @@ const VerifyPayment = () => {
       const worksheet = window.XLSX.utils.json_to_sheet(
         payments.map((payment, index) => ({
           "#": index + 1,
-          [t("verifyPayment.paymentId")]: payment.payment_id,
-          [t("verifyPayment.user")]: payment.user_name || "-",
-          [t("verifyPayment.bookingId")]: payment.booking_id || "-",
-          [t("verifyPayment.resourceName")]: payment.bookable_name || "-",
-          [t("verifyPayment.type")]:
-            payment.bookable_type === "tour"
-              ? t("verifyPayment.tour")
-              : t("verifyPayment.package"),
-          [t("verifyPayment.amount")]: `RM ${
+          "Payment ID": payment.payment_id,
+          User: payment.user_name || "-",
+          "Booking ID": payment.booking_id || "-",
+          Type: payment.bookable_type === "tour" ? "Tour" : "Package",
+          Amount: `RM ${
             payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"
           }`,
-          [t("verifyPayment.status")]:
+          Status:
             payment.status === "paid"
-              ? t("verifyPayment.paid")
+              ? "Paid"
               : payment.status === "failed"
-              ? t("verifyPayment.failed")
-              : t("verifyPayment.pending"),
-          [t("verifyPayment.transactionDate")]: formatDate(
-            payment.transaction_date
-          ),
-          [t("verifyPayment.paymentProof")]: payment.payment_proof || "-",
-          [t("verifyPayment.managedBy")]: payment.admin_name || "-",
+              ? "Failed"
+              : "Pending",
+          "Transaction Date": formatDate(payment.transaction_date),
+          "Payment Proof": payment.payment_proof || "-",
+          "Managed By": payment.admin_name || "-",
         }))
       );
 
       const workbook = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        t("verifyPayment.payments")
-      );
-      window.XLSX.writeFile(workbook, `${t("verifyPayment.payments")}`.xlsx, {
-        compression: true,
-      });
-    } catch{
-      setMessage({ text: t("verifyPayment.exportExcelError"), type: "error" });
+      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Payments");
+      window.XLSX.writeFile(workbook, "Payments.xlsx", { compression: true });
+    } catch (err) {
+      console.error("Excel export error:", err);
+      setMessage({ text: "Failed to export to Excel", type: "error" });
     } finally {
       setExportLoading((prev) => ({ ...prev, excel: false }));
     }
@@ -97,7 +95,7 @@ const VerifyPayment = () => {
 
   const exportToPDF = async () => {
     if (!payments.length) {
-      setMessage({ text: t("verifyPayment.noData"), type: "error" });
+      setMessage({ text: "No data to export", type: "error" });
       return;
     }
 
@@ -125,15 +123,12 @@ const VerifyPayment = () => {
           ),
         ]),
         new Promise((_, reject) =>
-          setTimeout(
-            () => reject(new Error(t("verifyPayment.pdfTimeout"))),
-            15000
-          )
+          setTimeout(() => reject(new Error("PDF export timed out")), 15000)
         ),
       ]);
 
       if (!window.jspdf?.jsPDF) {
-        throw new Error(t("verifyPayment.pdfInitError"));
+        throw new Error("PDF library not properly initialized");
       }
 
       const { jsPDF } = window.jspdf;
@@ -144,26 +139,25 @@ const VerifyPayment = () => {
       });
 
       doc.setProperties({
-        title: t("verifyPayment.paymentRecords"),
-        subject: t("verifyPayment.paymentRecordsSubject"),
-        author: t("verifyPayment.appName"),
-        keywords: t("verifyPayment.pdfKeywords"),
-        creator: t("verifyPayment.appName"),
+        title: "Payment Records",
+        subject: "Payment verification records",
+        author: "Your Application Name",
+        keywords: "payments, records, export",
+        creator: "Your Application Name",
       });
 
-      const title = t("verifyPayment.paymentRecords");
+      const title = "Payment Records";
       const headers = [
         "#",
-        t("verifyPayment.paymentId"),
-        t("verifyPayment.user"),
-        t("verifyPayment.bookingId"),
-        t("verifyPayment.resourceName"),
-        t("verifyPayment.type"),
-        t("verifyPayment.amount"),
-        t("verifyPayment.status"),
-        t("verifyPayment.transactionDate"),
-        t("verifyPayment.paymentProof"),
-        t("verifyPayment.managedBy"),
+        "Payment ID",
+        "User",
+        "Booking ID",
+        "Type",
+        "Amount",
+        "Status",
+        "Transaction Date",
+        "Payment Proof",
+        "Managed By",
       ];
       const data = payments
         .map((payment, index) => {
@@ -173,18 +167,15 @@ const VerifyPayment = () => {
               payment.payment_id || "-",
               payment.user_name || "-",
               payment.booking_id || "-",
-              payment.bookable_name || "-",
-              payment.bookable_type === "tour"
-                ? t("verifyPayment.tour")
-                : t("verifyPayment.package"),
+              payment.bookable_type === "tour" ? "Tour" : "Package",
               `RM ${
                 payment.amount ? parseFloat(payment.amount).toFixed(2) : "0.00"
               }`,
               payment.status === "paid"
-                ? t("verifyPayment.paid")
+                ? "Paid"
                 : payment.status === "failed"
-                ? t("verifyPayment.failed")
-                : t("verifyPayment.pending"),
+                ? "Failed"
+                : "Pending",
               payment.transaction_date
                 ? formatDate(payment.transaction_date)
                 : "-",
@@ -193,19 +184,15 @@ const VerifyPayment = () => {
             ];
           } catch (err) {
             console.error("Error processing payment:", payment, err);
-            return Array(headers.length).fill(t("verifyPayment.error"));
+            return Array(headers.length).fill("ERROR");
           }
         })
-        .filter((row) => !row.includes(t("verifyPayment.error")));
+        .filter((row) => !row.includes("ERROR"));
 
       doc.setFontSize(16);
       doc.text(title, 14, 15);
       doc.setFontSize(10);
-      doc.text(
-        `${t("verifyPayment.page")} 1`,
-        doc.internal.pageSize.width - 20,
-        15
-      );
+      doc.text(`Page 1`, doc.internal.pageSize.width - 20, 15);
 
       const tableConfig = {
         head: [headers],
@@ -250,7 +237,7 @@ const VerifyPayment = () => {
             doc.addPage();
             pageNumber++;
             doc.text(
-              `${t("verifyPayment.page")} ${pageNumber}`,
+              `Page ${pageNumber}`,
               doc.internal.pageSize.width - 20,
               15
             );
@@ -264,9 +251,9 @@ const VerifyPayment = () => {
             didDrawPage: (data) => {
               doc.setFontSize(8);
               doc.text(
-                `${t("verifyPayment.page")} ${pageNumber} ${t(
-                  "verifyPayment.of"
-                )} ${Math.ceil(data.length / itemsPerPage)}`,
+                `Page ${pageNumber} of ${Math.ceil(
+                  data.length / itemsPerPage
+                )}`,
                 data.settings.margin.left,
                 doc.internal.pageSize.height - 10
               );
@@ -284,7 +271,7 @@ const VerifyPayment = () => {
           didDrawPage: (data) => {
             doc.setFontSize(8);
             doc.text(
-              `${t("verifyPayment.page")} 1 ${t("verifyPayment.of")} 1`,
+              "Page 1 of 1",
               data.settings.margin.left,
               doc.internal.pageSize.height - 10
             );
@@ -292,7 +279,7 @@ const VerifyPayment = () => {
         });
       }
 
-      doc.save(`${t("verifyPayment.paymentRecords")}.pdf`);
+      doc.save("Payment_Records.pdf");
 
       setMessage({
         type: "success",
@@ -305,9 +292,7 @@ const VerifyPayment = () => {
       });
 
       setMessage({
-        text: err?.message
-          ? `${t("verifyPayment.exportPDFError")}: ${err.message}`
-          : `${t("verifyPayment.exportPDFError")}`,
+        text: `PDF export failed: ${err.message}`,
         type: "error",
       });
     } finally {
@@ -317,7 +302,7 @@ const VerifyPayment = () => {
 
   const printTable = () => {
     if (!payments.length) {
-      setMessage({ text: t("verifyPayment.noDataPrint"), type: "error" });
+      setMessage({ text: "No data to print", type: "error" });
       return;
     }
 
@@ -325,7 +310,7 @@ const VerifyPayment = () => {
 
     try {
       const printWindow = window.open("", "_blank");
-      const title = t("verifyPayment.paymentRecords");
+      const title = "Payment Records";
 
       const htmlContent = `
         <html>
@@ -353,16 +338,15 @@ const VerifyPayment = () => {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>${t("verifyPayment.paymentId")}</th>
-                  <th>${t("verifyPayment.user")}</th>
-                  <th>${t("verifyPayment.bookingid")}</th>
-                  <th>${t("verifyPayment.resourceName")}</th>
-                  <th>${t("verifyPayment.type")}</th>
-                  <th>${t("verifyPayment.amount")}</th>
-                  <th>${t("verifyPayment.status")}</th>
-                  <th>${t("verifyPayment.transactionDate")}</th>
-                  <th>${t("verifyPayment.paymentProof")}</th>
-                  <th>${t("verifyPayment.managedBy")}</th>
+                  <th>Payment ID</th>
+                  <th>User</th>
+                  <th>Booking ID</th>
+                  <th>Type</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Transaction Date</th>
+                  <th>Payment Proof</th>
+                  <th>Managed By</th>
                 </tr>
               </thead>
               <tbody>
@@ -373,11 +357,9 @@ const VerifyPayment = () => {
                     <td>${index + 1}</td>
                     <td>${payment.payment_id}</td>
                     <td>${payment.user_name || "-"}</td>
-                    <td>${payment.bookable_name || "-"}</td>
+                    <td>${payment.booking_id || "-"}</td>
                     <td>${
-                      payment.bookable_type === "tour"
-                        ? t("verifyPayment.tour")
-                        : t("verifyPayment.package")
+                      payment.bookable_type === "tour" ? "Tour" : "Package"
                     }</td>
                     <td>RM ${
                       payment.amount
@@ -386,10 +368,10 @@ const VerifyPayment = () => {
                     }</td>
                     <td>${
                       payment.status === "paid"
-                        ? t("verifyPayment.paid")
+                        ? "Paid"
                         : payment.status === "failed"
-                        ? t("verifyPayment.failed")
-                        : t("verifyPayment.pending")
+                        ? "Failed"
+                        : "Pending"
                     }</td>
                     <td>${formatDate(payment.transaction_date)}</td>
                     <td>${payment.payment_proof || "-"}</td>
@@ -411,7 +393,7 @@ const VerifyPayment = () => {
                 font-size: 14px;
                 transition: background 0.2s;
               ">
-                ${t("verifyPayment.print")}
+                Print
               </button>
               <button onclick="window.close()" style="
                 padding: 8px 20px;
@@ -424,7 +406,7 @@ const VerifyPayment = () => {
                 margin-left: 15px;
                 transition: background 0.2s;
               ">
-                ${t("verifyPayment.close")}
+                Close
               </button>
             </div>
             <script>
@@ -443,90 +425,12 @@ const VerifyPayment = () => {
       printWindow.document.close();
     } catch (err) {
       console.error("Print error:", err);
-      setMessage({ text: t("verifyPayment.printError"), type: "error" });
+      setMessage({ text: "Failed to open print window", type: "error" });
     } finally {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
-
-  useEffect(() => {
-    if (message.text) {
-      const timer = setTimeout(() => {
-        setMessage({ text: "", type: "" });
-      }, 2000);
-
-      return () => clearTimeout(timer);
-    }
-  }, [message.text]);
-
-  useEffect(() => {
-    const fetchPayments = async () => {
-      setLoading(true);
-      try {
-        const res = await api.get("/verify_payment");
-        setPayments(res.data);
-      } catch {
-        setMessage({ text: t("verifyPayment.loadError"), type: "error" });
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchPayments();
-  }, [t]);
-
-  const fetchFormData = async (payment) => {
-    setSummaryLoading(true);
-    try {
-      const keysToTry = [
-        `payment_${payment.booking_id}_data`, // First try with booking_id
-        `payment_${payment.payment_id}_data`, // Then with payment_id
-        `paymentData_${payment.payment_id}`, // Legacy format
-      ];
-
-      for (const key of keysToTry) {
-        const storedData = localStorage.getItem(key);
-        if (storedData) {
-          setFormData(JSON.parse(storedData));
-          return;
-        }
-      }
-
-      const response = await api.get(`/payment_confirmation`, {
-        params: {
-          payment_id: payment.payment_id,
-          booking_id: payment.booking_id,
-        },
-      });
-      setFormData(response.data);
-    } catch (error) {
-      console.error("Error loading payment data:", error);
-      setMessage({
-        text: t("verifyPayment.bookingDetailsError"),
-        type: "error",
-      });
-    } finally {
-      setSummaryLoading(false);
-    }
-  };
-  const handleShowSummary = async (payment) => {
-    if (!payment?.payment_id) {
-      setMessage({ text: t("verifyPayment.invalidPayment"), type: "error" });
-      return;
-    }
-
-    setSelectedPayment(payment);
-    await fetchFormData(payment); // Pass the full payment object
-    setShowSummary(true);
-  };
-
-  // Format date for display
-  const formatDate = (dateString) => {
-    if (!dateString) return "-";
-    const date = new Date(dateString);
-    return date.toLocaleDateString();
-  };
-
-  // Update payment status
+  
   const updateStatus = async (payment_id, status) => {
     try {
       const res = await api.post("/verify_payment", { payment_id, status });
@@ -536,22 +440,19 @@ const VerifyPayment = () => {
           prev.map((p) => (p.payment_id === payment_id ? { ...p, status } : p))
         );
       } else {
-        setMessage({
-          text: t("verifyPayment.statusUpdateError"),
-          type: "error",
-        });
+        setMessage({ text: "Error updating status.", type: "error" });
       }
     } catch (err) {
       setMessage({
-        text:
-          err.response?.data?.message || t("verifyPayment.statusUpdateFailed"),
+        text: err.response?.data?.message || "Failed to update status.",
         type: "error",
       });
     }
   };
 
   const handleDelete = async (paymentId) => {
-    if (!window.confirm(t("verifyPayment.deleteConfirm"))) return;
+    if (!window.confirm("Are you sure you want to delete this payment?"))
+      return;
 
     try {
       const res = await api.post("/verify_payment/delete", {
@@ -562,304 +463,30 @@ const VerifyPayment = () => {
         setPayments((prev) => prev.filter((p) => p.payment_id !== paymentId));
         setMessage({ text: res.data.message, type: "success" });
       } else {
-        setMessage({ text: t("verifyPayment.deleteError"), type: "error" });
+        setMessage({ text: "Error deleting payment.", type: "error" });
       }
     } catch (err) {
       console.error("Error deleting payment:", err);
-      setMessage({ text: t("verifyPayment.deleteFailed"), type: "error" });
+      setMessage({ text: "Failed to delete payment.", type: "error" });
     }
   };
 
-  const BookingSummaryPopup = ({ payment, formData, onClose, loading }) => {
-    if (!payment) return null;
-
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-        <div className="bg-white rounded-lg shadow-xl p-6 w-full max-w-2xl max-h-[90vh] overflow-auto">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-xl font-bold">
-              {t("verifyPayment.bookingSummary")}
-            </h3>{" "}
-            <button
-              onClick={onClose}
-              className="text-gray-500 hover:text-gray-700"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </button>
-          </div>
-
-          {loading ? (
-            <div className="text-center py-8">
-              {t("verifyPayment.loadingDetails")}
-            </div>
-          ) : !formData ? (
-            <div className="text-center py-8 text-red-500">
-              <p>⚠ {t("verifyPayment.detailsNotFound")}</p>
-              <p className="text-sm mt-2">
-                {t("verifyPayment.detailsNotFoundHint")}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-6">
-              {/* Payment Status */}
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <div className="flex justify-between items-center">
-                  <div>
-                    <h4 className="font-semibold text-blue-800">
-                      {t("verifyPayment.paymentStatus")}
-                    </h4>
-                    <span
-                      className={`inline-block mt-1 px-2 py-1 rounded text-xs font-medium ${
-                        payment.status === "paid"
-                          ? "bg-green-100 text-green-800"
-                          : payment.status === "failed"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-yellow-100 text-yellow-800"
-                      }`}
-                    >
-                      {payment.status === "paid"
-                        ? t("verifyPayment.paid")
-                        : payment.status === "failed"
-                        ? t("verifyPayment.failed")
-                        : t("verifyPayment.pending")}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-600">
-                      {t("verifyPayment.paymentId")}
-                    </p>
-                    <p className="font-mono text-sm">{payment.payment_id}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Details */}
-              <div className="border rounded-lg p-4">
-                <h4 className="font-semibold text-lg mb-3">
-                  {t("verifyPayment.contactDetails")}
-                </h4>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-gray-600">
-                      {t("verifyPayment.firstName")}
-                    </p>
-                    <p className="font-medium">
-                      {formData.contact?.firstName || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">
-                      {t("verifyPayment.lastName")}
-                    </p>
-                    <p className="font-medium">
-                      {formData.contact?.lastName || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">{t("verifyPayment.email")}</p>
-                    <p className="font-medium">
-                      {formData.contact?.email || "-"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">{t("verifyPayment.phone")}</p>
-                    <p className="font-medium">
-                      {formData.contact?.phone || "-"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Activity Details */}
-              <div className="border rounded-lg p-4">
-                <h4 className="font-semibold text-lg mb-3">
-                  {t("verifyPayment.activityDetails")}
-                </h4>
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-gray-600">
-                      {t("verifyPayment.packageTour")}
-                    </p>
-
-                    <p className="font-medium">
-                      {payment.bookable_name || "-"}
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <p className="text-gray-600">
-                        {t("verifyPayment.travelerFirstName")}
-                      </p>{" "}
-                      <p className="font-medium">
-                        {formData.activity?.travelerFirst || "-"}
-                      </p>
-                    </div>
-                    <div>
-                      <p className="text-gray-600">
-                        {t("verifyPayment.travelerLastName")}
-                      </p>
-                      <p className="font-medium">
-                        {formData.activity?.travelerLast || "-"}
-                      </p>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">
-                      {t("verifyPayment.meetingOption")}
-                    </p>
-                    <p className="font-medium">
-                      {formData.activity?.meetingOption === "pickup"
-                        ? t("verifyPayment.pickup")
-                        : formData.activity?.meetingOption === "own"
-                        ? t("verifyPayment.ownTransport")
-                        : t("verifyPayment.decideLater")}
-                    </p>
-                    {formData.activity?.meetingOption === "pickup" && (
-                      <div className="mt-2">
-                        <p className="text-gray-600">
-                          {t("verifyPayment.pickupLocation")}
-                        </p>
-                        <p className="font-medium">
-                          {formData.activity?.pickupLocation || "-"}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                  <div>
-                    <p className="text-gray-600">
-                      {t("verifyPayment.specialRequests")}
-                    </p>
-                    <p className="font-medium">
-                      {formData.activity?.specialRequest ||
-                        t("verifyPayment.none")}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Payment Details */}
-              <div className="border rounded-lg p-4">
-                <h4 className="font-semibold text-lg mb-3">
-                  {t("verifyPayment.paymentDetails")}
-                </h4>
-                <div className="space-y-4">
-                  <div>
-                    <p className="text-gray-600">{t("verifyPayment.amount")}</p>
-                    <p className="font-medium">
-                      RM{" "}
-                      {payment.amount
-                        ? parseFloat(payment.amount).toFixed(2)
-                        : "0.00"}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-gray-600">{t("verifyPayment.method")}</p>
-                    <p className="font-medium">
-                      {formData.paymentMethod === "bank"
-                        ? t("verifyPayment.bankTransfer")
-                        : t("verifyPayment.creditDebitCard")}
-                    </p>
-                  </div>
-
-                  {formData.paymentMethod === "bank" ? (
-                    <div className="bg-gray-50 p-4 rounded-md">
-                      <div className="space-y-3">
-                        <div>
-                          <p className="text-gray-600 text-sm">
-                            {t("verifyPayment.bankName")}
-                          </p>
-                          <p className="font-medium">
-                            {formData.bankInfo?.bankName || "-"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600 text-sm">
-                            {t("verifyPayment.accountNumber")}
-                          </p>
-                          <p className="font-medium">
-                            {formData.bankInfo?.formattedAccountNumber || "-"}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="text-gray-600 text-sm">
-                            {t("verifyPayment.remarks")}
-                          </p>
-                          <p className="font-medium">
-                            {formData.bankInfo?.remarks || "-"}
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="bg-gray-50 p-4 rounded-md">
-                      <div className="space-y-3">
-                        <div>
-                          <p className="text-gray-600 text-sm">
-                            {t("verifyPayment.cardNumber")}
-                          </p>
-                          <p className="font-medium">
-                            {formData.cardDetails?.formattedCardNumber
-                              ? `•••• •••• •••• ${formData.cardDetails.formattedCardNumber.slice(
-                                  -4
-                                )}`
-                              : "-"}
-                          </p>
-                        </div>
-                        <div className="grid grid-cols-2 gap-4">
-                          <div>
-                            <p className="text-gray-600 text-sm">
-                              {t("verifyPayment.expiryDate")}
-                            </p>
-                            <p className="font-medium">
-                              {formData.cardDetails?.expiryDate || "-"}
-                            </p>
-                          </div>
-                          <div>
-                            <p className="text-gray-600 text-sm">
-                              {t("verifyPayment.cardholder")}
-                            </p>
-                            <p className="font-medium">
-                              {formData.cardDetails?.nameOnCard || "-"}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="mt-6 flex justify-end">
-            <button
-              onClick={onClose}
-              className="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
-            >
-              {t("verifyPayment.close")}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString();
   };
+
+  useEffect(() => {
+    if (message.text) {
+      const timer = setTimeout(() => {
+        setMessage({ text: "", type: "" });
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+  }, [message]);
 
   return (
     <div className="p-8 bg-gray-50 min-h-screen">
-      {/* Back Button */}
       <button
         onClick={() => navigate(-1)}
         className="flex items-center gap-2 bg-white border border-gray-200 hover:bg-gray-100 text-gray-800 py-2 px-4 rounded-lg mb-4 transition-colors duration-200 cursor-pointer"
@@ -878,34 +505,34 @@ const VerifyPayment = () => {
             d="M10 19l-7-7m0 0l7-7m-7 7h18"
           />
         </svg>
-        {t("verifyPayment.back")}
+        Back
       </button>
 
-      {/* Header and export buttons */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800 mb-4">
-          💳 {t("verifyPayment.title")}
+          💳 Verify Payments
         </h2>
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div
+          style={{
+            display: "flex",
+            gap: "5px",
+            marginBottom: "10px",
+            marginTop: "20px",
+          }}
+        >
           {[
             {
-              label: exportLoading.excel
-                ? t("verifyPayment.exporting")
-                : t("verifyPayment.exportExcel"),
+              label: exportLoading.excel ? "Exporting..." : "Export to Excel",
               onClick: exportToExcel,
               disabled: loading || payments.length === 0 || exportLoading.excel,
             },
             {
-              label: exportLoading.pdf
-                ? t("verifyPayment.exporting")
-                : t("verifyPayment.exportPDF"),
+              label: exportLoading.pdf ? "Exporting..." : "Export to PDF",
               onClick: exportToPDF,
               disabled: loading || payments.length === 0 || exportLoading.pdf,
             },
             {
-              label: exportLoading.print
-                ? t("verifyPayment.preparing")
-                : t("verifyPayment.print"),
+              label: exportLoading.print ? "Preparing..." : "Print",
               onClick: printTable,
               disabled: loading || payments.length === 0 || exportLoading.print,
             },
@@ -934,7 +561,6 @@ const VerifyPayment = () => {
           ))}
         </div>
       </div>
-
       {message.text && (
         <div
           style={{
@@ -949,9 +575,6 @@ const VerifyPayment = () => {
         >
           <div
             style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
               borderRadius: "8px",
               padding: "12px 16px",
               fontSize: "16px",
@@ -963,15 +586,24 @@ const VerifyPayment = () => {
               border: `1px solid ${
                 message.type === "success" ? "#badbcc" : "#f5c2c7"
               }`,
+              display: "flex",
+              alignItems: "center",
+              gap: "12px",
             }}
           >
-            <svg width="20" height="20" role="img" aria-label="icon">
+            <svg
+              width="24"
+              height="24"
+              role="img"
+              aria-label="icon"
+              style={{ flexShrink: 0 }}
+            >
               <use
-                xlinkHref={`#${
+                xlinkHref={
                   message.type === "success"
-                    ? "check-circle-fill"
-                    : "exclamation-triangle-fill"
-                }`}
+                    ? "#check-circle-fill"
+                    : "#exclamation-triangle-fill"
+                }
               />
             </svg>
             <span>{message.text}</span>
@@ -979,176 +611,15 @@ const VerifyPayment = () => {
         </div>
       )}
 
-      {/* Payments Table */}
-      {loading ? (
-        <div className="flex justify-center items-center h-64">
-          <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
-        </div>
-      ) : payments.length === 0 ? (
-        <div className="bg-white p-6 rounded-lg shadow text-center">
-          <p className="text-gray-600">{t("verifyPayment.noPaymentsFound")}</p>
-        </div>
-      ) : (
-        <div className="bg-white rounded-lg shadow overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-gray-200">
-              <thead className="bg-blue-700">
-                <tr>
-                  {[
-                    "#",
-                    t("verifyPayment.paymentId"),
-                    t("verifyPayment.user"),
-                    t("verifyPayment.bookingId"),
-                    t("verifyPayment.resourceName"),
-                    t("verifyPayment.type"),
-                    t("verifyPayment.amount"),
-                    t("verifyPayment.status"),
-                    t("verifyPayment.transactionDate"),
-                    t("verifyPayment.paymentProof"),
-                    t("verifyPayment.managedBy"),
-                    t("verifyPayment.actions"),
-                  ].map((col) => (
-                    <th
-                      key={col}
-                      className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider"
-                    >
-                      {col}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white divide-y divide-gray-200">
-                {payments.map((p, index) => (
-                  <tr
-                    key={p.payment_id}
-                    className="hover:bg-blue-50 transition"
-                  >
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {index + 1}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                      {p.payment_id}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.user_name || "-"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.booking_id || "-"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.bookable_name || "-"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.bookable_type === "tour"
-                        ? t("verifyPayment.tour")
-                        : t("verifyPayment.package")}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 font-medium">
-                      RM {p.amount ? parseFloat(p.amount).toFixed(2) : "0.00"}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <span
-                        className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                          p.status === "paid"
-                            ? "bg-green-100 text-green-800"
-                            : p.status === "failed"
-                            ? "bg-red-100 text-red-800"
-                            : "bg-yellow-100 text-yellow-800"
-                        }`}
-                      >
-                        {p.status === "paid"
-                          ? t("verifyPayment.paid")
-                          : p.status === "failed"
-                          ? t("verifyPayment.failed")
-                          : t("verifyPayment.pending")}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {formatDate(p.transaction_date)}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.payment_proof ? (
-                        <a
-                          href={`http://localhost:5174/uploads/proof/${p.payment_proof}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:text-blue-800 hover:underline"
-                        >
-                          {t("verifyPayment.viewProof")}
-                        </a>
-                      ) : (
-                        "-"
-                      )}
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                      {p.admin_name || "-"}
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-2">
-                        {/* Status Selector/Indicator - Fixed Width */}
-                        <div className="w-28">
-                          {p.status === "pending" ? (
-                            <select
-                              value={p.status}
-                              onChange={(e) =>
-                                updateStatus(p.payment_id, e.target.value)
-                              }
-                              className="w-full px-2 py-1.5 border border-gray-300 rounded-md font-medium bg-white cursor-pointer text-sm"
-                            >
-                              <option value="pending" disabled>
-                                {t("verifyPayment.pending")}
-                              </option>
-                              <option value="paid">
-                                {t("verifyPayment.paid")}
-                              </option>
-                              <option value="failed">
-                                {t("verifyPayment.failed")}
-                              </option>
-                            </select>
-                          ) : p.status === "paid" ? (
-                            <div className="w-full text-center font-bold text-green-700 text-sm py-1.5">
-                              {t("verifyPayment.successful")}
-                            </div>
-                          ) : (
-                            <div className="w-full text-center font-bold text-red-700 text-sm py-1.5">
-                              {t("verifyPayment.failed")}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Summary Button - Fixed Width */}
-                        <button
-                          onClick={() => handleShowSummary(p)}
-                          className="w-20 px-2 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-md font-medium text-sm text-center"
-                        >
-                          {t("verifyPayment.summary")}
-                        </button>
-
-                        {/* Delete Button - Fixed Width */}
-                        <button
-                          onClick={() => handleDelete(p.payment_id)}
-                          className="w-20 px-2 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-md font-medium text-sm text-center"
-                        >
-                          {t("verifyPayment.delete")}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
       <svg xmlns="http://www.w3.org/2000/svg" style={{ display: "none" }}>
         <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
           <path
             d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 
-            0 0 0-1.08.022L7.477 9.417 5.384 
-            7.323a.75.75 0 0 0-1.06 
-            1.06L6.97 11.03a.75.75 0 0 0 
-            1.079-.02l3.992-4.99a.75.75 0 0 
-            0-.01-1.05z"
+              0 0 0-1.08.022L7.477 9.417 5.384 
+              7.323a.75.75 0 0 0-1.06 
+              1.06L6.97 11.03a.75.75 0 0 0 
+              1.079-.02l3.992-4.99a.75.75 0 0 
+              0-.01-1.05z"
           />
         </symbol>
         <symbol
@@ -1158,28 +629,130 @@ const VerifyPayment = () => {
         >
           <path
             d="M8.982 1.566a1.13 1.13 0 0 0-1.96 
-            0L.165 13.233c-.457.778.091 
-            1.767.98 1.767h13.713c.889 0 
-            1.438-.99.98-1.767L8.982 
-            1.566zM8 5c.535 0 .954.462.9.995l-.35 
-            3.507a.552.552 0 0 1-1.1 
-            0L7.1 5.995A.905.905 0 0 1 8 
-            5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
+              0L.165 13.233c-.457.778.091 
+              1.767.98 1.767h13.713c.889 0 
+              1.438-.99.98-1.767L8.982 
+              1.566zM8 5c.535 0 .954.462.9.995l-.35 
+              3.507a.552.552 0 0 1-1.1 
+              0L7.1 5.995A.905.905 0 0 1 8 
+              5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z"
           />
         </symbol>
       </svg>
 
-      {/* Summary Popup */}
-      {showSummary && (
-        <BookingSummaryPopup
-          payment={selectedPayment}
-          formData={formData}
-          loading={summaryLoading}
-          onClose={() => {
-            setShowSummary(false);
-            setFormData(null);
-          }}
-        />
+      {loading ? (
+        <p>Loading payments...</p>
+      ) : payments.length === 0 ? (
+        <p>No payments found.</p>
+      ) : (
+        <div className="overflow-x-auto shadow-md rounded-lg bg-white mt-4">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-blue-800 text-white">
+              <tr>
+                {[
+                  "#",
+                  "Payment ID",
+                  "User",
+                  "Booking ID",
+                  "Bookable Type",
+                  "Amount",
+                  "Status",
+                  "Transaction Date",
+                  "Payment Proof",
+                  "Managed By",
+                  "Action",
+                ].map((col) => (
+                  <th key={col} className="px-4 py-3 font-medium">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {payments.map((p, index) => (
+                <tr
+                  key={p.payment_id}
+                  className="odd:bg-white even:bg-sky-50 hover:bg-blue-50 transition"
+                >
+                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">{p.payment_id}</td>
+                  <td className="px-4 py-3">{p.user_name || "-"}</td>
+                  <td className="px-4 py-3">{p.booking_id || "-"}</td>
+                  <td className="px-4 py-3">
+                    {p.bookable_type === "tour" ? "Tour" : "Package"}
+                  </td>
+                  <td className="px-4 py-3">
+                    RM {p.amount ? parseFloat(p.amount).toFixed(2) : "0.00"}
+                  </td>
+                  <td
+                    className={`px-4 py-3 font-bold rounded-md ${
+                      p.status === "paid"
+                        ? "text-green-700"
+                        : p.status === "failed"
+                        ? "text-red-700"
+                        : "text-gray-700"
+                    }`}
+                  >
+                    {p.status === "paid"
+                      ? "Paid"
+                      : p.status === "failed"
+                      ? "Failed"
+                      : "Pending"}
+                  </td>
+                  <td className="px-4 py-3">
+                    {formatDate(p.transaction_date)}
+                  </td>
+                  <td className="px-4 py-3">
+                    {p.payment_proof ? (
+                      <a
+                        href={`http://localhost:5174/uploads/proof/${p.payment_proof}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 underline"
+                      >
+                        {p.payment_proof}
+                      </a>
+                    ) : (
+                      "-"
+                    )}
+                  </td>
+
+                  <td className="px-4 py-3">{p.admin_name || "-"}</td>
+                  <td className="px-4 py-3">
+                    <div className="flex items-center justify-between gap-2 w-44">
+                      {p.status === "pending" ? (
+                        <select
+                          value={p.status}
+                          onChange={(e) =>
+                            updateStatus(p.payment_id, e.target.value)
+                          }
+                          className="px-2 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer text-sm w-24"
+                        >
+                          <option value="pending" disabled>
+                            Pending
+                          </option>
+                          <option value="paid">Paid</option>
+                          <option value="failed">Failed</option>
+                        </select>
+                      ) : (
+                        <span className="font-bold text-green-700 text-sm">
+                          Successful
+                        </span>
+                      )}
+
+                      <button
+                        onClick={() => handleDelete(p.payment_id)}
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition text-sm w-16"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

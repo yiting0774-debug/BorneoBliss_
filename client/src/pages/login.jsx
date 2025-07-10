@@ -55,9 +55,9 @@ export default function Login() {
         const user = res.data.user;
         const role = res.data.role;
 
-        sessionStorage.setItem('user', JSON.stringify(user));
+        // Store user data
+        sessionStorage.setItem('user', JSON.stringify({ user, role }));
         sessionStorage.setItem('user_id', user.user_id);
-        sessionStorage.setItem('role', role); // optional
         localStorage.setItem('token', res.data.token);
         localStorage.setItem('isLoggedIn', 'true');
 
@@ -85,14 +85,15 @@ export default function Login() {
         // After successful login
         setTimeout(() => {
           const openCart = sessionStorage.getItem("open_cart_after_login");
+          const redirectPath = sessionStorage.getItem("redirect_after_login");
 
           sessionStorage.removeItem("redirect_after_login");
 
-          if (role === "admin") {
+          if (openCart) {
+            navigate(redirectPath || "/");
+          } else if (role === "admin") {
             sessionStorage.setItem("user_role", "admin");
             navigate("/admin/dashboard");
-          } else if (openCart) {
-            navigate(redirectPath || "/");
           } else {
             sessionStorage.setItem("user_role", "user");
             navigate("/");
@@ -208,7 +209,7 @@ export default function Login() {
           </div>
         ) : (
           <div className="text-center text-2xl font-semibold text-white">
-            {t('welcome')}, {JSON.parse(sessionStorage.getItem('user'))?.name}!
+            {t('welcome')}, {JSON.parse(sessionStorage.getItem('user'))?.user?.name}!
           </div>
         )}
       </div>

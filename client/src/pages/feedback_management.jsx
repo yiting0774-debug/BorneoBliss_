@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
-import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -17,8 +16,6 @@ const ManageFeedback = () => {
     print: false,
   });
   const navigate = useNavigate();
-  const { t } = useTranslation();
-
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) {
@@ -30,7 +27,7 @@ const ManageFeedback = () => {
       script.src = src;
 
       const timeout = setTimeout(() => {
-        reject(new Error(t("feedback.scriptLoadTimeout", { src })));
+        reject(new Error(`Script load timeout for ${src}`));
         document.head.removeChild(script);
       }, 15000);
 
@@ -40,7 +37,7 @@ const ManageFeedback = () => {
       };
       script.onerror = () => {
         clearTimeout(timeout);
-        reject(new Error(t("feedback.scriptLoadFailed", { src })));
+        reject(new Error(`Failed to load script ${src}`));
         document.head.removeChild(script);
       };
 
@@ -49,60 +46,36 @@ const ManageFeedback = () => {
   };
 
   useEffect(() => {
-    const loadScript = (src) => {
-      return new Promise((resolve, reject) => {
-        if (document.querySelector(`script[src="${src}"]`)) {
-          resolve();
-          return;
-        }
-
-        const script = document.createElement("script");
-        script.src = src;
-
-        const timeout = setTimeout(() => {
-          reject(new Error(t("feedback.scriptLoadTimeout", { src })));
-          document.head.removeChild(script);
-        }, 15000);
-
-        script.onload = () => {
-          clearTimeout(timeout);
-          resolve();
-        };
-        script.onerror = () => {
-          clearTimeout(timeout);
-          reject(new Error(t("feedback.scriptLoadFailed", { src })));
-          document.head.removeChild(script);
-        };
-
-        document.head.appendChild(script);
-      });
-    };
-
     const preloadLibraries = async () => {
       try {
         await Promise.all([
-          loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"),
-          loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"),
+          loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
+          ),
+          loadScript(
+            "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"
+          ),
         ]);
-        console.log(t("feedback.pdfLibsPreloaded"));
+        console.log("PDF libraries preloaded successfully");
       } catch (err) {
-        console.warn(t("feedback.pdfLibsPreloadFailed"), err.message);
+        console.warn("Failed to preload PDF libraries:", err.message);
       }
     };
+
+    preloadLibraries();
 
     const fetchFeedbacks = async () => {
       try {
         const res = await api.get("/feedback_management");
         setFeedbacks(res.data);
       } catch (err) {
-        console.error(t("feedback.errorFetchingFeedbacks"), err);
-        setMessage({ text: t("feedback.failedLoadFeedbacks"), type: "error" });
+        console.error("Error fetching feedbacks:", err);
+        setMessage({ text: "Failed to load feedbacks.", type: "error" });
       }
     };
 
-    preloadLibraries();
     fetchFeedbacks();
-  }, [t]);
+  }, []);
 
   const formatDate = (dateString) => {
     try {
@@ -115,7 +88,7 @@ const ManageFeedback = () => {
 
   const exportToExcel = async () => {
     if (!feedbacks.length) {
-      setMessage({ text: t("feedback.noDataToExport"), type: "error" });
+      setMessage({ text: "No data to export", type: "error" });
       return;
     }
 
@@ -127,41 +100,37 @@ const ManageFeedback = () => {
       );
 
       if (!window.XLSX) {
-        throw new Error(t("feedback.excelLibNotLoaded"));
+        throw new Error("Excel library not loaded");
       }
 
       const worksheet = window.XLSX.utils.json_to_sheet(
         feedbacks.map((feedback, index) => ({
           "#": index + 1,
-          [t("feedback.id")]: feedback.feedback_id,
-          [t("feedback.user")]: feedback.user_name,
-          [t("feedback.tourPackageName")]: feedback.bookable_name,
-          [t("feedback.bookableType")]: feedback.bookable_type,
-          [t("feedback.rating")]: feedback.rating,
-          [t("feedback.comment")]:
+          ID: feedback.feedback_id,
+          User: feedback.user_name,
+          "Tour/Package": feedback.tour_name,
+          Type: feedback.bookable_type,
+          Rating: feedback.rating,
+          Comment:
             feedback.comment.length > 300
               ? feedback.comment.substring(0, 300) + "..."
               : feedback.comment,
-          [t("feedback.date")]: formatDate(feedback.rating_date),
-          [t("feedback.status")]:
+          Date: formatDate(feedback.rating_date),
+          Status:
             feedback.status.charAt(0).toUpperCase() + feedback.status.slice(1),
-          [t("feedback.managedBy")]: feedback.admin_name || "-",
+          "Managed By": feedback.admin_name || "-",
         }))
       );
 
       const workbook = window.XLSX.utils.book_new();
-      window.XLSX.utils.book_append_sheet(
-        workbook,
-        worksheet,
-        t("feedback.feedbacks")
-      );
-      window.XLSX.writeFile(workbook, `${t("feedback.feedbackRecords")}.xlsx`, {
+      window.XLSX.utils.book_append_sheet(workbook, worksheet, "Feedbacks");
+      window.XLSX.writeFile(workbook, "Feedback_Records.xlsx", {
         compression: true,
       });
     } catch (err) {
-      console.error(t("feedback.excelExportError"), err);
+      console.error("Excel export error:", err);
       setMessage({
-        text: `${t("feedback.failedToExportExcel")}: ${err.message}`,
+        text: `Failed to export to Excel: ${err.message}`,
         type: "error",
       });
     } finally {
@@ -174,7 +143,7 @@ const ManageFeedback = () => {
       await exportToPDF();
     } catch (error) {
       if (retries > 0) {
-        console.log(t("feedback.retryingPDFExport", { retries }));
+        console.log(`Retrying PDF export... (${retries} attempts left)`);
         await new Promise((resolve) => setTimeout(resolve, 1000));
         await exportToPDFWithRetry(retries - 1);
       } else {
@@ -185,7 +154,7 @@ const ManageFeedback = () => {
 
   const exportToPDF = async () => {
     if (!feedbacks.length) {
-      setMessage({ text: t("feedback.noDataToExport"), type: "error" });
+      setMessage({ text: "No data to export", type: "error" });
       return;
     }
 
@@ -202,7 +171,7 @@ const ManageFeedback = () => {
       ]);
 
       if (!window.jspdf || !window.jspdf.jsPDF) {
-        throw new Error(t("feedback.pdfLibNotInitialized"));
+        throw new Error("PDF library not properly initialized");
       }
 
       const { jsPDF } = window.jspdf;
@@ -211,25 +180,25 @@ const ManageFeedback = () => {
         unit: "mm",
       });
 
-      const title = t("feedback.feedbackRecords");
+      const title = "Feedback Records";
       const headers = [
         "#",
-        t("feedback.id"),
-        t("feedback.user"),
-        t("feedback.tourPackageName"),
-        t("feedback.bookableType"),
-        t("feedback.rating"),
-        t("feedback.comment"),
-        t("feedback.date"),
-        t("feedback.status"),
-        t("feedback.managedBy"),
+        "ID",
+        "User",
+        "Tour/Package",
+        "Type",
+        "Rating",
+        "Comment",
+        "Date",
+        "Status",
+        "Managed By",
       ];
 
       const data = feedbacks.map((feedback, index) => [
         index + 1,
         feedback.feedback_id,
         feedback.user_name,
-        feedback.bookable_name,
+        feedback.tour_name,
         feedback.bookable_type,
         feedback.rating,
         feedback.comment.length > 100
@@ -260,7 +229,7 @@ const ManageFeedback = () => {
               fillColor: [245, 245, 245],
             },
             columnStyles: {
-              6: { cellWidth: "auto", minCellHeight: 10 },
+              6: { cellWidth: "auto", minCellHeight: 10 }, // Comment column
             },
             margin: { top: 20 },
             styles: {
@@ -296,11 +265,11 @@ const ManageFeedback = () => {
         });
       }
 
-      doc.save(`${t("feedback.feedbackRecords")}.pdf`);
+      doc.save("Feedback_Records.pdf");
     } catch (err) {
-      console.error(t("feedback.pdfExportError"), err);
+      console.error("PDF export error:", err);
       setMessage({
-        text: `${t("feedback.failedToExportPDF")}: ${err.message}`,
+        text: `Failed to export to PDF: ${err.message}`,
         type: "error",
       });
       throw err;
@@ -311,7 +280,7 @@ const ManageFeedback = () => {
 
   const printTable = () => {
     if (!feedbacks.length) {
-      setMessage({ text: t("feedback.noDataToPrint"), type: "error" });
+      setMessage({ text: "No data to print", type: "error" });
       return;
     }
 
@@ -319,7 +288,7 @@ const ManageFeedback = () => {
 
     try {
       const printWindow = window.open("", "_blank");
-      const title = t("feedback.feedbackRecords");
+      const title = "Feedback Records";
 
       const htmlContent = `
         <!DOCTYPE html>
@@ -351,15 +320,15 @@ const ManageFeedback = () => {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>${t("feedback.id")}</th>
-                  <th>${t("feedback.user")}</th>
-                  <th>${t("feedback.tourPackageName")}</th>
-                  <th>${t("feedback.bookableType")}</th>
-                  <th>${t("feedback.rating")}</th>
-                  <th>${t("feedback.comment")}</th>
-                  <th>${t("feedback.date")}</th>
-                  <th>${t("feedback.status")}</th>
-                  <th>${t("feedback.managedBy")}</th>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Tour/Package</th>
+                  <th>Type</th>
+                  <th>Rating</th>
+                  <th>Comment</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Managed By</th>
                 </tr>
               </thead>
               <tbody>
@@ -370,7 +339,7 @@ const ManageFeedback = () => {
                     <td>${index + 1}</td>
                     <td>${feedback.feedback_id}</td>
                     <td>${feedback.user_name}</td>
-                    <td>${feedback.bookable_name}</td>
+                    <td>${feedback.tour_name}</td>
                     <td>${feedback.bookable_type}</td>
                     <td>${feedback.rating}</td>
                     <td>${feedback.comment}</td>
@@ -399,7 +368,7 @@ const ManageFeedback = () => {
                 font-size: 14px;
                 transition: background 0.2s;
               ">
-                ${t("feedback.print")}
+                Print
               </button>
               <button onclick="window.close()" style="
                 padding: 8px 20px;
@@ -412,7 +381,7 @@ const ManageFeedback = () => {
                 margin-left: 15px;
                 transition: background 0.2s;
               ">
-                ${t("feedback.close")}
+                Close
               </button>
             </div>
             <script>
@@ -430,8 +399,8 @@ const ManageFeedback = () => {
       printWindow.document.write(htmlContent);
       printWindow.document.close();
     } catch (err) {
-      console.error(t("feedback.printError"), err);
-      setMessage({ text: t("feedback.failedOpenPrintWindow"), type: "error" });
+      console.error("Print error:", err);
+      setMessage({ text: "Failed to open print window", type: "error" });
     } finally {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
@@ -458,24 +427,22 @@ const ManageFeedback = () => {
               : f
           )
         );
-        setMessage({
-          text: t("feedback.statusUpdatedSuccess"),
-          type: "success",
-        });
+        setMessage({ text: "Status updated successfully.", type: "success" });
       } else {
         setMessage({
-          text: res.data.message || t("feedback.errorUpdatingStatus"),
+          text: res.data.message || "Error updating status",
           type: "error",
         });
       }
     } catch (err) {
-      console.error(t("feedback.errorUpdatingFeedback"), err);
-      setMessage({ text: t("feedback.failedUpdateStatus"), type: "error" });
+      console.error("Error updating feedback:", err);
+      setMessage({ text: "Failed to update status.", type: "error" });
     }
   };
 
   const handleDelete = async (feedbackId) => {
-    if (!window.confirm(t("feedback.confirmDeleteFeedback"))) return;
+    if (!window.confirm("Are you sure you want to delete this feedback?"))
+      return;
 
     try {
       const res = await api.post("/feedback_manage", {
@@ -487,19 +454,13 @@ const ManageFeedback = () => {
         setFeedbacks((prev) =>
           prev.filter((f) => f.feedback_id !== feedbackId)
         );
-        setMessage({
-          text: t("feedback.feedbackDeletedSuccess"),
-          type: "success",
-        });
+        setMessage({ text: "Feedback deleted successfully.", type: "success" });
       } else {
-        setMessage({
-          text: t("feedback.errorDeletingFeedback"),
-          type: "error",
-        });
+        setMessage({ text: "Error deleting feedback.", type: "error" });
       }
     } catch (err) {
-      console.error(t("feedback.errorDeletingFeedback"), err);
-      setMessage({ text: t("feedback.failedDeleteFeedback"), type: "error" });
+      console.error("Error deleting feedback:", err);
+      setMessage({ text: "Failed to delete feedback.", type: "error" });
     }
   };
 
@@ -536,7 +497,7 @@ const ManageFeedback = () => {
           },
         }}
       >
-        ← {t("feedback.back")}
+        ← Back
       </button>
 
       <div style={{ marginBottom: "20px" }}>
@@ -548,7 +509,7 @@ const ManageFeedback = () => {
             color: "#333",
           }}
         >
-          📝 {t("feedback.manageFeedback")}
+          📝 Manage Feedback
         </h2>
         <div
           style={{
@@ -560,23 +521,17 @@ const ManageFeedback = () => {
         >
           {[
             {
-              label: exportLoading.excel
-                ? t("feedback.exporting")
-                : t("feedback.exportToExcel"),
+              label: exportLoading.excel ? "Exporting..." : "Export to Excel",
               onClick: exportToExcel,
               disabled: feedbacks.length === 0 || exportLoading.excel,
             },
             {
-              label: exportLoading.pdf
-                ? t("feedback.exporting")
-                : t("feedback.exportToPDF"),
+              label: exportLoading.pdf ? "Exporting..." : "Export to PDF",
               onClick: exportToPDFWithRetry,
               disabled: feedbacks.length === 0 || exportLoading.pdf,
             },
             {
-              label: exportLoading.print
-                ? t("feedback.preparing")
-                : t("feedback.print"),
+              label: exportLoading.print ? "Preparing..." : "Print",
               onClick: printTable,
               disabled: feedbacks.length === 0 || exportLoading.print,
             },
@@ -678,16 +633,16 @@ const ManageFeedback = () => {
             <tr>
               {[
                 "#",
-                t("feedback.id"),
-                t("feedback.user"),
-                t("feedback.tourPackageName"),
-                t("feedback.bookableType"),
-                t("feedback.rating"),
-                t("feedback.comment"),
-                t("feedback.date"),
-                t("feedback.status"),
-                t("feedback.managedBy"),
-                t("feedback.actions"),
+                "ID",
+                "User",
+                "Tour/Package Name",
+                "Bookable Type",
+                "Rating",
+                "Comment",
+                "Date",
+                "Status",
+                "Managed By",
+                "Actions",
               ].map((col) => (
                 <th key={col} className="px-4 py-3 font-medium">
                   {col}
@@ -705,7 +660,7 @@ const ManageFeedback = () => {
                   <td className="px-4 py-3">{index + 1}</td>
                   <td className="px-4 py-3">{fb.feedback_id}</td>
                   <td className="px-4 py-3">{fb.user_name}</td>
-                  <td className="px-4 py-3">{fb.bookable_name}</td>
+                  <td className="px-4 py-3">{fb.tour_name}</td>
                   <td className="px-4 py-3">{fb.bookable_type}</td>
                   <td className="px-4 py-3">{fb.rating}</td>
                   <td className="px-4 py-3">{fb.comment}</td>
@@ -733,18 +688,14 @@ const ManageFeedback = () => {
                           className="px-2 py-1 border border-gray-300 rounded-md font-medium bg-white cursor-pointer text-sm w-24"
                         >
                           <option value="" disabled>
-                            {t("feedback.pending")}
+                            Pending
                           </option>
-                          <option value="approved">
-                            {t("feedback.approved")}
-                          </option>
-                          <option value="rejected">
-                            {t("feedback.rejected")}
-                          </option>
+                          <option value="approved">Approved</option>
+                          <option value="rejected">Rejected</option>
                         </select>
                       ) : (
                         <span className="text-green-700 font-bold text-sm w-24">
-                          {t("feedback.successful")}
+                          Successful
                         </span>
                       )}
 
@@ -752,7 +703,7 @@ const ManageFeedback = () => {
                         onClick={() => handleDelete(fb.feedback_id)}
                         className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition w-16"
                       >
-                        {t("feedback.delete")}
+                        Delete
                       </button>
                     </div>
                   </td>
@@ -764,7 +715,7 @@ const ManageFeedback = () => {
                   colSpan="11"
                   className="text-center px-4 py-5 text-gray-500"
                 >
-                  {t("feedback.noFeedbackAvailable")}
+                  No feedback available.
                 </td>
               </tr>
             )}

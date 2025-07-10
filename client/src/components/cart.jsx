@@ -9,68 +9,19 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [selectedIndex, setSelectedIndex] = useState(null);
-  const [loading, setLoading] = useState(true);
 
-  const selectedItem = cartItems[selectedIndex];
-  const subtotal = selectedItem
-    ? (Number(selectedItem.price) * Number(selectedItem.quantity)).toFixed(2)
-    : "0.00";
-
-  const updateCartItems = (items) => {
-    if (!Array.isArray(items)) {
-      console.warn("Invalid cartItems:", items);
-      items = [];
-    }
-
-    const sanitized = items.map((item) => ({
-      ...item,
-      quantity: Number(item.quantity) || 1,
-    }));
-
-    setCartItems(sanitized);
-    localStorage.setItem("cartItems", JSON.stringify(sanitized));
-  };
-
+  // Load cart items from localStorage on initial render
   useEffect(() => {
-    const savedCart = localStorage.getItem("cartItems");
-    const confirmed = JSON.parse(localStorage.getItem("confirmedBookings")) || [];
-
+    const savedCart = localStorage.getItem('cartItems');
     if (savedCart) {
-      const parsed = JSON.parse(savedCart)
-        .map((item) => ({ ...item, quantity: Number(item.quantity) || 1 }))
-        .filter((item) => {
-          const id = item.tour_id || item.package_id;
-          return !confirmed.includes(id);
-        });
-
-      setCartItems(parsed);
-      localStorage.setItem("cartItems", JSON.stringify(parsed));
+      setCartItems(JSON.parse(savedCart));
     }
-
-    setLoading(false);
   }, [setCartItems]);
 
+  // Save cart items to localStorage whenever they change
   useEffect(() => {
-    const syncCart = () => {
-      const stored = localStorage.getItem("cartItems");
-      if (stored) {
-        const parsed = JSON.parse(stored).map((item) => ({
-          ...item,
-          quantity: Number(item.quantity) || 1,
-        }));
-        if (JSON.stringify(parsed) !== JSON.stringify(cartItems)) {
-          setCartItems(parsed);
-        }
-      }
-    };
-
-    window.addEventListener("cart_updated", syncCart);
-    window.addEventListener("storage", syncCart);
-    return () => {
-      window.removeEventListener("cart_updated", syncCart);
-      window.removeEventListener("storage", syncCart);
-    };
-  }, [cartItems, setCartItems]);
+    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+  }, [cartItems]);
 
   useEffect(() => {
     if (cartItems.length === 1) {
@@ -87,6 +38,7 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
     }
 
     const selectedItem = cartItems[selectedIndex];
+
     if (!selectedItem.date) {
       alert(t("c.selectDate"));
       return;
@@ -99,8 +51,8 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       name: selectedItem.name,
       price: selectedItem.price,
       image: selectedItem.image,
-      quantity: Number(selectedItem.quantity),
-      cartIndex: selectedIndex,
+      quantity: selectedItem.quantity,
+      cartIndex: selectedIndex
     };
 
     localStorage.setItem("restoreBookingData", JSON.stringify(formattedItem));
@@ -109,26 +61,29 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
   };
 
   const handleRemove = (index) => {
-    if (!Array.isArray(cartItems)) return;
-
     const updated = cartItems.filter((_, i) => i !== index);
-    updateCartItems(updated);
+    setCartItems(updated);
 
     if (selectedIndex === index) {
       setSelectedIndex(null);
-    } else if (typeof selectedIndex === "number" && selectedIndex > index) {
+    } else if (selectedIndex > index) {
       setSelectedIndex((prev) => prev - 1);
     }
   };
 
   const handleQuantityChange = (index, direction) => {
-    const updated = cartItems.map((item, i) => {
-      if (i !== index) return item;
-      const quantity = Number(item.quantity) || 1;
-      const newQty = direction === "increase" ? quantity + 1 : Math.max(quantity - 1, 1);
-      return { ...item, quantity: newQty };
-    });
-    updateCartItems(updated);
+    const updated = [...cartItems];
+    const item = { ...updated[index] };
+    const qty = Number(item.quantity);
+
+    if (direction === "increase") {
+      item.quantity = qty + 1;
+    } else if (direction === "decrease" && qty > 1) {
+      item.quantity = qty - 1;
+    }
+
+    updated[index] = item;
+    setCartItems(updated);
   };
 
   const getImageUrl = (path) => {
@@ -140,7 +95,7 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       const url = new URL(path);
       if (!url.hostname.includes("localhost")) return path;
     } catch {
-      // fallback
+      // Ignore
     }
 
     if (path.startsWith("/uploads/")) {
@@ -148,6 +103,14 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
     }
     return `http://localhost:5174/assets/uploads/${path}`;
   };
+
+  const subtotal =
+    selectedIndex !== null
+      ? (
+          Number(cartItems[selectedIndex].price) *
+          Number(cartItems[selectedIndex].quantity)
+        ).toFixed(2)
+      : "0.00";
 
   return (
     <div
@@ -163,20 +126,18 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
       </div>
 
       <div className="p-4 space-y-4 overflow-y-auto max-h-[60%]">
-        {loading ? (
-          <div className="text-gray-500">{t("loading")}...</div>
-        ) : cartItems.length === 0 ? (
-          <div className="text-gray-500 text-center py-10">{t("mssg.emp_cart")}</div>
+        {cartItems.length === 0 ? (
+          <div className="text-gray-500">{t("mssg.emp_cart")}</div>
         ) : (
           <>
             {cartItems.length > 1 && (
-              <p className="text-xs text-gray-500 italic">* {t("c.only1item")}</p>
+              <p className="text-xs text-gray-500 italic">
+                * {t("c.only1item")}
+              </p>
             )}
+
             {cartItems.map((item, index) => {
               const isTour = !!item.tour_id;
-              const quantity = Number(item.quantity) || 1;
-              const total = (Number(item.price) * quantity).toFixed(2);
-
               return (
                 <div
                   key={index}
@@ -202,23 +163,35 @@ export default function Cart({ isOpen, onClose, cartItems, setCartItems }) {
                         ({t(isTour ? "tour" : "pkg")})
                       </span>
                     </p>
+
                     <div className="flex items-center justify-between mt-2">
                       <div className="flex items-center gap-1">
                         <button
-                          onClick={() => handleQuantityChange(index, "decrease")}
+                          onClick={() =>
+                            handleQuantityChange(index, "decrease")
+                          }
                           className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
                         >
                           -
                         </button>
-                        <span className="px-2">{quantity}</span>
+                        <span className="px-2">{item.quantity}</span>
                         <button
-                          onClick={() => handleQuantityChange(index, "increase")}
+                          onClick={() =>
+                            handleQuantityChange(index, "increase")
+                          }
                           className="px-2 py-1 bg-gray-200 rounded hover:bg-gray-300"
                         >
                           +
                         </button>
                       </div>
-                      <span className="font-semibold text-sm">RM{total}</span>
+
+                      <span className="font-semibold text-sm">
+                        RM
+                        {(
+                          Number(item.price) * Number(item.quantity)
+                        ).toFixed(2)}
+                      </span>
+
                       <button
                         onClick={() => handleRemove(index)}
                         className="text-red-500 hover:text-red-700"

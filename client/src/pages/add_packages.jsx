@@ -50,28 +50,15 @@ const AddPackages = () => {
     e.preventDefault();
     setMessage({ text: "", type: "" });
 
-    const { name, description, price, duration_days, image, admin_id } =
-      formData;
+    const { name, description, price, duration_days, image, admin_id } = formData;
 
-    // Update the message setting in handleSubmit
     if (!name || !description || !price || !duration_days || !image) {
       setMessage({
-        text: "add.fill_all_fields", // Use translation key
+        text: "add.fill_all_fields",
         type: "error",
       });
       return;
     }
-
-    // And in the success/error messages:
-    setMessage({
-      text: res.data.message || "add.upload_success", // Use translation key
-      type: "success",
-    });
-
-    setMessage({
-      text: "add.upload_failed", // Use translation key
-      type: "error",
-    });
 
     const data = new FormData();
     data.append("name", name);
@@ -87,7 +74,7 @@ const AddPackages = () => {
       });
 
       setMessage({
-        text: res.data.message || "✅ Package added successfully.",
+        text: res.data.message || "add.upload_success", // i18n key
         type: "success",
       });
 
@@ -102,7 +89,7 @@ const AddPackages = () => {
       });
     } catch (error) {
       console.error(error);
-      setMessage({ text: "❌ Upload failed.", type: "error" });
+      setMessage({ text: "add.upload_failed", type: "error" }); // i18n key
     }
   };
 

@@ -175,7 +175,7 @@ export default function DealsPage() {
                       </div>
                       <div className="mt-4">
                         <button className="w-full bg-[var(--color-accent)] text-white py-2 rounded hover:bg-[var(--color-secondary)] transition">
-                          View Deal
+                          View More
                         </button>
                       </div>
                     </div>

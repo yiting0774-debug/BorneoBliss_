@@ -4,11 +4,12 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { FaArrowLeft, FaUserEdit } from "react-icons/fa";
 import Footer from "../components/footer";
+import Loading from "../components/loading";
 
 export default function Account_info() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-
+  const [originalUserInfo, setOriginalUserInfo] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
   const [error, setError] = useState("");
   const [selectedFile, setSelectedFile] = useState(null);
@@ -43,64 +44,41 @@ export default function Account_info() {
       .put(`http://localhost:5174/user/${userInfo.user_id}`, userInfo, {
         withCredentials: true,
       })
-      .then(() => alert("Profile updated successfully."))
+      .then((response) => {
+        setOriginalUserInfo(response.data);
+        alert("Profile updated successfully.");
+      })
       .catch(() => alert("Update failed."));
   };
 
-  const handleImageUpload = async () => {
-    if (!selectedFile) return;
-    const formData = new FormData();
-    formData.append("profile_picture", selectedFile);
-
-    try {
-      await axios.post(
-        `http://localhost:5174/user/${userInfo.user_id}/upload-profile-picture`,
-        formData,
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "multipart/form-data" },
-        }
-      );
-      alert("Profile picture uploaded successfully.");
-    } catch (err) {
-      alert("Image upload failed.");
-    }
+  const isDataChanged = () => {
+    if (!originalUserInfo || !userInfo) return false;
+    const keysToCheck = Object.keys(originalUserInfo);
+    return keysToCheck.some((key) => userInfo[key] !== originalUserInfo[key]);
   };
 
   const fieldLabels = {
-    name: "name",
-    username: "username",
-    email: "email",
-    phone: "phone",
-    country: "country",
-    travel_interest: "travel_interest",
-    company_name: "company_name",
-    business_reg_number: "business_reg_number",
-    account_manager: "account_manager",
-    business_type: "business_type",
-    description: "description",
+    name: "Name",
+    email: "Email",
+    phone: "Phone",
+    company_name: "Company Name",
+    business_reg_number: "Business Registration Number",
+    account_manager: "Account Manager",
+    business_type: "Business Type",
+    description: "Description",
   };
-
-  const baseFields = [
-    "name",
-    "username",
-    "email",
-    "phone",
-    "country",
-    "travel_interest"
-  ];
-
+  const baseFields = ["name", "email", "phone"];
   const businessFields = [
     "company_name",
     "business_reg_number",
     "account_manager",
     "business_type",
-    "description"
+    "description",
   ];
 
   const fieldsToShow = [
     ...baseFields,
-    ...(userInfo?.account_type === 2 ? businessFields : [])
+    ...(userInfo?.account_type === 2 ? businessFields : []),
   ];
 
   if (error) {
@@ -113,9 +91,7 @@ export default function Account_info() {
 
   if (!userInfo) {
     return (
-      <div className="text-center text-gray-600 py-12 px-4">
-        {t("loading")}...
-      </div>
+      <Loading />
     );
   }
 
@@ -144,6 +120,57 @@ export default function Account_info() {
               handleUpdate();
             }}
           >
+
+            {/* Profile Image */}
+            <div className="flex flex-col items-center mb-10">
+              <label htmlFor="profileUpload" className="cursor-pointer relative group">
+                <img
+                  src={
+                    selectedFile
+                      ? URL.createObjectURL(selectedFile)
+                      : userInfo?.profile_picture
+                      ? `http://localhost:5174${userInfo.profile_picture}`
+                      : "https://via.placeholder.com/150"
+                  }
+                  alt="Profile"
+                  className="w-28 h-28 object-cover rounded-full border border-gray-300 transition group-hover:brightness-90"
+                />
+                <div className="absolute inset-0 flex items-center justify-center bg-black bg-opacity-30 rounded-full opacity-0 group-hover:opacity-100 transition">
+                  <span className="text-white text-xs font-medium">Click to change</span>
+                </div>
+              </label>
+              <input
+                id="profileUpload"
+                type="file"
+                accept="image/*"
+                onChange={async (e) => {
+                  const file = e.target.files[0];
+                  if (file) {
+                    setSelectedFile(file);
+
+                    const formData = new FormData();
+                    formData.append("profile_picture", file);
+
+                    try {
+                      await axios.post(
+                        `http://localhost:5174/user/${userInfo.user_id}/upload-profile-picture`,
+                        formData,
+                        {
+                          withCredentials: true,
+                          headers: { "Content-Type": "multipart/form-data" },
+                        }
+                      );
+                      alert("Profile picture uploaded successfully.");
+                    } catch {
+                      alert("Image upload failed.");
+                    }
+                  }
+                }}
+                className="hidden"
+              />
+            </div>
+
+            {/* User Info Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {fieldsToShow.map((key) => (
                 <div key={key}>
@@ -165,42 +192,16 @@ export default function Account_info() {
               ))}
             </div>
 
-            {/* Profile Image Upload */}
-            <div className="mt-6">
-              <label className="block text-sm font-medium text-gray-600 mb-2">
-                {t("profile_picture")}
-              </label>
-
-              {userInfo?.profile_picture && (
-                <img
-                  src={userInfo.profile_picture}
-                  alt="Profile"
-                  className="w-24 h-24 object-cover rounded-full mb-4 border"
-                />
-              )}
-
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setSelectedFile(e.target.files[0])}
-                className="block w-full text-sm text-gray-700 border border-gray-300 rounded-lg cursor-pointer p-2"
-              />
-              <button
-                type="button"
-                onClick={handleImageUpload}
-                className="mt-2 px-4 py-2 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 transition"
-              >
-                {t("upload_picture")}
-              </button>
-            </div>
-
             {/* Submit Button */}
             <div className="mt-8 text-right">
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 px-6 py-2 bg-purple-600 text-white rounded-lg text-sm hover:bg-purple-700 transition"
+                disabled={!isDataChanged()}
+                className={`inline-flex items-center gap-2 px-6 py-2 rounded-lg text-sm transition
+                  ${isDataChanged() ? "bg-purple-600 text-white hover:bg-purple-700" : "bg-gray-300 text-gray-500 cursor-not-allowed"}
+                `}
               >
-                <FaUserEdit /> {t("Update Info")}
+                <FaUserEdit /> Save
               </button>
             </div>
           </form>

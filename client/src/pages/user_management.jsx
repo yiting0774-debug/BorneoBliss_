@@ -98,17 +98,19 @@ const ManageUser = () => {
     setExportLoading((prev) => ({ ...prev, pdf: true }));
 
     try {
-      await Promise.all([
-        loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"
-        ),
-        loadScript(
-          "https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"
-        ),
-      ]);
+      // Load jsPDF UMD bundle
+      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
 
+      // Make jsPDF globally accessible
       const { jsPDF } = window.jspdf;
+      if (!jsPDF) throw new Error("jsPDF not found");
+
+      // Load autoTable separately
+      await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js");
+
+      // Create the document
       const doc = new jsPDF();
+
       const title = "User Records";
       const headers = [
         "#",

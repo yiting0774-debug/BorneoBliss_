@@ -10,11 +10,6 @@ import { RiDiscountPercentFill } from "react-icons/ri";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 
-const api = axios.create({
-  baseURL: "http://localhost:5174",
-  withCredentials: true,
-});
-
 export default function PaymentConfirmation() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -62,11 +57,6 @@ export default function PaymentConfirmation() {
     nameOnCard: "",
   });
 
-  const [bankInfo, setBankInfo] = useState({
-    bankName: "",
-    remarks: "",
-  });
-
   useEffect(() => {
     if (!booking_id) return;
 
@@ -74,7 +64,6 @@ export default function PaymentConfirmation() {
       contact,
       activity,
       paymentMethod,
-      bankInfo,
       cardDetails,
     };
 
@@ -82,7 +71,7 @@ export default function PaymentConfirmation() {
       `payment_${booking_id}_data`,
       JSON.stringify(paymentData)
     );
-  }, [booking_id, contact, activity, paymentMethod, bankInfo, cardDetails]);
+  }, [booking_id, contact, activity, paymentMethod, cardDetails]);
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [paymentProof, setPaymentProof] = useState(null);
@@ -147,29 +136,6 @@ export default function PaymentConfirmation() {
     contact.phone.length >= 10 &&
     contact.phone.length <= 11;
 
-  const removePurchasedItemFromCart = () => {
-    const storedCart = JSON.parse(localStorage.getItem("cartItems")) || [];
-    const restoreData = JSON.parse(localStorage.getItem("restoreBookingData"));
-
-    if (!restoreData || typeof restoreData.cartIndex !== "number") return;
-
-    const updatedCart = storedCart.filter((_, i) => i !== restoreData.cartIndex);
-    localStorage.setItem("cartItems", JSON.stringify(updatedCart));
-    window.dispatchEvent(new Event("cart_updated"));
-
-    // Optional: add to confirmed bookings to avoid reloading later
-    const confirmed = JSON.parse(localStorage.getItem("confirmedBookings")) || [];
-    const idToConfirm = restoreData.bookable_id;
-    if (!confirmed.includes(idToConfirm)) {
-      confirmed.push(idToConfirm);
-      localStorage.setItem("confirmedBookings", JSON.stringify(confirmed));
-    }
-
-    // Clear the booking cache
-    localStorage.removeItem("restoreBookingData");
-    localStorage.removeItem("selectedTour");
-  };
-
   const handleNext = (checkFn, nextStep) => {
     if (checkFn()) {
       setError("");
@@ -201,11 +167,8 @@ export default function PaymentConfirmation() {
       contact, // contains email, phone, firstName, lastName
       activity,
       paymentMethod,
-      bankInfo,
       cardDetails,
     };
-
-    console.log("SAVING TO LOCAL STORAGE:", formData); // ✅ Add this
 
     localStorage.setItem(
       `payment_${booking_id}_data`,
@@ -252,7 +215,6 @@ export default function PaymentConfirmation() {
         if (paymentMethod === "bank") {
           setShowUploadModal(true);
         } else {
-          removePurchasedItemFromCart();
           navigate("/summary", { state: contactPayload });
         }
       } else {
@@ -301,7 +263,6 @@ export default function PaymentConfirmation() {
         setPaymentProof(null);
         setUploadError("");
 
-        removePurchasedItemFromCart();
         navigate("/summary", {
           state: {
             booking_id,

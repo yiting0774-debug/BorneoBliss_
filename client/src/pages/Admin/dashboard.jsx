@@ -75,9 +75,9 @@ export default function AdminDashboard() {
             discountCount,
           });
 
-          const paid = parseFloat(paymentTotals?.paid || 0);
-          const pending = parseFloat(paymentTotals?.pending || 0);
-          const failed = parseFloat(paymentTotals?.failed || 0);
+          // const paid = parseFloat(paymentTotals?.paid || 0);
+          // const pending = parseFloat(paymentTotals?.pending || 0);
+          // const failed = parseFloat(paymentTotals?.failed || 0);
 
           setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
         } else {

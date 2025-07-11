@@ -20,7 +20,7 @@ import TermsAndConditions from "./pages/TermsAndConditions";
 import PackageDetailsPage from "./pages/packageDetails";
 import EventsPage from "./pages/events";
 import OrderSummaryPage from "./pages/orderSummary";
-import AddDiscount from "./pages/AddDiscount";
+import AddDiscount from "./pages/add_discount";
 import EditDiscount from "./pages/EditDiscount";
 import ManageDiscount from "./pages/ManageDiscount";
 import ManageUser from "./pages/user_management";

@@ -67,10 +67,16 @@ const uploadDir = (dir) => {
 };
 uploadDir(path.join(__dirname, "../client/src/assets/uploads"));
 
-// Multer storage setup
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, "uploads/"),
-  filename: (req, file, cb) => cb(null, Date.now() + "-" + file.originalname),
+// Profile storage setup
+const profileStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, path.join(__dirname, "../client/src/assets/uploads"));
+  },
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname);
+    const uniqueName = `profile_${Date.now()}${ext}`;
+    cb(null, uniqueName);
+  },
 });
 
 // Tour image storage (frontend folder)
@@ -113,6 +119,7 @@ const uploadPackageEdit = multer({ storage: packageStorage }).single(
   "package_image"
 );
 const uploadPaymentProof = multer({ storage: paymentStorage }).single("proof");
+const uploadProfilePic = multer({ storage: profileStorage }).single("profile_picture");
 
 app.use(
   session({
@@ -314,10 +321,6 @@ app.delete("/admin_management/:id", (req, res) => {
   });
 });
 
-{
-  /* User */
-}
-
 /********** user_management *********/
 app.get("/user_management", (req, res) => {
   const query = `
@@ -332,6 +335,7 @@ app.get("/user_management", (req, res) => {
     res.json(results);
   });
 });
+
 // POST (Update user)
 app.post("/user_management", (req, res) => {
   const admin = req.session?.admin;
@@ -403,10 +407,6 @@ app.delete("/user_management/:user_id", (req, res) => {
   });
 });
 
-{
-  /* Business */
-}
-
 /******** Business Management ********/
 app.get("/business/management", (req, res) => {
   const query = `
@@ -470,6 +470,7 @@ app.post("/business/management", (req, res) => {
     }
   );
 });
+
 app.delete("/business/management/:user_id", (req, res) => {
   const admin = req.session?.admin;
   if (!admin) {
@@ -499,10 +500,6 @@ app.delete("/business/management/:user_id", (req, res) => {
     res.json({ message: "Business account deleted successfully!" });
   });
 });
-
-{
-  /* Register*/
-}
 
 /******** Registration********/
 app.get("/register", (req, res) => {
@@ -608,6 +605,7 @@ app.get("/personal/registration", (req, res) => {
     "This is the personal registration endpoint. Please send a POST request to register."
   );
 });
+
 app.post(
   "/personal/registration",
   upload.single("profile_picture"),
@@ -993,6 +991,31 @@ app.put("/user/:id", (req, res) => {
     }
 
     res.json({ success: true, message: "Profile updated successfully" });
+  });
+});
+
+app.post("/user/:user_id/upload-profile-picture", uploadProfilePic, (req, res) => {
+  const userId = parseInt(req.params.user_id);
+
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: "No file uploaded." });
+  }
+
+  const filename = req.file.filename;
+  const imagePath = `/assets/uploads/${filename}`; // served statically
+
+  const sql = `UPDATE users SET profile_picture = ? WHERE user_id = ?`;
+  db.query(sql, [imagePath, userId], (err, result) => {
+    if (err) {
+      console.error("Error saving profile picture:", err);
+      return res.status(500).json({ success: false, message: "Failed to save profile picture." });
+    }
+
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+
+    res.json({ success: true, message: "Profile picture uploaded successfully.", imagePath });
   });
 });
 

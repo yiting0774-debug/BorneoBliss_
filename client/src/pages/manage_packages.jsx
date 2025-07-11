@@ -10,9 +10,6 @@ const ManagePackages = () => {
     pdf: false,
     print: false,
   });
-  // const tableRef = useRef(null);
-
-  // Helper function to load scripts dynamically
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
       if (document.querySelector(`script[src="${src}"]`)) {

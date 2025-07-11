@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { FaUserCircle } from "react-icons/fa";
+import { MdOutlineSell, MdOutlinePayment } from "react-icons/md";
 import {
   PiShoppingCartSimple,
   PiGlobeHemisphereWest,
@@ -57,10 +58,21 @@ const Header = ({ variant = "default" }) => {
   }, []);
 
   useEffect(() => {
-    const checkLoginStatus = () => {
-      const isLoggedIn = localStorage.getItem("isLoggedIn") === "true";
-      const userData = JSON.parse(sessionStorage.getItem("user"));
-      setUser(isLoggedIn && userData ? userData : null);
+    const checkLoginStatus = async () => {
+      try {
+        const res = await fetch("http://localhost:5174/user/profile", {
+          credentials: "include",
+        });
+        const data = await res.json();
+        if (data.success && data.user) {
+          setUser(data.user);
+        } else {
+          setUser(null);
+        }
+      } catch (err) {
+        console.error("Failed to fetch user profile:", err);
+        setUser(null);
+      }
     };
 
     checkLoginStatus();
@@ -86,33 +98,28 @@ const Header = ({ variant = "default" }) => {
     { text: t("events"), href: "/events" },
   ];
 
-  const renderUserDropdown = () => (
-    <div
-      className={`absolute right-0 mt-2 w-52 rounded-xl shadow-lg overflow-hidden z-50 transition-all duration-300 transform ${
-        isUserMenuOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
-      }`}
-      style={{ backgroundColor: "var(--color-quaternary)" }}
-    >
-      <a href="/login" className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)] border-b">
-        <CiLogin size={18} />
-        {t("login")}
-      </a>
-      <a href="/registration" className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)]">
-        <SiReacthookform size={18} />
-        {t("register")}
-      </a>
-    </div>
-  );
-
   const renderUserMenu = () => (
     <div className="relative" ref={userMenuRef}>
-      <button onClick={() => setIsUserMenuOpen(!isUserMenuOpen)} className="w-[36px] h-[36px] rounded-full flex items-center justify-center overflow-hidden bg-gray-400 text-white">
+      <button
+        onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+        className="w-[36px] h-[36px] rounded-full flex items-center justify-center overflow-hidden bg-gray-400 text-white text-lg font-bold uppercase"
+      >
         {user?.profile_picture ? (
-          <img src={user.profile_picture} alt="Profile" className="w-full h-full object-cover" />
+          <img
+            src={
+              user.profile_picture.startsWith("http")
+                ? user.profile_picture
+                : `http://localhost:5174${user.profile_picture}`
+            }
+            alt="Profile"
+            className="w-full h-full object-cover"
+          />
+        ) : user && typeof user.name === "string" && user.name.trim() ? (
+          user.name.charAt(0)
+        ) : user && typeof user.email === "string" && user.email.trim() ? (
+          user.email.charAt(0)
         ) : (
-          <span className="text-lg font-bold uppercase">
-            {(user?.name || user?.email)?.charAt(0)}
-          </span>
+          <FaUserCircle size={28} />
         )}
       </button>
 
@@ -126,10 +133,10 @@ const Header = ({ variant = "default" }) => {
             <PiUserCircle size={18} /> {t("My Account")}
           </a>
           <a href="/history" className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100">
-            <PiUserCircle size={18} /> {t("Bookings")}
+            <MdOutlineSell size={18} /> {t("Bookings")}
           </a>
           <a href="/Payments" className="flex items-center gap-2 px-4 py-2 hover:bg-gray-100">
-            <PiUserCircle size={18} /> {t("Payments")}
+            <MdOutlinePayment size={18} /> {t("Payments")}
           </a>
 
           <div className="border-t border-gray-200 my-1" />

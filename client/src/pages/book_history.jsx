@@ -20,22 +20,22 @@ export default function BookingHistory() {
   const [bookings, setBookings] = useState([]);
   const [visibleCount, setVisibleCount] = useState(6);
 
-  useEffect(() => {
-    const fetchBookings = async () => {
-      try {
-        const response = await axios.get("http://localhost:5174/view_booking", {
-          withCredentials: true,
+    useEffect(() => {
+    const fetchUserBookings = async () => {
+        try {
+        const response = await axios.get("http://localhost:5174/user/profile", {
+            withCredentials: true,
         });
         if (response.data.success) {
-          setBookings(response.data.data);
+            setBookings(response.data.bookings || []);
         }
-      } catch (error) {
-        console.error("Error fetching bookings:", error);
-      }
+        } catch (error) {
+        console.error("Error fetching user bookings:", error);
+        }
     };
 
-    fetchBookings();
-  }, []);
+    fetchUserBookings();
+    }, []);
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "-";

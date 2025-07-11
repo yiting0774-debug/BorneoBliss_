@@ -225,7 +225,39 @@ const Header = ({ variant = "default" }) => {
                 </span>
               )}
             </button>
-            {isGuest ? renderHeader("default") : renderUserMenu()}
+            {isGuest ? (
+              <div className="relative">
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="w-[36px] h-[36px] rounded-full flex items-center justify-center overflow-hidden bg-gray-400 text-white"
+                >
+                  <FaUserCircle size={36} />
+                </button>
+                {isUserMenuOpen && (
+                  <div
+                    className={`absolute right-0 mt-2 w-52 rounded-xl shadow-lg overflow-hidden z-50 transition-all duration-300 transform ${
+                      isUserMenuOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
+                    }`}
+                    style={{ backgroundColor: "var(--color-quaternary)" }}
+                  >
+                    <a
+                      href="/login"
+                      className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)] border-b"
+                    >
+                      <CiLogin size={18} />
+                      {t("login")}
+                    </a>
+                    <a
+                      href="/registration"
+                      className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)]"
+                    >
+                      <SiReacthookform size={18} />
+                      {t("register")}
+                    </a>
+                  </div>
+                )}
+              </div>
+            ) : renderUserMenu()}
           </div>
         );
 

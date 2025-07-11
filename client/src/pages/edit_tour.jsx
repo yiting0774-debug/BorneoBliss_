@@ -417,7 +417,7 @@ const EditTour = () => {
         </symbol>
       </svg>
 
-      {/* ✅ ALERT STYLE FIX */}
+      {/* ALERT STYLE FIX */}
       <style>{`
         .alert.d-flex.align-items-center {
           display: flex;

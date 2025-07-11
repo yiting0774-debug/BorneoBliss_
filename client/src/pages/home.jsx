@@ -1,4 +1,4 @@
-// import React, { useEffect, useState } from "react";
+import React from "react";
 import Header from "../components/header";
 import Footer from "../components/footer";
 import { Link } from "react-router-dom";
@@ -18,15 +18,6 @@ import slide3 from "../assets/td1.jpg";
 
 export default function Home() {
   const { t } = useTranslation();
-
-  const Card = ({ title, subtitle }) => (
-    <div className="rounded overflow-hidden shadow border text-center p-4 bg-white">
-      <div className="bg-gray-200 h-40 flex items-center justify-center text-sm font-medium mb-4">
-        {title}
-      </div>
-      <p className="text-sm text-gray-600">{subtitle}</p>
-    </div>
-  );
 
   return (
     <div className="bg-[var(--color-quaternary)]">

@@ -14,18 +14,16 @@
 ---
 
 ## 👨‍💻 Team Members
----------------------------------------------------------------------
+
 | Name          | Student ID      | Role                            |
 |---------------|-----------------|---------------------------------|
 | Chin Zi Qi    | 1221207168      | Database & Documentation Lead   |
 | Lee Sii Ca    | 1221206370      | Frontend Developer              |
 | Lim Yi Ting   | 1221208482      | Backend Developer               |
----------------------------------------------------------------------
 
 > **Supervisor:** Madam Ruzanna  
 > **Panels:** Madam Suraya，Madam Lusiana
 
----
 
 ## 🧠 Tech Stack
 
@@ -49,8 +47,6 @@ git clone https://github.com/Jessicaaa05/BorneoBliss.git
 cd BorneoBliss
 ```
 
----
-
 ## ▶️ 2. Run the Frontend (React + Vite)
 1. Open a new terminal in VSCode.
 2. Navigate to the frontend directory:
@@ -61,7 +57,6 @@ npm run dev
 ```
 3. Visit http://localhost:5173 in your browser.
 
----
 
 ## 🛠️ 3. Run the Backend (Node.js + Express)
 1. Open another terminal in VSCode.
@@ -106,8 +101,6 @@ Use the following test accounts to explore Borneo Bliss’s features during demo
 - **Username:** Admin2  
 - **Password :** 123
 
----
-
 ### 🧪 Testing Guidelines
 
 During the demo or testing, you may:
@@ -138,14 +131,13 @@ During the demo or testing, you may:
 ```
 
 ---
----
 
 ## 🎉 Final Remark
 
-This project marks the culmination of our Diploma journey at Multimedia University. *Borneo Bliss* is not just a tourism platform—it is a reflection of our learning, growth, and dedication over the past years. We are proud to present this final year project as a symbol of our teamwork, technical skills, and commitment to building meaningful digital solutions.
+YAYY~ This project marks the culmination of our Diploma journey at Multimedia University. *Borneo Bliss* is not just a tourism platform—it is a reflection of our learning, growth, and dedication over the past years. We are proud to present this final year project as a symbol of our teamwork, technical skills, and commitment to building meaningful digital solutions.
 
 > *Thank you to our supervisor, panels, and everyone who supported us throughout this journey.*
 
 ---
 
-**🕓 Last Updated:** 12:55 AM · 12/7/2025
+**🕓 Last Updated:** 12:59 AM · 12/7/2025

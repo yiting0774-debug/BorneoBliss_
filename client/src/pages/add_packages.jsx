@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -19,6 +20,7 @@ const AddPackages = () => {
 
   const [message, setMessage] = useState({ text: "", type: "" });
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   useEffect(() => {
     let timer;
@@ -51,13 +53,25 @@ const AddPackages = () => {
     const { name, description, price, duration_days, image, admin_id } =
       formData;
 
+    // Update the message setting in handleSubmit
     if (!name || !description || !price || !duration_days || !image) {
       setMessage({
-        text: "❌ Please fill all fields including the image.",
+        text: "add.fill_all_fields", // Use translation key
         type: "error",
       });
       return;
     }
+
+    // And in the success/error messages:
+    setMessage({
+      text: res.data.message || "add.upload_success", // Use translation key
+      type: "success",
+    });
+
+    setMessage({
+      text: "add.upload_failed", // Use translation key
+      type: "error",
+    });
 
     const data = new FormData();
     data.append("name", name);
@@ -102,7 +116,7 @@ const AddPackages = () => {
         background: "#fff",
         borderRadius: 8,
         boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-        position: "relative", // Added for absolute positioning
+        position: "relative",
       }}
     >
       {/* Close (X) Button - Top Right */}
@@ -154,7 +168,7 @@ const AddPackages = () => {
           paddingRight: "32px",
         }}
       >
-        Add New Package
+        {t("add.add_new_package")}
       </h2>
 
       {message.text && (
@@ -203,7 +217,7 @@ const AddPackages = () => {
                 }
               />
             </svg>
-            <span>{message.text}</span>
+            <span>{t(message.text)}</span>
           </div>
         </div>
       )}
@@ -213,7 +227,7 @@ const AddPackages = () => {
         style={{ display: "flex", flexDirection: "column", gap: 16 }}
       >
         <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Package Name:
+          {t("add.package_name")}:
         </label>
         <input
           id="name"
@@ -229,7 +243,7 @@ const AddPackages = () => {
           htmlFor="description"
           style={{ fontWeight: 600, color: "#164d9e" }}
         >
-          Description:
+          {t("add.description")}:
         </label>
         <textarea
           id="description"
@@ -242,7 +256,7 @@ const AddPackages = () => {
         />
 
         <label htmlFor="price" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Price (RM):
+          {t("add.price_rm")}:
         </label>
         <input
           id="price"
@@ -260,7 +274,7 @@ const AddPackages = () => {
           htmlFor="duration_days"
           style={{ fontWeight: 600, color: "#164d9e" }}
         >
-          Duration (Days):
+          {t("add.duration_days")}:
         </label>
         <input
           id="duration_days"
@@ -274,7 +288,7 @@ const AddPackages = () => {
         />
 
         <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Package Image:
+          {t("add.package_image")}:
         </label>
         <input
           id="image"
@@ -290,7 +304,7 @@ const AddPackages = () => {
         />
 
         <button type="submit" style={submitButtonStyle}>
-          Upload Package
+          {t("add.upload_package")}
         </button>
       </form>
 

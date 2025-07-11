@@ -158,14 +158,59 @@ const Header = ({ variant = "default" }) => {
   );
 
   const renderHeader = () => {
+    const isGuest = !user;
+
     switch (variant) {
       case "default":
-        return <div className="flex items-center gap-4">{!user ? renderUserDropdown() : renderUserMenu()}</div>;
+        return (
+          <div className="flex items-center gap-4">
+            {isGuest ? (
+              <div className="relative">
+                <button
+                  onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                  className="w-[36px] h-[36px] rounded-full flex items-center justify-center overflow-hidden bg-gray-400 text-white"
+                >
+                  <FaUserCircle size={36} />
+                </button>
+                {isUserMenuOpen && (
+                  <div
+                    className={`absolute right-0 mt-2 w-52 rounded-xl shadow-lg overflow-hidden z-50 transition-all duration-300 transform ${
+                      isUserMenuOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
+                    }`}
+                    style={{ backgroundColor: "var(--color-quaternary)" }}
+                  >
+                    <a
+                      href="/login"
+                      className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)] border-b"
+                    >
+                      <CiLogin size={18} />
+                      {t("login")}
+                    </a>
+                    <a
+                      href="/registration"
+                      className="flex items-center gap-2 px-5 py-3 text-sm text-black hover:bg-[var(--color-tertiary)]"
+                    >
+                      <SiReacthookform size={18} />
+                      {t("register")}
+                    </a>
+                  </div>
+                )}
+              </div>
+            ) : (
+              renderUserMenu()
+            )}
+          </div>
+        );
+
       case "register":
       case "shopping":
         return (
           <div className="flex items-center gap-6">
-            <button onClick={() => setCartOpen(true)} className="relative w-[44px] h-[40px] flex items-center justify-center text-white" aria-label="Open cart">
+            <button
+              onClick={() => setCartOpen(true)}
+              className="relative w-[44px] h-[40px] flex items-center justify-center text-white"
+              aria-label="Open cart"
+            >
               <PiShoppingCartSimple size={32} />
               {cartItems.length > 0 && (
                 <span className="absolute top-0 right-0 bg-red-800 text-white text-xs font-bold w-4 h-4 rounded-full flex items-center justify-center">
@@ -173,11 +218,13 @@ const Header = ({ variant = "default" }) => {
                 </span>
               )}
             </button>
-            {renderUserMenu()}
+            {isGuest ? renderHeader("default") : renderUserMenu()}
           </div>
         );
+
       case "cart":
-        return <div className="flex items-center">{renderUserMenu()}</div>;
+        return <div className="flex items-center">{isGuest ? renderHeader("default") : renderUserMenu()}</div>;
+
       default:
         return null;
     }

@@ -82,10 +82,10 @@ export default function ManageDiscount() {
           "Code Required": discount.code_required ? "Yes" : "No",
           "Promo Code": discount.code_required ? discount.promo_code : "—",
           "Valid From": discount.valid_from
-            ? new Date(discount.valid_from).toLocaleString()
+            ? new Date(discount.valid_from).toLocaleDateString()
             : "—",
           "Valid To": discount.valid_to
-            ? new Date(discount.valid_to).toLocaleString()
+            ? new Date(discount.valid_to).toLocaleDateString()
             : "—",
           Status: discount.is_active ? "Active" : "Inactive",
         }))
@@ -186,10 +186,10 @@ export default function ManageDiscount() {
               discount.code_required ? "Yes" : "No",
               discount.code_required ? discount.promo_code : "—",
               discount.valid_from
-                ? new Date(discount.valid_from).toLocaleString()
+                ? new Date(discount.valid_from).toLocaleDateString()
                 : "—",
               discount.valid_to
-                ? new Date(discount.valid_to).toLocaleString()
+                ? new Date(discount.valid_to).toLocaleDateString()
                 : "—",
               discount.is_active ? "Active" : "Inactive",
             ];
@@ -363,12 +363,12 @@ export default function ManageDiscount() {
                     }</td>
                     <td>${
                       discount.valid_from
-                        ? new Date(discount.valid_from).toLocaleString()
+                        ? new Date(discount.valid_from).toLocaleDateString()
                         : "—"
                     }</td>
                     <td>${
                       discount.valid_to
-                        ? new Date(discount.valid_to).toLocaleString()
+                        ? new Date(discount.valid_to).toLocaleDateString()
                         : "—"
                     }</td>
                     <td>${
@@ -430,6 +430,7 @@ export default function ManageDiscount() {
       setExportLoading((prev) => ({ ...prev, print: false }));
     }
   };
+
   const handleDelete = async (id) => {
     if (!window.confirm("Are you sure you want to delete this discount?")) {
       return;
@@ -441,17 +442,20 @@ export default function ManageDiscount() {
       });
 
       if (res.data.success) {
-        fetchDiscounts();
-        setMessage({ text: "Discount deleted successfully.", type: "success" });
+        fetchDiscounts(); // Refresh the discounts list
+        setMessage({
+          text: "Discount deleted successfully!",
+          type: "success",
+        });
       } else {
         setMessage({
-          text: res.data.message || "Delete failed.",
+          text: res.data.message || "Failed to delete discount.",
           type: "error",
         });
       }
     } catch (err) {
       setMessage({
-        text: err.response?.data?.message || "Failed to delete discount.",
+        text: err.response?.data?.message || "Error deleting discount.",
         type: "error",
       });
     }
@@ -506,12 +510,12 @@ export default function ManageDiscount() {
 
     return `${day}/${month}/${year}`;
   };
-  // Shows like: "Jul 9, 2023"
+
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
         setMessage({ text: "", type: "" });
-      }, 3000);
+      }, 4000);
       return () => clearTimeout(timer);
     }
   }, [message]);
@@ -520,7 +524,8 @@ export default function ManageDiscount() {
     <div style={{ padding: 30 }}>
       {/* Back Button */}
       <button
-        onClick={() => navigate("/admin/dashboard")} // Goes back to previous page
+        // onClick={() => navigate(-1)}
+        onClick={() => navigate("/admin/dashboard")}
         style={{
           background: "#f8f9fa",
           border: "1px solid #dee2e6",
@@ -606,7 +611,7 @@ export default function ManageDiscount() {
 
         <button
           onClick={() => navigate("/AddDiscount")}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition cursor-pointer"
           style={{
             whiteSpace: "nowrap",
           }}
@@ -704,16 +709,7 @@ export default function ManageDiscount() {
                       "—"
                     )}
                   </td>
-                  {/* <td className="px-4 py-3">
-                    {discount.valid_from
-                      ? new Date(discount.valid_from).toLocaleString()
-                      : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    {discount.valid_to
-                      ? new Date(discount.valid_to).toLocaleString()
-                      : "—"}
-                  </td> */}
+
                   <td className="px-4 py-3">
                     {formatDate(discount.valid_from)}
                   </td>
@@ -740,13 +736,13 @@ export default function ManageDiscount() {
                             state: { id: discount.id },
                           })
                         }
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(discount.id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Delete
                       </button>

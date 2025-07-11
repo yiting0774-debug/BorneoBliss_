@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import axios from "axios";
 import "react-phone-number-input/style.css";
 import PhoneInput from "react-phone-number-input";
+import { useNavigate } from "react-router-dom";
 import {
   FaEye,
   FaEyeSlash,
@@ -25,6 +26,7 @@ const AdminManage = () => {
     phone: "",
     email: "",
   });
+  const navigate = useNavigate();
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState({ text: "", type: "" });
   const [loading, setLoading] = useState(false);
@@ -87,7 +89,6 @@ const AdminManage = () => {
         Name: admin.name || "-",
         Phone: admin.phone || "-",
         Email: admin.email || "-",
-        "Created At": admin.created_at ? formatDate(admin.created_at) : "-",
       }));
 
       const worksheet = window.XLSX.utils.json_to_sheet(excelData);
@@ -136,14 +137,13 @@ const AdminManage = () => {
         unit: "mm",
       });
 
-      const headers = ["#", "ID", "Name", "Phone", "Email", "Created At"];
+      const headers = ["#", "ID", "Name", "Phone", "Email"];
       const data = admins.map((admin, index) => [
         index + 1,
         admin.admin_id || "-",
         admin.name || "-",
         admin.phone || "-",
         admin.email || "-",
-        admin.created_at ? formatDate(admin.created_at) : "-",
       ]);
 
       doc.autoTable({
@@ -214,8 +214,7 @@ const AdminManage = () => {
                   <th>ID</th>
                   <th>Name</th>
                   <th>Phone</th>
-                  <th>Email</th>
-                  <th>Created At</th>
+                  <th>Email</th>                
                 </tr>
               </thead>
               <tbody>
@@ -228,7 +227,6 @@ const AdminManage = () => {
                     <td>${admin.name}</td>
                     <td>${admin.phone}</td>
                     <td>${admin.email}</td>
-                    <td>${formatDate(admin.created_at)}</td>
                   </tr>
                 `
                   )
@@ -563,7 +561,7 @@ const AdminManage = () => {
         }}
       >
         <button
-          onClick={() => window.history.back()}
+          onClick={() => navigate(-1)}
           style={{
             background: "#f0f0f0",
             border: "1px solid #ddd",
@@ -582,12 +580,9 @@ const AdminManage = () => {
           }}
         >
           <span style={{ marginRight: "5px" }}>←</span>
-          {/* {t("general.back")} */}
           {t("back")}
         </button>
       </div>
-
-      {/* Your existing title - unchanged */}
       <h2
         style={{
           fontSize: "24px",
@@ -745,13 +740,13 @@ const AdminManage = () => {
                 <td className="px-4 py-3">
                   <button
                     onClick={() => handleEditClick(admin)}
-                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2"
+                    className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition mr-2 cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDeleteClick(admin.admin_id)}
-                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                   >
                     Delete
                   </button>
@@ -943,7 +938,7 @@ const AdminManage = () => {
                 fontSize: 22,
                 color: "#888",
                 cursor: "pointer",
-                zIndex: 10002, // Higher than message
+                zIndex: 10002,
               }}
               title="Close"
             >
@@ -973,6 +968,7 @@ const AdminManage = () => {
                   type="text"
                   name="name"
                   value={newAdminForm.name}
+                  autoComplete="off"
                   onChange={(e) => {
                     setNewAdminForm((prev) => ({
                       ...prev,

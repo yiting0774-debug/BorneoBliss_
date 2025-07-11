@@ -1,5 +1,5 @@
-import React, { useState, useEffect, } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 
 const ManagePackages = () => {
   const [packages, setPackages] = useState([]);
@@ -508,7 +508,7 @@ const ManagePackages = () => {
         {/* Right: Add Package button */}
         <button
           onClick={() => navigate("/add_packages")}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition"
+          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-base transition cursor-pointer"
           style={{
             whiteSpace: "nowrap", // ensures button stays single-line
           }}
@@ -600,13 +600,13 @@ const ManagePackages = () => {
                           );
                           navigate("/edit_packages");
                         }}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
                       <button
                         onClick={() => handleDelete(pkg.package_id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Delete
                       </button>

@@ -1,11 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import axios from 'axios';
-import Header from '../../components/header';
-import Footer from '../../components/footer';
-import PhoneInput from 'react-phone-number-input';
-import { useTranslation } from 'react-i18next'; 
-import 'react-phone-number-input/style.css';
-import { CitySelect, CountrySelect, StateSelect } from "react-country-state-city";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
+import Header from "../../components/header";
+import Footer from "../../components/footer";
+import PhoneInput from "react-phone-number-input";
+import { useTranslation } from "react-i18next";
+import "react-phone-number-input/style.css";
+import {
+  CitySelect,
+  CountrySelect,
+  StateSelect,
+} from "react-country-state-city";
 import "react-country-state-city/dist/react-country-state-city.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
@@ -14,27 +18,54 @@ const SvgIcons = () => (
     <symbol id="check-circle-fill" fill="currentColor" viewBox="0 0 16 16">
       <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
     </symbol>
-    <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
+    <symbol
+      id="exclamation-triangle-fill"
+      fill="currentColor"
+      viewBox="0 0 16 16"
+    >
       <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z" />
     </symbol>
   </svg>
 );
 
-const Notification = ({ message }) => message.text && (
-  <div className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)] px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2 ${
-    message.type === "success" ? "bg-green-100 text-green-900 border border-green-300" : "bg-red-100 text-red-900 border border-red-300"
-  }`}>
-    <svg className="w-5 h-5" fill="currentColor">
-      <use xlinkHref={`#${message.type === "success" ? "check-circle-fill" : "exclamation-triangle-fill"}`} />
-    </svg>
-    <span>{message.text}</span>
-  </div>
-);
+const Notification = ({ message }) =>
+  message.text && (
+    <div
+      className={`fixed top-5 left-1/2 transform -translate-x-1/2 z-50 max-w-xl w-[calc(100%-40px)] px-4 py-3 rounded-md shadow-lg font-medium text-base flex items-center gap-2 ${
+        message.type === "success"
+          ? "bg-green-100 text-green-900 border border-green-300"
+          : "bg-red-100 text-red-900 border border-red-300"
+      }`}
+    >
+      <svg className="w-5 h-5" fill="currentColor">
+        <use
+          xlinkHref={`#${
+            message.type === "success"
+              ? "check-circle-fill"
+              : "exclamation-triangle-fill"
+          }`}
+        />
+      </svg>
+      <span>{message.text}</span>
+    </div>
+  );
 
-function InputField({ id, label, type = "text", value, onChange, required = false, error, onBlur }) {
+function InputField({
+  id,
+  label,
+  type = "text",
+  value,
+  onChange,
+  required = false,
+  error,
+  onBlur,
+}) {
   return (
     <div>
-      <label htmlFor={id} className="block text-sm font-medium text-gray-700 mb-1">
+      <label
+        htmlFor={id}
+        className="block text-sm font-medium text-gray-700 mb-1"
+      >
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
@@ -43,7 +74,9 @@ function InputField({ id, label, type = "text", value, onChange, required = fals
         value={value}
         onChange={onChange}
         onBlur={onBlur}
-        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${error ? "border-red-500" : "border-gray-300"}`}
+        className={`w-full border px-4 py-3 rounded-lg bg-white text-gray-900 ${
+          error ? "border-red-500" : "border-gray-300"
+        }`}
         required={required}
       />
       {error && <p className="text-red-600 text-sm mt-1">{error}</p>}
@@ -53,9 +86,14 @@ function InputField({ id, label, type = "text", value, onChange, required = fals
 
 function Section({ title, subtitle, step, children }) {
   return (
-    <section className="py-10 px-4 md:px-0 border-b border-[var(--color-tertiary)] bg-[var(--color-quaternary)]" data-step={step}>
+    <section
+      className="py-10 px-4 md:px-0 border-b border-[var(--color-tertiary)] bg-[var(--color-quaternary)]"
+      data-step={step}
+    >
       <div className="max-w-4xl mx-auto">
-        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">{title}</h2>
+        <h2 className="text-2xl font-semibold text-[var(--color-primary)]">
+          {title}
+        </h2>
         <p className="text-sm text-gray-600 mb-4">{subtitle}</p>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">{children}</div>
       </div>
@@ -63,9 +101,15 @@ function Section({ title, subtitle, step, children }) {
   );
 }
 
-function StepActions({ step, setStep, isFinal = false, onNext, isSubmitting = false }) {
+function StepActions({
+  step,
+  setStep,
+  isFinal = false,
+  onNext,
+  isSubmitting = false,
+}) {
   const { t } = useTranslation();
-  
+
   return (
     <div className="mt-8 flex justify-between col-span-2">
       {step > 1 && (
@@ -73,9 +117,9 @@ function StepActions({ step, setStep, isFinal = false, onNext, isSubmitting = fa
           type="button"
           onClick={() => !isSubmitting && setStep(step - 1)}
           className={`px-5 py-2 border rounded ${
-            isSubmitting 
-              ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-              : 'bg-gray-200 hover:bg-gray-300'
+            isSubmitting
+              ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+              : "bg-gray-200 hover:bg-gray-300"
           }`}
           disabled={isSubmitting}
         >
@@ -89,8 +133,8 @@ function StepActions({ step, setStep, isFinal = false, onNext, isSubmitting = fa
           onClick={onNext}
           className={`px-6 py-2 text-white rounded ${
             isSubmitting
-              ? 'bg-blue-400 cursor-not-allowed'
-              : 'bg-[var(--color-primary)] hover:bg-blue-900'
+              ? "bg-blue-400 cursor-not-allowed"
+              : "bg-[var(--color-primary)] hover:bg-blue-900"
           }`}
           disabled={isSubmitting}
         >
@@ -101,21 +145,32 @@ function StepActions({ step, setStep, isFinal = false, onNext, isSubmitting = fa
           type="submit"
           className={`px-6 py-2 text-white rounded flex items-center justify-center ${
             isSubmitting
-              ? 'bg-green-400 cursor-not-allowed'
-              : 'bg-green-600 hover:bg-green-700'
+              ? "bg-green-400 cursor-not-allowed"
+              : "bg-green-600 hover:bg-green-700"
           }`}
           disabled={isSubmitting}
         >
           {isSubmitting ? (
             <>
-              <svg 
-                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" 
-                xmlns="http://www.w3.org/2000/svg" 
-                fill="none" 
+              <svg
+                className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
                 viewBox="0 0 24 24"
               >
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <circle
+                  className="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  strokeWidth="4"
+                ></circle>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
               </svg>
               {t("submitting")}
             </>
@@ -323,7 +378,9 @@ export default function BusinessRegister() {
       return postalCode;
     } catch (error) {
       console.error("Postal code detection failed:", error);
-      setPostalCodeError(`${t("Business.messages.submit_failed")}: ${error.message}`);
+      setPostalCodeError(
+        `${t("Business.messages.submit_failed")}: ${error.message}`
+      );
       return null;
     } finally {
       setIsDetectingPostalCode(false);
@@ -369,68 +426,76 @@ export default function BusinessRegister() {
     // Validate all required fields
     const submissionErrors = {};
     Object.keys(requiredFieldsByStep)
-      .flatMap(step => requiredFieldsByStep[step])
-      .forEach(field => {
+      .flatMap((step) => requiredFieldsByStep[step])
+      .forEach((field) => {
         const error = validateField(field, formData[field]);
         if (error) submissionErrors[field] = error;
       });
 
     if (Object.keys(submissionErrors).length > 0) {
       setErrors(submissionErrors);
-      setTouched(Object.fromEntries(Object.keys(submissionErrors).map(k => [k, true])));
-      setMessage({ type: 'error', text: t("Business.messages.submit_error") });
+      setTouched(
+        Object.fromEntries(Object.keys(submissionErrors).map((k) => [k, true]))
+      );
+      setMessage({ type: "error", text: t("Business.messages.submit_error") });
       return;
     }
 
     try {
       setIsSubmitting(true);
-      
+
       // Prepare form data
       const payload = {
         ...formData,
         name: formData.company_name,
-        account_type: 2 // Business account type
+        account_type: 2, // Business account type
       };
 
       // Make API call
-      const res = await axios.post('http://localhost:5174/business/registration', payload);
+      const res = await axios.post(
+        "http://localhost:5174/business/registration",
+        payload
+      );
 
       if (res.data.success) {
         // Store authentication data
-        localStorage.setItem('token', res.data.token);
-        localStorage.setItem('isLoggedIn', 'true');
-        localStorage.setItem('userRole', 'business');
-        localStorage.setItem('userId', res.data.user_id);
-        
+        localStorage.setItem("token", res.data.token);
+        localStorage.setItem("isLoggedIn", "true");
+        localStorage.setItem("userRole", "business");
+        localStorage.setItem("userId", res.data.user_id);
+
         // Store user data in session storage
-        sessionStorage.setItem('user', JSON.stringify({
-          name: formData.company_name,
-          email: formData.email,
-          role: 'business'
-        }));
+        sessionStorage.setItem(
+          "user",
+          JSON.stringify({
+            name: formData.company_name,
+            email: formData.email,
+            role: "business",
+          })
+        );
 
         // Show success message
-        setMessage({ 
-          type: 'success', 
-          text: res.data.message || t("Business.messages.submit_success") 
+        setMessage({
+          type: "success",
+          text: res.data.message || t("Business.messages.submit_success"),
         });
 
         // Redirect to home page after delay
         setTimeout(() => {
           // Check if there's a redirect URL in session storage
-          const redirectUrl = sessionStorage.getItem('redirect_after_login') || '/';
-          sessionStorage.removeItem('redirect_after_login');
-          
+          const redirectUrl =
+            sessionStorage.getItem("redirect_after_login") || "/";
+          sessionStorage.removeItem("redirect_after_login");
+
           // Force full page reload to update all components
           window.location.href = redirectUrl;
         }, 2000);
       } else {
-        throw new Error(res.data.message || 'Registration failed');
+        throw new Error(res.data.message || "Registration failed");
       }
     } catch (error) {
       console.error("Registration error:", error);
-      
-      // Handle different error cases
+
       let errorMessage = t("Business.messages.submit_failed");
       if (error.response) {
         if (error.response.status === 409) {
@@ -443,8 +508,8 @@ export default function BusinessRegister() {
       }
 
       setMessage({
-        type: 'error',
-        text: errorMessage
+        type: "error",
+        text: errorMessage,
       });
     } finally {
       setIsSubmitting(false);
@@ -514,7 +579,8 @@ export default function BusinessRegister() {
 
             <div>
               <label className="block text-sm mb-1">
-                {t("Business.phone_number")} <span className="text-red-500">*</span>
+                {t("Business.phone_number")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <PhoneInput
                 defaultCountry="MY"
@@ -552,7 +618,7 @@ export default function BusinessRegister() {
                     type="button"
                     onClick={() => {
                       setFormData((prev) => ({ ...prev, business_type: type }));
-                      handleBlur("business_type");
+                      // handleBlur("business_type");
                     }}
                     className={`px-3 py-1 border rounded ${
                       formData.business_type === type
@@ -565,11 +631,18 @@ export default function BusinessRegister() {
                 ))}
               </div>
               {touched.business_type && errors.business_type && (
-                <p className="text-red-600 text-sm mt-1">{errors.business_type}</p>
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.business_type}
+                </p>
               )}
             </div>
 
-            <StepActions step={step} setStep={setStep} onNext={handleNext} isSubmitting={isSubmitting}  />
+            <StepActions
+              step={step}
+              setStep={setStep}
+              onNext={handleNext}
+              isSubmitting={isSubmitting}
+            />
           </Section>
         )}
 
@@ -603,7 +676,12 @@ export default function BusinessRegister() {
                     postal_code: "",
                   }));
                   setCountryid(e.id);
-                  setErrors((prev) => ({ ...prev, country: "", state: "", city: "" }));
+                  setErrors((prev) => ({
+                    ...prev,
+                    country: "",
+                    state: "",
+                    city: "",
+                  }));
                 }}
                 placeHolder={t("Business.country")}
                 className={`w-full px-3 py-2 border bg-white ${
@@ -638,7 +716,9 @@ export default function BusinessRegister() {
                 className={`w-full px-3 py-2 border  bg-white ${
                   errors.state ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !countryid ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer"
+                  !countryid
+                    ? "bg-gray-100 cursor-not-allowed"
+                    : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-20 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -665,7 +745,9 @@ export default function BusinessRegister() {
                 className={`w-full px-3 py-2 border  bg-white ${
                   errors.city ? "border-red-500" : "border-gray-300"
                 } rounded-md ${
-                  !stateid ? "bg-gray-100 cursor-not-allowed" : "bg-white cursor-pointer"
+                  !stateid
+                    ? "bg-gray-100 cursor-not-allowed"
+                    : "bg-white cursor-pointer"
                 } focus:outline-none focus:ring-1 focus:ring-blue-500`}
                 dropdownClassName="absolute z-10 w-full mt-1 bg-white border border-gray-200 rounded-md shadow-lg max-h-60 overflow-auto"
                 optionClassName="px-3 py-2 hover:bg-gray-100 cursor-pointer"
@@ -682,7 +764,9 @@ export default function BusinessRegister() {
                 value={formData.postal_code}
                 onChange={updateField("postal_code")}
                 onBlur={() => handleBlur("postal_code")}
-                error={(touched.postal_code && errors.postal_code) || postalCodeError}
+                error={
+                  (touched.postal_code && errors.postal_code) || postalCodeError
+                }
                 required
               />
               <div className="flex items-center gap-2 mt-1">
@@ -693,7 +777,10 @@ export default function BusinessRegister() {
                       setPostalCodeError(t("Business.postal_error"));
                       return;
                     }
-                    const postalCode = await fetchPostalCode(formData.country, formData.city);
+                    const postalCode = await fetchPostalCode(
+                      formData.country,
+                      formData.city
+                    );
                     if (postalCode) {
                       setFormData((prev) => ({
                         ...prev,
@@ -711,7 +798,10 @@ export default function BusinessRegister() {
                     : t("Business.detect_postal")}
                 </button>
                 {isDetectingPostalCode && (
-                  <svg className="animate-spin h-4 w-4 text-blue-600" viewBox="0 0 24 24">
+                  <svg
+                    className="animate-spin h-4 w-4 text-blue-600"
+                    viewBox="0 0 24 24"
+                  >
                     <circle
                       className="opacity-25"
                       cx="12"
@@ -728,7 +818,9 @@ export default function BusinessRegister() {
                   </svg>
                 )}
               </div>
-              <p className="text-xs text-gray-500 mt-1">{t("Business.postal_note")}</p>
+              <p className="text-xs text-gray-500 mt-1">
+                {t("Business.postal_note")}
+              </p>
             </div>
 
             <StepActions step={step} setStep={setStep} onNext={handleNext} />
@@ -773,7 +865,8 @@ export default function BusinessRegister() {
 
             <div>
               <label className="block text-sm mb-1">
-                {t("Business.contact_phone")} <span className="text-red-500">*</span>
+                {t("Business.contact_phone")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <PhoneInput
                 defaultCountry="MY"
@@ -786,7 +879,9 @@ export default function BusinessRegister() {
                 limitMaxLength
               />
               {touched.contact_phone && errors.contact_phone && (
-                <p className="text-red-600 text-sm mt-1">{errors.contact_phone}</p>
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.contact_phone}
+                </p>
               )}
             </div>
 
@@ -847,7 +942,9 @@ export default function BusinessRegister() {
                 type="button"
                 className="absolute right-3 top-[38px] text-gray-600 hover:text-gray-800"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                aria-label={showConfirmPassword ? t("Hide password") : t("Show password")}
+                aria-label={
+                  showConfirmPassword ? t("Hide password") : t("Show password")
+                }
               >
                 {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
               </button>
@@ -855,26 +952,33 @@ export default function BusinessRegister() {
 
             <div className="mb-6">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                {t("Business.security_question")} <span className="text-red-500">*</span>
+                {t("Business.security_question")}{" "}
+                <span className="text-red-500">*</span>
               </label>
               <select
                 value={formData.security_question}
                 onChange={updateField("security_question")}
                 onBlur={() => handleBlur("security_question")}
                 className={`w-full bg-white border px-3 py-2 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 ${
-                  errors.security_question ? "border-red-500" : "border-gray-300"
+                  errors.security_question
+                    ? "border-red-500"
+                    : "border-gray-300"
                 }`}
                 required
               >
                 <option value="">{t("Business.security_question")}</option>
-                {t("Business.security_options", { returnObjects: true }).map((question) => (
-                  <option key={question} value={question}>
-                    {question}
-                  </option>
-                ))}
+                {t("Business.security_options", { returnObjects: true }).map(
+                  (question) => (
+                    <option key={question} value={question}>
+                      {question}
+                    </option>
+                  )
+                )}
               </select>
               {touched.security_question && errors.security_question && (
-                <p className="text-sm text-red-600 mt-1">{errors.security_question}</p>
+                <p className="text-sm text-red-600 mt-1">
+                  {errors.security_question}
+                </p>
               )}
             </div>
 
@@ -890,7 +994,12 @@ export default function BusinessRegister() {
               />
             </div>
 
-            <StepActions step={step} setStep={setStep} isFinal onNext={handleNext} />
+            <StepActions
+              step={step}
+              setStep={setStep}
+              isFinal
+              onNext={handleNext}
+            />
           </Section>
         )}
       </form>

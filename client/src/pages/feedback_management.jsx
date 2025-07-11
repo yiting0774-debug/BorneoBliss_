@@ -10,14 +10,13 @@ const api = axios.create({
 
 const ManageFeedback = () => {
   const [feedbacks, setFeedbacks] = useState([]);
+  const navigate = useNavigate();
   const [message, setMessage] = useState({ text: "", type: "" });
   const [exportLoading, setExportLoading] = useState({
     excel: false,
     pdf: false,
     print: false,
   });
-  const navigate = useNavigate();
-  const { t } = useTranslation();
 
   const loadScript = (src) => {
     return new Promise((resolve, reject) => {
@@ -139,6 +138,12 @@ const ManageFeedback = () => {
           [t("feedback.bookableType")]: feedback.bookable_type,
           [t("feedback.rating")]: feedback.rating,
           [t("feedback.comment")]:
+          ID: feedback.feedback_id,
+          User: feedback.user_name,
+          "Tour/Package": feedback.bookable_name,
+          Type: feedback.bookable_type,
+          Rating: feedback.rating,
+          Comment:
             feedback.comment.length > 300
               ? feedback.comment.substring(0, 300) + "..."
               : feedback.comment,
@@ -351,15 +356,15 @@ const ManageFeedback = () => {
               <thead>
                 <tr>
                   <th>#</th>
-                  <th>${t("feedback.id")}</th>
-                  <th>${t("feedback.user")}</th>
-                  <th>${t("feedback.tourPackageName")}</th>
-                  <th>${t("feedback.bookableType")}</th>
-                  <th>${t("feedback.rating")}</th>
-                  <th>${t("feedback.comment")}</th>
-                  <th>${t("feedback.date")}</th>
-                  <th>${t("feedback.status")}</th>
-                  <th>${t("feedback.managedBy")}</th>
+                  <th>ID</th>
+                  <th>User</th>
+                  <th>Tour/Package</th>
+                  <th>Type</th>
+                  <th>Rating</th>
+                  <th>Comment</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                  <th>Managed By</th>
                 </tr>
               </thead>
               <tbody>
@@ -750,7 +755,7 @@ const ManageFeedback = () => {
 
                       <button
                         onClick={() => handleDelete(fb.feedback_id)}
-                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition w-16"
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-md font-medium transition w-16 cursor-pointer"
                       >
                         {t("feedback.delete")}
                       </button>

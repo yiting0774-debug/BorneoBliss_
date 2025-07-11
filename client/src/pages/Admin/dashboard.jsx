@@ -32,18 +32,21 @@ export default function AdminDashboard() {
     discountCount: 0,
   });
   const [error, setError] = useState("");
-const [paymentTotals, setPaymentTotals] = useState({
+  const [paymentTotals, setPaymentTotals] = useState({
     paid: 0,
     pending: 0,
     failed: 0,
   });
-  // const chartRef = useRef(null);
+
   useEffect(() => {
     async function fetchData() {
       try {
-        const response = await axios.get("http://localhost:5174/admin/dashboard", {
-          withCredentials: true,
-        });
+        const response = await axios.get(
+          "http://localhost:5174/admin/dashboard",
+          {
+            withCredentials: true,
+          }
+        );
 
         if (response.data?.success && response.data?.admin) {
           const {
@@ -72,16 +75,16 @@ const [paymentTotals, setPaymentTotals] = useState({
             discountCount,
           });
 
-const paid = parseFloat(paymentTotals?.paid || 0);
-const pending = parseFloat(paymentTotals?.pending || 0);
-const failed = parseFloat(paymentTotals?.failed || 0);
+          const paid = parseFloat(paymentTotals?.paid || 0);
+          const pending = parseFloat(paymentTotals?.pending || 0);
+          const failed = parseFloat(paymentTotals?.failed || 0);
 
           setPaymentTotals(paymentTotals || { paid: 0, pending: 0, failed: 0 });
         } else {
-          setError("Invalid admin data received.");
+          setError("Invalid admin data received");
         }
       } catch {
-        setError("Failed to load admin data. Please login.");
+        setError("Failed to load admin dashboard data");
       }
     }
 
@@ -89,9 +92,9 @@ const failed = parseFloat(paymentTotals?.failed || 0);
   }, []);
 
   const paymentsOverview = [
-    { name: 'Paid', value: paymentTotals.paid },
-    { name: 'Pending', value: paymentTotals.pending },
-    { name: 'Failed', value: paymentTotals.failed },
+    { name: "Paid", value: paymentTotals.paid },
+    { name: "Pending", value: paymentTotals.pending },
+    { name: "Failed", value: paymentTotals.failed },
   ];
   const userData = [
     { name: "Normal Users", value: stats.userCount },
@@ -111,7 +114,9 @@ const failed = parseFloat(paymentTotals?.failed || 0);
       doc.setFontSize(18);
       doc.setTextColor(40);
       doc.setFont("helvetica", "bold");
-      doc.text("Admin Dashboard Report", 105, 15, { align: "center" });
+      doc.text("Admin Dashboard Report", 105, 15, {
+        align: "center",
+      });
       doc.setFontSize(10);
       doc.setFont("helvetica", "normal");
       doc.text(`Generated on: ${new Date().toLocaleString()}`, 105, 22, {
@@ -183,8 +188,8 @@ const failed = parseFloat(paymentTotals?.failed || 0);
         `Admin_Dashboard_Report_${new Date().toISOString().slice(0, 10)}.pdf`
       );
     } catch (err) {
-      console.error("PDF generation failed:", err);
-      alert("PDF export failed. See console for details.");
+      console.error("PDF generation failed", err);
+      alert("Failed to export PDF");
     }
   };
 
@@ -196,9 +201,9 @@ const failed = parseFloat(paymentTotals?.failed || 0);
       <header className="flex flex-col md:flex-row md:items-center md:justify-between mb-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-          <p className="text-sm text-gray-500 mt-1">
+          <h2 className="text-[26px] text-gray-500 mt-1">
             Welcome back, {adminData.name} 👋
-          </p>
+          </h2>
         </div>
         <div className="flex items-center gap-2 mt-4 md:mt-0">
           <button
@@ -215,56 +220,56 @@ const failed = parseFloat(paymentTotals?.failed || 0);
           </a>
         </div>
       </header>
-<section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
-  <div className="bg-white rounded-2xl shadow-md p-6">
-    <h2 className="text-lg font-semibold text-gray-800 mb-4">
-      Payments Overview
-    </h2>
-    <ResponsiveContainer width="100%" height={280}>
-      <BarChart
-        data={paymentsOverview}
-        barCategoryGap={30}
-        margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
-      >
-        <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
-        <XAxis
-          dataKey="name"
-          tick={{ fontSize: 12, fill: "#6b7280" }}
-        />
-        <YAxis
-          tick={{ fontSize: 12, fill: "#6b7280" }}
-          tickFormatter={(value) => `RM ${value.toLocaleString()}`}
-        />
-        <Tooltip
-          formatter={(value, name) => [`RM ${value.toLocaleString()}`, name]}
-          contentStyle={{
-            backgroundColor: "#f9fafb",
-            border: "1px solid #e5e7eb",
-          }}
-        />
-        <Bar dataKey="value" radius={[10, 10, 0, 0]} barSize={40}>
-          {paymentsOverview.map((entry, index) => (
-            <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
-          ))}
-          <LabelList
-            dataKey="value"
-            position="top"
-            content={({ value, x, y }) => (
-              <text
-                x={x}
-                y={y - 10}
-                fill="#111827"
-                textAnchor="middle"
-                fontSize="12"
-              >
-                RM {value.toLocaleString()}
-              </text>
-            )}
-          />
-        </Bar>
-      </BarChart>
-    </ResponsiveContainer>
-  </div>
+      <section className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+        <div className="bg-white rounded-2xl shadow-md p-6">
+          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+            Payments Overview
+          </h2>
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart
+              data={paymentsOverview}
+              barCategoryGap={30}
+              margin={{ top: 20, right: 30, left: 10, bottom: 20 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#f3f4f6" />
+              <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#6b7280" }} />
+              <YAxis
+                tick={{ fontSize: 12, fill: "#6b7280" }}
+                tickFormatter={(value) => `RM ${value.toLocaleString()}`}
+              />
+              <Tooltip
+                formatter={(value, name) => [
+                  `RM ${value.toLocaleString()}`,
+                  name,
+                ]}
+                contentStyle={{
+                  backgroundColor: "#f9fafb",
+                  border: "1px solid #e5e7eb",
+                }}
+              />
+              <Bar dataKey="value" radius={[10, 10, 0, 0]} barSize={40}>
+                {paymentsOverview.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={barColors[entry.name]} />
+                ))}
+                <LabelList
+                  dataKey="value"
+                  position="top"
+                  content={({ value, x, y }) => (
+                    <text
+                      x={x}
+                      y={y - 10}
+                      fill="#111827"
+                      textAnchor="middle"
+                      fontSize="12"
+                    >
+                      RM {value.toLocaleString()}
+                    </text>
+                  )}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
 
         <div className="bg-white rounded-2xl shadow-md p-6">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">
@@ -296,49 +301,69 @@ const failed = parseFloat(paymentTotals?.failed || 0);
 
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {[
-          "Admins",
-          "Tours",
-          "Bookings",
-          "Payments",
-          "Feedback",
-          "Users",
-          "Business Accounts",
-          "Packages",
-          "Discount",
-        ].map((label, i) => {
-          const icons = ["🛡️", "🗘️", "📅", "💳", "💬", "👤", "🏢", "🏱", "🪙"];
-          const links = [
-            "/admin/management",
-            "/manage_tour",
-            "/view_booking",
-            "/verify_payment",
-            "/feedback_management",
-            "/user_management",
-            "/business/management",
-            "/manage_packages",
-            "/ManageDiscount",
-          ];
-          const values = [
-            stats.adminCount,
-            stats.tourCount,
-            stats.bookingCount,
-            stats.paymentCount,
-            stats.feedbackCount,
-            stats.userCount,
-            stats.businessCount,
-            stats.packageCount,
-            stats.discountCount,
-          ];
-          return (
-            <StatCard
-              key={label}
-              label={label}
-              value={values[i]}
-              link={links[i]}
-              icon={icons[i]}
-            />
-          );
-        })}
+          {
+            label: "Admins",
+            value: stats.adminCount,
+            icon: "🛡️",
+            link: "/admin/management",
+          },
+          {
+            label: "Users",
+            value: stats.userCount,
+            icon: "👤",
+            link: "/user_management",
+          },
+          {
+            label: "Business Accounts",
+            value: stats.businessCount,
+            icon: "🏢",
+            link: "/business/management",
+          },
+          {
+            label: "Tours",
+            value: stats.tourCount,
+            icon: "🗘️",
+            link: "/manage_tour",
+          },
+          {
+            label: "Packages",
+            value: stats.packageCount,
+            icon: "🏱",
+            link: "/manage_packages",
+          },
+          {
+            label: "Discounts",
+            value: stats.discountCount,
+            icon: "🪙",
+            link: "/ManageDiscount",
+          },
+          {
+            label: "Bookings",
+            value: stats.bookingCount,
+            icon: "📅",
+            link: "/view_booking",
+          },
+          {
+            label: "Payments",
+            value: stats.paymentCount,
+            icon: "💳",
+            link: "/verify_payment",
+          },
+          {
+            label: "Feedback",
+            value: stats.feedbackCount,
+            icon: "💬",
+            link: "/feedback_management",
+          },
+        ].map((item) => (
+          <StatCard
+            key={item.label}
+            label={item.label}
+            value={item.value}
+            link={item.link}
+            icon={item.icon}
+          />
+        ))}
       </section>
     </div>
   );

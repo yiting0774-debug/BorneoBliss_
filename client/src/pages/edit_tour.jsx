@@ -20,7 +20,7 @@ const EditTour = () => {
 
   useEffect(() => {
     if (!tour_id) {
-      setMessage({ type: "error", text: "Invalid tour ID." });
+      setMessage({ type: "error", text: "Invalid tour ID" });
       return;
     }
 
@@ -38,14 +38,13 @@ const EditTour = () => {
         }
       } catch (error) {
         console.error("Error fetching tour:", error);
-        setMessage({ type: "error", text: "Error fetching tour." });
+        setMessage({ type: "error", text: "Error fetching tour data" });
       }
     };
 
     fetchTour();
   }, [tour_id]);
 
-  // Auto-hide the message after 3 seconds
   useEffect(() => {
     if (message.text) {
       const timer = setTimeout(() => {
@@ -61,7 +60,7 @@ const EditTour = () => {
     if (!name || !description || !price || !placeType) {
       setMessage({
         type: "error",
-        text: "Please fill in all required fields.",
+        text: "Please fill all required fields",
       });
       return;
     }
@@ -82,18 +81,16 @@ const EditTour = () => {
       });
 
       if (response.data.success) {
-        setMessage({ type: "success", text: "Tour updated successfully." });
+        setMessage({ type: "success", text: "Tour updated successfully" });
       } else {
-        setMessage({
-          type: "error",
-          text: "Tour update failed. Please recheck.",
-        });
+        setMessage({ type: "error", text: "Failed to update tour" });
       }
     } catch (error) {
       console.error("Error:", error.response?.data || error.message);
-      setMessage({ type: "error", text: "Error updating tour." });
+      setMessage({ type: "error", text: "Error updating tour" });
     }
   };
+
   return (
     <div
       style={{
@@ -164,7 +161,7 @@ const EditTour = () => {
           padding: 32,
           boxSizing: "border-box",
           border: "1px solid #d0e6f9",
-          position: "relative", // For absolute positioning of close button
+          position: "relative",
         }}
       >
         {/* Close button at top right */}
@@ -205,7 +202,7 @@ const EditTour = () => {
             textAlign: "center",
             letterSpacing: "0.03em",
             userSelect: "none",
-            paddingRight: "24px", // Prevent text overlap with close button
+            paddingRight: "24px",
           }}
         >
           Edit Tour
@@ -261,7 +258,7 @@ const EditTour = () => {
               htmlFor="price"
               style={{ fontWeight: 600, color: "#164d9e" }}
             >
-              Price:
+              Price (RM):
             </label>
             <input
               id="price"
@@ -316,7 +313,7 @@ const EditTour = () => {
                   Current Image:
                 </p>
                 <img
-                  src={`http://localhost:5174/uploads/${tour.image_path}`}
+                  src={`http://localhost:5174/assets/uploads/${tour.image_path}`}
                   alt="Current Tour"
                   style={{
                     width: 400,
@@ -385,7 +382,7 @@ const EditTour = () => {
               fontWeight: 600,
             }}
           >
-            Loading tour details...
+            Loading tour data...
           </p>
         )}
       </div>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const api = axios.create({
   baseURL: "http://localhost:5174",
@@ -18,6 +19,8 @@ const AddTour = () => {
 
   const [message, setMessage] = useState({ text: "", type: "" });
   const navigate = useNavigate();
+  const { t } = useTranslation();
+
   // Auto-hide message after 3 seconds
   useEffect(() => {
     if (message.text) {
@@ -51,7 +54,7 @@ const AddTour = () => {
 
     if (!name || !description || !price || !place_type || !image) {
       setMessage({
-        text: "❌ Please fill all fields including the image.",
+        text: t("add.fill_all_fields"),
         type: "error",
       });
       return;
@@ -70,7 +73,7 @@ const AddTour = () => {
       });
 
       setMessage({
-        text: res.data.message || "✅ Tour added successfully.",
+        text: res.data.message || t("add.success_message"),
         type: "success",
       });
 
@@ -84,7 +87,7 @@ const AddTour = () => {
       });
     } catch (error) {
       console.error(error);
-      setMessage({ text: "❌ Upload failed.", type: "error" });
+      setMessage({ text: t("add.upload_failed"), type: "error" });
     }
   };
 
@@ -126,7 +129,7 @@ const AddTour = () => {
             color: "#333",
           },
         }}
-        aria-label="Close"
+        aria-label={t("common.close")}
       >
         &times;
       </button>
@@ -140,7 +143,7 @@ const AddTour = () => {
           textAlign: "center",
         }}
       >
-        Add New Tour
+        {t("add.title")}
       </h2>
 
       {message.text && (
@@ -200,7 +203,7 @@ const AddTour = () => {
         style={{ display: "flex", flexDirection: "column", gap: 16 }}
       >
         <label htmlFor="name" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Tour Name:
+          {t("add.tour_name")}:
         </label>
         <input
           id="name"
@@ -222,7 +225,7 @@ const AddTour = () => {
           htmlFor="description"
           style={{ fontWeight: 600, color: "#164d9e" }}
         >
-          Description:
+          {t("add.description")}:
         </label>
         <textarea
           id="description"
@@ -266,7 +269,7 @@ const AddTour = () => {
           htmlFor="place_type"
           style={{ fontWeight: 600, color: "#164d9e" }}
         >
-          Place Type:
+          {t("add.place_type")}:
         </label>
         <select
           id="place_type"
@@ -283,13 +286,13 @@ const AddTour = () => {
             cursor: "pointer",
           }}
         >
-          <option value="culture">Culture</option>
-          <option value="nature">Nature</option>
-          <option value="adventure">Adventure</option>
+          <option value="culture">{t("add.culture")}</option>
+          <option value="nature">{t("add.nature")}</option>
+          <option value="adventure">{t("add.adventure")}</option>
         </select>
 
         <label htmlFor="image" style={{ fontWeight: 600, color: "#164d9e" }}>
-          Tour Image:
+          {t("add.tour_image")}:
         </label>
         <input
           id="image"
@@ -336,7 +339,7 @@ const AddTour = () => {
               "0 6px 15px rgba(11, 61, 145, 0.3)";
           }}
         >
-          Upload Tour
+          {t("add.upload_button")}
         </button>
       </form>
 

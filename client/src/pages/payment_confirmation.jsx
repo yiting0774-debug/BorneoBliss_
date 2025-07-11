@@ -1,30 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import axios from "axios";
-import { TbHexagonNumber1, TbHexagonNumber2, TbHexagonNumber3 } from "react-icons/tb";
+import {
+  TbHexagonNumber1,
+  TbHexagonNumber2,
+  TbHexagonNumber3,
+} from "react-icons/tb";
 import { RiDiscountPercentFill } from "react-icons/ri";
 import PhoneInput from "react-phone-input-2";
 import "react-phone-input-2/lib/style.css";
 
-// List of Malaysian banks with their validation patterns
-// const MALAYSIAN_BANKS = [
-//   { name: "Maybank", code: "MBB", pattern: /^(\d{2})(\d{4})(\d{7})(\d{1})$/, format: "$1-$2-$3-$4" },
-//   { name: "CIMB Bank", code: "CIMB", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "Public Bank", code: "PBB", pattern: /^(\d{4})(\d{2})(\d{5})$/, format: "$1-$2-$3" },
-//   { name: "RHB Bank", code: "RHB", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "Hong Leong Bank", code: "HLB", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "AmBank", code: "AMB", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "Bank Rakyat", code: "BKR", pattern: /^(\d{4})(\d{4})(\d{4})$/, format: "$1 $2 $3" },
-//   { name: "Bank Islam", code: "BIMB", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "OCBC Bank", code: "OCBC", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-//   { name: "HSBC Bank", code: "HSBC", pattern: /^(\d{3})(\d{4})(\d{4})$/, format: "$1-$2-$3" },
-// ];
+const api = axios.create({
+  baseURL: "http://localhost:5174",
+  withCredentials: true,
+});
 
 export default function PaymentConfirmation() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const booking_id = location?.state?.booking_id || new URLSearchParams(window.location.search).get("booking_id");
+  const booking_id =
+    location?.state?.booking_id ||
+    new URLSearchParams(window.location.search).get("booking_id");
   const bookable_type = location?.state?.bookable_type || "tour";
   const ticket_count = location?.state?.ticket_count || 1;
   const name = location?.state?.name || "-";
@@ -37,18 +34,55 @@ export default function PaymentConfirmation() {
   const [error, setError] = useState("");
   const [fetchError, setFetchError] = useState("");
   const [uploadError, setUploadError] = useState("");
-  // const [bankValidationError, setBankValidationError] = useState("");
   const [promoCode, setPromoCode] = useState("");
   const [appliedDiscount, setAppliedDiscount] = useState(null);
   const [discountError, setDiscountError] = useState("");
 
-  const [contact, setContact] = useState({ firstName: "", lastName: "", email: "", phone: "" });
+  const [contact, setContact] = useState({
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+  });
   const [activity, setActivity] = useState({
-    travelerFirst: "", travelerLast: "", meetingOption: "", pickupLocation: "", tourLanguage: "English", specialRequest: "",
+    travelerFirst: "",
+    travelerLast: "",
+    meetingOption: "",
+    pickupLocation: "",
+    tourLanguage: "English",
+    specialRequest: "",
   });
 
   const [paymentMethod, setPaymentMethod] = useState("bank");
-  const [cardDetails, setCardDetails] = useState({ cardNumber: "", formattedCardNumber: "", expiryDate: "", cvv: "", nameOnCard: "" });
+  const [cardDetails, setCardDetails] = useState({
+    cardNumber: "",
+    formattedCardNumber: "",
+    expiryDate: "",
+    cvv: "",
+    nameOnCard: "",
+  });
+
+  const [bankInfo, setBankInfo] = useState({
+    bankName: "",
+    remarks: "",
+  });
+
+  useEffect(() => {
+    if (!booking_id) return;
+
+    const paymentData = {
+      contact,
+      activity,
+      paymentMethod,
+      bankInfo,
+      cardDetails,
+    };
+
+    localStorage.setItem(
+      `payment_${booking_id}_data`,
+      JSON.stringify(paymentData)
+    );
+  }, [booking_id, contact, activity, paymentMethod, bankInfo, cardDetails]);
 
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [paymentProof, setPaymentProof] = useState(null);
@@ -60,43 +94,50 @@ export default function PaymentConfirmation() {
       return;
     }
 
-    axios.get(`http://localhost:5174/payment_confirmation?booking_id=${booking_id}&bookable_type=${bookable_type}`, {
-      withCredentials: true,
-    })
+    axios
+      .get(
+        `http://localhost:5174/payment_confirmation?booking_id=${booking_id}&bookable_type=${bookable_type}`,
+        {
+          withCredentials: true,
+        }
+      )
       .then((res) => {
         if (res.data.success) setTourData(res.data.booking);
         else setFetchError(res.data.message || "Booking not found.");
       })
       .catch((err) => {
         console.error("Fetch error:", err);
+        setFetchError("Failed to fetch payment info.");
       });
   }, [booking_id, bookable_type]);
 
   const isBorneoLocation = (input = "") => {
     const lower = input.toLowerCase();
-    return BORNEO.some(keyword => lower.includes(keyword));
+    return BORNEO.some((keyword) => lower.includes(keyword));
   };
+
   const isActivityValid = () => {
     const isCustomValid =
       activity.pickupLocation === "Others"
         ? isBorneoLocation(activity.customLocation)
         : true;
-
     return (
       activity.travelerFirst &&
       activity.travelerLast &&
       isValidName(activity.travelerFirst) &&
       isValidName(activity.travelerLast) &&
-      (activity.meetingOption === "later" || (activity.pickupLocation && isCustomValid))
+      (activity.meetingOption === "later" ||
+        (activity.pickupLocation && isCustomValid))
     );
   };
-  // const isBankInfoValid = () =>
-  //   bankInfo.bankName && bankInfo.accountNumber && bankInfo.remarks && !bankValidationError;
   const isCardInfoValid = () =>
-    cardDetails.cardNumber && cardDetails.expiryDate && cardDetails.cvv && cardDetails.nameOnCard;
+    cardDetails.cardNumber &&
+    cardDetails.expiryDate &&
+    cardDetails.cvv &&
+    cardDetails.nameOnCard;
   const isValidName = (name) => /^[a-zA-Z\s'-]+$/.test(name);
-  const isValidEmail = (email) =>
-    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
   const isContactValid = () =>
     contact.firstName &&
     contact.lastName &&
@@ -138,54 +179,39 @@ export default function PaymentConfirmation() {
     }
   };
 
-  // const handleBankChange = (e) => {
-  //   const selectedBank = MALAYSIAN_BANKS.find(bank => bank.name === e.target.value);
-  //   setBankInfo({
-  //     ...bankInfo,
-  //     bankName: e.target.value,
-  //     bankCode: selectedBank?.code || "",
-  //     accountNumber: "",
-  //     formattedAccountNumber: ""
-  //   });
-  //   setBankValidationError("");
-  // };
-
-  // const handleAccountNumberChange = (e) => {
-  //   const rawValue = e.target.value.replace(/\D/g, '');
-  //   const selectedBank = MALAYSIAN_BANKS.find(bank => bank.name === bankInfo.bankName);
-
-  //   let formattedValue = rawValue;
-  //   let validationError = "";
-
-  //   if (selectedBank) {
-  //     if (!selectedBank.pattern.test(rawValue)) {
-  //       validationError = `Invalid account number format for ${selectedBank.name}`;
-  //     } else {
-  //       formattedValue = rawValue.replace(selectedBank.pattern, selectedBank.format);
-  //     }
-  //   }
-
-  //   setBankInfo({
-  //     ...bankInfo,
-  //     accountNumber: rawValue,
-  //     formattedAccountNumber: formattedValue
-  //   });
-  //   setBankValidationError(validationError);
-  // };
-
   const handleCardNumberChange = (e) => {
-    const value = e.target.value.replace(/\D/g, '');
-    let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
-    setCardDetails({ ...cardDetails, cardNumber: value, formattedCardNumber: formattedValue });
+    const value = e.target.value.replace(/\D/g, "");
+    let formattedValue = value.match(/.{1,4}/g)?.join(" ") || value;
+    setCardDetails({
+      ...cardDetails,
+      cardNumber: value,
+      formattedCardNumber: formattedValue,
+    });
   };
 
   const handleExpiryDateChange = (e) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 2) value = value.substring(0, 2) + '/' + value.substring(2, 4);
+    let value = e.target.value.replace(/\D/g, "");
+    if (value.length > 2)
+      value = value.substring(0, 2) + "/" + value.substring(2, 4);
     setCardDetails({ ...cardDetails, expiryDate: value });
   };
 
   const handleFinalSubmit = async () => {
+    const formData = {
+      contact, // contains email, phone, firstName, lastName
+      activity,
+      paymentMethod,
+      bankInfo,
+      cardDetails,
+    };
+
+    console.log("SAVING TO LOCAL STORAGE:", formData); // ✅ Add this
+
+    localStorage.setItem(
+      `payment_${booking_id}_data`,
+      JSON.stringify(formData)
+    );
+
     if (!booking_id || !totalCost) {
       setError("Missing booking or payment details.");
       return;
@@ -197,16 +223,23 @@ export default function PaymentConfirmation() {
     }
 
     try {
-      const res = await axios.post("http://localhost:5174/payment_confirmation", {
-        booking_id,
-        amount: appliedDiscount
-          ? appliedDiscount.discount_type === "percentage"
-            ? (totalCost - (totalCost * appliedDiscount.discount_value) / 100).toFixed(2)
-            : (totalCost - appliedDiscount.discount_value).toFixed(2)
-          : totalCost,
-        method: paymentMethod,
-        ...(paymentMethod === "card" ? cardDetails : {}),
-      }, { withCredentials: true });
+      const res = await axios.post(
+        "http://localhost:5174/payment_confirmation",
+        {
+          booking_id,
+          amount: appliedDiscount
+            ? appliedDiscount.discount_type === "percentage"
+              ? (
+                  totalCost -
+                  (totalCost * Number(appliedDiscount.discount_value)) / 100
+                ).toFixed(2)
+              : (totalCost - Number(appliedDiscount.discount_value)).toFixed(2)
+            : totalCost,
+          method: paymentMethod,
+          ...(paymentMethod === "card" ? cardDetails : {}),
+        },
+        { withCredentials: true }
+      );
 
       if (res.data.success) {
         const contactPayload = {
@@ -299,23 +332,44 @@ export default function PaymentConfirmation() {
     "Kota Kinabalu International Airport (BKI)",
     "Miri Airport (MYY)",
     "Kuching International Airport (KCH)",
-    "Others"
+    "Others",
   ];
 
   const BORNEO = [
-    "brunei", "bandar seri begawan", "kianggeh", "lahad datu", "sandakan",
-    "kota kinabalu", "kk", "tawau", "miri", "bintulu", "sibu", "kuching", "sarawak", "sabah", "kalimantan"
+    "brunei",
+    "bandar seri begawan",
+    "kianggeh",
+    "lahad datu",
+    "sandakan",
+    "kota kinabalu",
+    "kk",
+    "tawau",
+    "miri",
+    "bintulu",
+    "sibu",
+    "kuching",
+    "sarawak",
+    "sabah",
+    "kalimantan",
   ];
 
   return (
     <>
-      <div className={`min-h-screen bg-gray-100 flex flex-col md:flex-row gap-6 px-4 md:px-10 py-8 transition-all duration-300 ${showUploadModal ? "blur-sm pointer-events-none select-none" : ""}`}>
+      <div
+        className={`min-h-screen bg-gray-100 flex flex-col md:flex-row gap-6 px-4 md:px-10 py-8 transition-all duration-300 ${
+          showUploadModal ? "blur-sm pointer-events-none select-none" : ""
+        }`}
+      >
         <div className="flex-1 space-y-6">
           <section className="border rounded-lg p-5 bg-white shadow-sm">
             <h2 className="text-lg font-bold mb-2 flex items-center gap-2">
               <TbHexagonNumber1 /> Contact Details
             </h2>
-            {error && <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">{error}</div>}
+            {error && (
+              <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">
+                {error}
+              </div>
+            )}
             {/* First and Last Name */}
             <div className="grid grid-cols-2 gap-4 mb-1">
               <div>
@@ -356,11 +410,17 @@ export default function PaymentConfirmation() {
               className="border p-2 rounded w-full mb-1"
               placeholder="Email"
               value={contact.email}
-              onChange={(e) => setContact({ ...contact, email: e.target.value.trim() })}
-              onBlur={(e) => setContact({ ...contact, email: e.target.value.trim() })}
+              onChange={(e) =>
+                setContact({ ...contact, email: e.target.value.trim() })
+              }
+              onBlur={(e) =>
+                setContact({ ...contact, email: e.target.value.trim() })
+              }
             />
             {contact.email && !isValidEmail(contact.email) && (
-              <div className="text-red-500 text-sm mb-2">Invalid email format.</div>
+              <div className="text-red-500 text-sm mb-2">
+                Invalid email format.
+              </div>
             )}
 
             {/* Phone Number */}
@@ -371,15 +431,20 @@ export default function PaymentConfirmation() {
               inputClass="!w-full"
               containerClass="mb-1"
             />
-            {contact.phone && (contact.phone.length < 10 || contact.phone.length > 11) && (
-              <div className="text-red-500 text-sm mb-2">
-                Phone number must be 10 or 11 digits.
-              </div>
-            )}
+            {contact.phone &&
+              (contact.phone.length < 10 || contact.phone.length > 11) && (
+                <div className="text-red-500 text-sm mb-2">
+                  Phone number must be 10 or 11 digits.
+                </div>
+              )}
             <button
               onClick={() => handleNext(isContactValid, 2)}
               disabled={!isContactValid()}
-              className={`mt-2 px-6 py-2 rounded ${isContactValid() ? "bg-black text-white hover:bg-gray-800" : "bg-gray-300 text-gray-600 cursor-not-allowed"}`}
+              className={`mt-2 px-6 py-2 rounded ${
+                isContactValid()
+                  ? "bg-black text-white hover:bg-gray-800"
+                  : "bg-gray-300 text-gray-600 cursor-not-allowed"
+              }`}
             >
               Next
             </button>
@@ -392,9 +457,16 @@ export default function PaymentConfirmation() {
             {currentStep >= 2 ? (
               <>
                 <div className="mb-4 text-sm text-gray-700">
-                  <p><strong>{labelType}:</strong> {tourName}</p>
-                  <p><strong>Guests:</strong> {ticket_count} Adult(s)</p>
-                  <p><strong>Dates:</strong> {check_in_date?.slice(0, 10)} to {check_out_date?.slice(0, 10)}</p>
+                  <p>
+                    <strong>{labelType}:</strong> {tourName}
+                  </p>
+                  <p>
+                    <strong>Guests:</strong> {ticket_count} Adult(s)
+                  </p>
+                  <p>
+                    <strong>Dates:</strong> {check_in_date?.slice(0, 10)} to{" "}
+                    {check_out_date?.slice(0, 10)}
+                  </p>
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-1">
                   <div>
@@ -403,14 +475,19 @@ export default function PaymentConfirmation() {
                       placeholder="Traveler First Name"
                       value={activity.travelerFirst}
                       onChange={(e) =>
-                        setActivity({ ...activity, travelerFirst: e.target.value })
+                        setActivity({
+                          ...activity,
+                          travelerFirst: e.target.value,
+                        })
                       }
                     />
-                    {activity.travelerFirst && !isValidName(activity.travelerFirst) && (
-                      <div className="text-red-500 text-sm mt-1">
-                        Only letters, spaces, hyphens, and apostrophes are allowed.
-                      </div>
-                    )}
+                    {activity.travelerFirst &&
+                      !isValidName(activity.travelerFirst) && (
+                        <div className="text-red-500 text-sm mt-1">
+                          Only letters, spaces, hyphens, and apostrophes are
+                          allowed.
+                        </div>
+                      )}
                   </div>
                   <div>
                     <input
@@ -418,38 +495,60 @@ export default function PaymentConfirmation() {
                       placeholder="Traveler Last Name"
                       value={activity.travelerLast}
                       onChange={(e) =>
-                        setActivity({ ...activity, travelerLast: e.target.value })
+                        setActivity({
+                          ...activity,
+                          travelerLast: e.target.value,
+                        })
                       }
                     />
-                    {activity.travelerLast && !isValidName(activity.travelerLast) && (
-                      <div className="text-red-500 text-sm mt-1">
-                        Only letters, spaces, hyphens, and apostrophes are allowed.
-                      </div>
-                    )}
+                    {activity.travelerLast &&
+                      !isValidName(activity.travelerLast) && (
+                        <div className="text-red-500 text-sm mt-1">
+                          Only letters, spaces, hyphens, and apostrophes are
+                          allowed.
+                        </div>
+                      )}
                   </div>
                 </div>
-                <label className="block text-sm font-semibold mb-2">Meeting Option</label>
+                <label className="block text-sm font-semibold mb-2">
+                  Meeting Option
+                </label>
                 <div className="space-y-2 mb-4">
                   {["pickup", "own", "later"].map((option) => (
-                    <label key={option} className="flex items-start gap-2 border p-2 rounded cursor-pointer">
-                      <input type="radio" name="meetingOption" value={option}
+                    <label
+                      key={option}
+                      className="flex items-start gap-2 border p-2 rounded cursor-pointer"
+                    >
+                      <input
+                        type="radio"
+                        name="meetingOption"
+                        value={option}
                         checked={activity.meetingOption === option}
-                        onChange={() => setActivity({ ...activity, meetingOption: option })} />
+                        onChange={() =>
+                          setActivity({ ...activity, meetingOption: option })
+                        }
+                      />
                       <span>
                         {option === "pickup"
                           ? "I'd like to be picked up"
                           : option === "own"
-                            ? "I'll make my own way"
-                            : "I'll decide later"}
+                          ? "I'll make my own way"
+                          : "I'll decide later"}
                       </span>
                     </label>
                   ))}
-                  {(activity.meetingOption === "pickup" || activity.meetingOption === "own") && (
+                  {(activity.meetingOption === "pickup" ||
+                    activity.meetingOption === "own") && (
                     <>
                       <select
                         className="border p-2 rounded w-full mt-2"
                         value={activity.pickupLocation}
-                        onChange={(e) => setActivity({ ...activity, pickupLocation: e.target.value })}
+                        onChange={(e) =>
+                          setActivity({
+                            ...activity,
+                            pickupLocation: e.target.value,
+                          })
+                        }
                       >
                         <option value="">Select a meet-up point</option>
                         {BORNEO_MEETUP_POINTS.map((location) => (
@@ -466,39 +565,63 @@ export default function PaymentConfirmation() {
                           placeholder="Enter a Borneo-based location only"
                           value={activity.customLocation || ""}
                           onChange={(e) =>
-                            setActivity({ ...activity, customLocation: e.target.value })
+                            setActivity({
+                              ...activity,
+                              customLocation: e.target.value,
+                            })
                           }
                         />
                       )}
 
-                      {activity.customLocation && !isBorneoLocation(activity.customLocation) && (
-                        <div className="text-red-500 text-sm mt-1">
-                          Please enter a valid Borneo-based location (e.g., Kuching, Miri, Kota Kinabalu).
-                        </div>
-                      )}
+                      {activity.customLocation &&
+                        !isBorneoLocation(activity.customLocation) && (
+                          <div className="text-red-500 text-sm mt-1">
+                            Please enter a valid Borneo-based location (e.g.,
+                            Kuching, Miri, Kota Kinabalu).
+                          </div>
+                        )}
                     </>
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-4 mb-6">
-                  <select className="border p-2 rounded" value={activity.tourLanguage}
-                    onChange={(e) => setActivity({ ...activity, tourLanguage: e.target.value })}>
+                  <select
+                    className="border p-2 rounded"
+                    value={activity.tourLanguage}
+                    onChange={(e) =>
+                      setActivity({ ...activity, tourLanguage: e.target.value })
+                    }
+                  >
                     <option>English</option>
                     <option>Mandarin</option>
                   </select>
-                  <input className="border p-2 rounded" placeholder="Special Requests"
+                  <input
+                    className="border p-2 rounded"
+                    placeholder="Special Requests"
                     value={activity.specialRequest}
-                    onChange={(e) => setActivity({ ...activity, specialRequest: e.target.value })} />
+                    onChange={(e) =>
+                      setActivity({
+                        ...activity,
+                        specialRequest: e.target.value,
+                      })
+                    }
+                  />
                 </div>
                 <button
                   onClick={() => handleNext(isActivityValid, 3)}
                   disabled={!isActivityValid()}
-                  className={`px-6 py-2 rounded ${isActivityValid() ? "bg-black text-white hover:bg-gray-800" : "bg-gray-300 text-gray-600 cursor-not-allowed"}`}
+                  className={`px-6 py-2 rounded ${
+                    isActivityValid()
+                      ? "bg-black text-white hover:bg-gray-800"
+                      : "bg-gray-300 text-gray-600 cursor-not-allowed"
+                  }`}
                 >
                   Next
                 </button>
               </>
             ) : (
-              <p className="text-sm text-gray-500">Please complete Step ① first.</p>
+              <p className="text-sm text-gray-500">
+                Please complete Step ① first.
+              </p>
             )}
           </section>
 
@@ -508,58 +631,122 @@ export default function PaymentConfirmation() {
             </h2>
             {currentStep >= 3 ? (
               <>
-                {fetchError && <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">{fetchError}</div>}
+                {fetchError && (
+                  <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">
+                    {fetchError}
+                  </div>
+                )}
                 <div className="flex justify-between items-center border p-3 rounded mb-4">
-                  <span className="text-sm font-semibold">Payment Amount</span>
-                  <span className="font-bold">RM {totalCost}</span>
+                  <span className="text-xl font-bold">Payment Amount</span>
+                  <div className="text-right">
+                    {appliedDiscount && (
+                      <div className="text-sm text-gray-500 line-through">
+                        RM {parseFloat(totalCost).toFixed(2)}
+                      </div>
+                    )}
+                    <div
+                      className={`font-bold ${
+                        appliedDiscount ? "text-green-700" : ""
+                      }`}
+                    >
+                      RM{" "}
+                      {appliedDiscount
+                        ? appliedDiscount.discount_type === "percentage"
+                          ? (
+                              totalCost -
+                              (totalCost *
+                                Number(appliedDiscount.discount_value)) /
+                                100
+                            ).toFixed(2)
+                          : (
+                              totalCost - Number(appliedDiscount.discount_value)
+                            ).toFixed(2)
+                        : parseFloat(totalCost).toFixed(2)}
+                    </div>
+                  </div>
                 </div>
+
                 <div className="flex gap-4 mb-6">
                   {["bank", "card"].map((method) => (
-                    <label key={method}
-                      className={`flex-1 border rounded p-3 text-center cursor-pointer ${paymentMethod === method ? "bg-black text-white" : "bg-white"}`}>
-                      <input type="radio" name="paymentMethod" value={method} checked={paymentMethod === method}
-                        onChange={() => setPaymentMethod(method)} className="hidden" />
-                      {method === "bank" ? "Bank Transfer" : "Debit / Credit Card"}
-                  </label>
+                    <label
+                      key={method}
+                      className={`flex-1 border rounded p-3 text-center cursor-pointer ${
+                        paymentMethod === method
+                          ? "bg-black text-white"
+                          : "bg-white"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value={method}
+                        checked={paymentMethod === method}
+                        onChange={() => setPaymentMethod(method)}
+                        className="hidden"
+                      />
+                      {method === "bank"
+                        ? "Bank Transfer"
+                        : "Debit / Credit Card"}
+                    </label>
                   ))}
                 </div>
-                  {paymentMethod === "bank" ? (
-                    <div className="space-y-4 mb-6 border border-purple-200 rounded-lg p-4 bg-purple-50">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700">Bank Name</label>
-                        <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800">
-                          Maybank
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700">Account Holder Name</label>
-                        <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800">
-                          Borneo Bliss Sdn. Bhd.
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700">Account Number</label>
-                        <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800 tracking-widest">
-                          5123 4567 8901
-                        </div>
+                {paymentMethod === "bank" ? (
+                  <div className="space-y-4 mb-6 border border-purple-200 rounded-lg p-4 bg-purple-50">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Bank Name
+                      </label>
+                      <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800">
+                        Maybank
                       </div>
                     </div>
-                  ) : (
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Account Holder Name
+                      </label>
+                      <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800">
+                        Borneo Bliss Sdn. Bhd.
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700">
+                        Account Number
+                      </label>
+                      <div className="mt-1 p-2 border rounded bg-gray-100 text-gray-800 tracking-widest">
+                        5123 4567 8901
+                      </div>
+                    </div>
+                  </div>
+                ) : (
                   <div className="space-y-4 mb-6">
                     {/* Card Number with credit card icon */}
                     <div className="relative">
-                      <input 
-                        type="text" 
-                        placeholder="1234 5678 9012 3456" 
-                        value={cardDetails.formattedCardNumber || cardDetails.cardNumber}
+                      <input
+                        type="text"
+                        placeholder="1234 5678 9012 3456"
+                        value={
+                          cardDetails.formattedCardNumber ||
+                          cardDetails.cardNumber
+                        }
                         onChange={handleCardNumberChange}
-                        className="w-full p-4 pl-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                        className="w-full p-4 pl-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                       <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6 text-gray-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"
+                          />
                         </svg>
                       </div>
                     </div>
@@ -568,33 +755,60 @@ export default function PaymentConfirmation() {
                     <div className="grid grid-cols-2 gap-4">
                       {/* Expiry Date */}
                       <div className="relative">
-                        <input 
-                          type="text" 
-                          placeholder="MM/YY" 
+                        <input
+                          type="text"
+                          placeholder="MM/YY"
                           value={cardDetails.expiryDate}
                           onChange={handleExpiryDateChange}
-                          className="w-full p-4 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                          className="w-full p-4 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         />
                         <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 text-gray-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+                            />
                           </svg>
                         </div>
                       </div>
 
                       {/* CVV with help icon */}
                       <div className="relative">
-                        <input 
-                          type="text" 
-                          placeholder="CVV" 
+                        <input
+                          type="text"
+                          placeholder="CVV"
                           value={cardDetails.cvv}
-                          onChange={(e) => setCardDetails({ ...cardDetails, cvv: e.target.value.replace(/\D/g, '') })}
-                          className="w-full p-4 pr-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                          onChange={(e) =>
+                            setCardDetails({
+                              ...cardDetails,
+                              cvv: e.target.value.replace(/\D/g, ""),
+                            })
+                          }
+                          className="w-full p-4 pr-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           maxLength="3"
                         />
                         <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            className="h-5 w-5 text-gray-400"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              strokeWidth={2}
+                              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                            />
                           </svg>
                         </div>
                       </div>
@@ -602,16 +816,32 @@ export default function PaymentConfirmation() {
 
                     {/* Cardholder Name */}
                     <div className="relative">
-                      <input 
-                        type="text" 
-                        placeholder="Cardholder Name" 
+                      <input
+                        type="text"
+                        placeholder="Cardholder Name"
                         value={cardDetails.nameOnCard}
-                        onChange={(e) => setCardDetails({ ...cardDetails, nameOnCard: e.target.value })}
-                        className="w-full p-4 pl-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                        onChange={(e) =>
+                          setCardDetails({
+                            ...cardDetails,
+                            nameOnCard: e.target.value,
+                          })
+                        }
+                        className="w-full p-4 pl-12 border rounded-lg bg-white shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                       />
                       <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          className="h-6 w-6 text-gray-400"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke="currentColor"
+                        >
+                          <path
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={2}
+                            d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                          />
                         </svg>
                       </div>
                     </div>
@@ -632,16 +862,17 @@ export default function PaymentConfirmation() {
                 )}
                 <button
                   onClick={handleFinalSubmit}
-                  disabled={
-                    (paymentMethod === "card" && !isCardInfoValid())
-                  }
+                  disabled={paymentMethod === "card" && !isCardInfoValid()}
                   className={`w-full px-6 py-3 rounded ${
-                    (paymentMethod === "bank") || (paymentMethod === "card" && isCardInfoValid())
+                    paymentMethod === "bank" ||
+                    (paymentMethod === "card" && isCardInfoValid())
                       ? "bg-black text-white hover:bg-gray-800"
                       : "bg-gray-300 text-gray-600 cursor-not-allowed"
                   }`}
                 >
-                  {paymentMethod === "bank" ? "Upload Payment Proof" : "Submit Payment"}
+                  {paymentMethod === "bank"
+                    ? "Upload Payment Proof"
+                    : "Submit Payment"}
                 </button>
 
                 <div className="mt-6 text-center text-sm text-gray-600">
@@ -652,12 +883,15 @@ export default function PaymentConfirmation() {
                       className="text-blue-700 font-semibold underline hover:text-blue-900"
                     >
                       Cancellation & Refund Policy
-                    </a>.
+                    </a>
+                    .
                   </p>
                 </div>
               </>
             ) : (
-              <p className="text-sm text-gray-500">Please complete Step ② first.</p>
+              <p className="text-sm text-gray-500">
+                Please complete Step ② first.
+              </p>
             )}
           </section>
         </div>
@@ -665,13 +899,34 @@ export default function PaymentConfirmation() {
         <aside className="w-full md:w-[350px] bg-white border rounded-lg shadow-sm h-fit p-6">
           <h3 className="font-semibold text-lg mb-4">📝 Booking Summary</h3>
           <div className="space-y-3 text-sm text-gray-700">
-            <div className="flex justify-between"><span>{labelType}</span><span>{tourName}</span></div>
-            <div className="flex justify-between"><span>Guests</span><span>{ticket_count} Adult</span></div>
-            <div className="flex justify-between"><span>Check-In</span><span>{check_in_date?.slice(0, 10)}</span></div>
-            <div className="flex justify-between"><span>Check-Out</span><span>{check_out_date?.slice(0, 10)}</span></div>
-            <div className="flex justify-between"><span>Language</span><span>{activity.tourLanguage}</span></div>
-            <div className="flex justify-between"><span>Contact</span><span>{contact.email || "-"}</span></div>
-            <div className="flex justify-between"><span>Method</span><span>{paymentMethod === "card" ? "Card" : "Bank"}</span></div>
+            <div className="flex justify-between">
+              <span>{labelType}</span>
+              <span>{tourName}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Guests</span>
+              <span>{ticket_count} Adult</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Check-In</span>
+              <span>{check_in_date?.slice(0, 10)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Check-Out</span>
+              <span>{check_out_date?.slice(0, 10)}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Language</span>
+              <span>{activity.tourLanguage}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Contact</span>
+              <span>{contact.email || "-"}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Method</span>
+              <span>{paymentMethod === "card" ? "Card" : "Bank"}</span>
+            </div>
             <div className="flex justify-between items-center mb-3">
               <input
                 type="text"
@@ -687,7 +942,9 @@ export default function PaymentConfirmation() {
                   if (!promoCode) return;
 
                   try {
-                    const res = await axios.get(`http://localhost:5174/package_discounts?promo_code=${promoCode}`);
+                    const res = await axios.get(
+                      `http://localhost:5174/package_discounts?promo_code=${promoCode}`
+                    );
                     if (res.data.success) {
                       const discount = res.data.discount;
 
@@ -700,8 +957,13 @@ export default function PaymentConfirmation() {
                         return;
                       }
 
-                      if (parseInt(discount.package_id) !== parseInt(tourData?.package_id)) {
-                        setDiscountError("Promo code doesn't apply to this package.");
+                      if (
+                        parseInt(discount.package_id) !==
+                        parseInt(tourData?.package_id)
+                      ) {
+                        setDiscountError(
+                          "Promo code doesn't apply to this package."
+                        );
                         return;
                       }
 
@@ -710,12 +972,16 @@ export default function PaymentConfirmation() {
                       const validTo = new Date(discount.valid_to);
 
                       if (now < validFrom || now > validTo) {
-                        setDiscountError("Promo code is not valid at this time.");
+                        setDiscountError(
+                          "Promo code is not valid at this time."
+                        );
                         return;
                       }
 
                       if (!discount.is_active) {
-                        setDiscountError("This promo code is no longer active.");
+                        setDiscountError(
+                          "This promo code is no longer active."
+                        );
                         return;
                       }
 
@@ -745,39 +1011,37 @@ export default function PaymentConfirmation() {
                   <div className="flex items-start gap-2">
                     <RiDiscountPercentFill className="text-2xl text-green-600 mt-0.5" />
                     <div className="text-sm leading-snug">
-                      <p className="font-semibold text-green-800">Promo Applied!</p>
+                      <p className="font-semibold text-green-800">
+                        Promo Applied!
+                      </p>
                       <p>
-                        <span className="font-medium">{appliedDiscount.discount_name}</span>{" "}
+                        <span className="font-medium">
+                          {appliedDiscount.discount_name}
+                        </span>{" "}
                         (
                         {appliedDiscount.discount_type === "percentage"
-                          ? `${appliedDiscount.discount_value}% off`
-                          : `RM ${appliedDiscount.discount_value.toFixed(2)} off`}
+                          ? `${Number(appliedDiscount.discount_value)}% off`
+                          : `RM ${Number(
+                              appliedDiscount.discount_value
+                            ).toFixed(2)} off`}
                         )
                       </p>
                       <p className="text-xs text-green-600 mt-1">
                         You saved{" "}
                         <strong>
                           {appliedDiscount.discount_type === "percentage"
-                            ? `RM ${(totalCost * appliedDiscount.discount_value / 100).toFixed(2)}`
-                            : `RM ${appliedDiscount.discount_value.toFixed(2)}`}
+                            ? `RM ${(
+                                (totalCost *
+                                  Number(appliedDiscount.discount_value)) /
+                                100
+                              ).toFixed(2)}`
+                            : `RM ${Number(
+                                appliedDiscount.discount_value
+                              ).toFixed(2)}`}
                         </strong>
                         !
                       </p>
                     </div>
-                  </div>
-
-                  {/* Right: Remove Button Centered */}
-                  <div className="h-full flex items-center pl-4 ml-4 border-l border-green-300">
-                    <button
-                      onClick={() => {
-                        setAppliedDiscount(null);
-                        setPromoCode("");
-                      }}
-                      className="text-sm text-green-700 hover:text-red-500 transition-colors"
-                      title="Remove Promo Code"
-                    >
-                      Remove
-                    </button>
                   </div>
                 </div>
               </div>
@@ -797,13 +1061,15 @@ export default function PaymentConfirmation() {
                   RM{" "}
                   {appliedDiscount
                     ? appliedDiscount.discount_type === "percentage"
-                      ? (totalCost - (totalCost * appliedDiscount.discount_value) / 100).toFixed(2)
+                      ? (
+                          totalCost -
+                          (totalCost * appliedDiscount.discount_value) / 100
+                        ).toFixed(2)
                       : (totalCost - appliedDiscount.discount_value).toFixed(2)
                     : parseFloat(totalCost).toFixed(2)}
                 </span>
               </div>
             </div>
-
           </div>
         </aside>
       </div>
@@ -811,9 +1077,13 @@ export default function PaymentConfirmation() {
       {showUploadModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-50 backdrop-blur-sm">
           <div className="bg-white p-6 rounded-lg w-[90%] max-w-md shadow-lg relative">
-            <h2 className="text-lg font-semibold mb-4">📤 Upload Payment Proof</h2>
+            <h2 className="text-lg font-semibold mb-4">
+              📤 Upload Payment Proof
+            </h2>
             {uploadError && (
-              <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">{uploadError}</div>
+              <div className="mb-4 p-2 bg-red-100 text-red-700 rounded">
+                {uploadError}
+              </div>
             )}
             <input
               type="file"

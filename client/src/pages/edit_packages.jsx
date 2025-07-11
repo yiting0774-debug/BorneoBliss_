@@ -387,11 +387,11 @@ const EditPackages = () => {
                 Current Image:
               </p>
               <img
-                src={`http://localhost:5174/uploads/${pkg.image_path}`}
+                src={`http://localhost:5174/assets/uploads/${pkg.image_path}`}
                 alt="Current Package"
                 style={{
                   maxWidth: "100%",
-                  maxHeight: "300px",
+                  maxHeight: "400px",
                   borderRadius: "8px",
                   boxShadow: "0 3px 8px rgba(0,0,0,0.15)",
                   objectFit: "cover",

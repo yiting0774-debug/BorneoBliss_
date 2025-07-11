@@ -326,10 +326,6 @@ const ManageUser = () => {
     }
   };
 
-  // const handlePhoneChange = (value) => {
-  //   setFormData(prev => ({ ...prev, phone: value }));
-  // };
-
   const handleDelete = (userId) => {
     if (window.confirm("Are you sure you want to delete this user?")) {
       setDeleteLoadingId(userId);
@@ -370,7 +366,7 @@ const ManageUser = () => {
     // Phone validation
     const digits =
       formData.phone?.replace(/^\+?60/, "").replace(/\D/g, "") || "";
-    if (digits.length < 9 || digits.length > 10) {
+    if (!digits || digits.length < 9 || digits.length > 10) {
       newErrors.phone = "Phone number must be between 10 and 11 digits.";
     }
 
@@ -663,7 +659,7 @@ const ManageUser = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <button
                         onClick={() => handleEditClick(user)}
-                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition"
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-md transition cursor-pointer"
                       >
                         Edit
                       </button>
@@ -673,7 +669,7 @@ const ManageUser = () => {
                         className={`px-3 py-1.5 rounded-md text-white transition ${
                           deleteLoadingId === user.user_id
                             ? "bg-gray-400 cursor-not-allowed"
-                            : "bg-red-600 hover:bg-red-700"
+                            : "bg-red-600 hover:bg-red-700 cursor-pointer"
                         }`}
                       >
                         {deleteLoadingId === user.user_id
@@ -778,7 +774,7 @@ const ManageUser = () => {
                       .replace(/\D/g, "");
                     setFormData((prev) => ({ ...prev, phone: value }));
 
-                    if (digits.length < 9 || digits.length > 10) {
+                    if (!digits || digits.length < 9 || digits.length > 10) {
                       setErrors((prev) => ({
                         ...prev,
                         phone: "Phone number must be between 10 and 11 digits.",

@@ -23,6 +23,7 @@ export default function Account_info() {
 
         if (response.data?.success && response.data?.user) {
           setUserInfo(response.data.user);
+          setOriginalUserInfo(response.data.user);
         } else {
           setError("Invalid user data received.");
         }
